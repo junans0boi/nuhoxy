@@ -123,6 +123,24 @@ npm run build
 pm2 restart nuhoxy
 ```
 
+바인딩 주소(`-H`)가 들어간 뒤 처음 하는 배포라면 `pm2 restart` 대신 위 "접속 경로와 바인딩 주소"의
+`pm2 delete` → `pm2 start` 순서로 다시 등록한다.
+
+## 콘텐츠 오픈 (일정)
+
+일정은 `lib/launch.ts`에 있다(트리 12/19, 신년운세·도파민 1/9, 사이코패스·퇴사·연애 1/16, 밈·밸런스게임 2/6).
+페이지는 빌드한 시각으로 열림을 판정하므로, **오픈일 0시(KST)가 지난 뒤** 다시 빌드하고 재시작한다.
+
+```bash
+cd /Users/junzzang/BACKUP/workspace/nuhoxy
+npm run build && pm2 restart nuhoxy
+curl -s -o /dev/null -w '%{http_code}\n' http://100.68.188.49:3013/t/dopamine   # 200이면 열림
+```
+
+- `.env.local`에 `LAUNCH_PREVIEW_AT`이 있으면 그 시각으로 판정한다. 운영에서는 반드시 비운다.
+- 트리는 일정이 없어 배포하는 순간 열린다. 12/25 편지 공개는 서버 시각으로 판정하므로 재빌드가 필요 없다.
+- 일정을 바꾸려면 `lib/launch.ts`의 날짜를 고쳐 커밋한다.
+
 ## 트리 편지 운영
 
 - `TREE_REVEAL_AT`·`TREE_DELETE_AT`은 설정하지 않는다(검증용). 공개 판정은 서버 시계를 쓰므로

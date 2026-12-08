@@ -134,11 +134,14 @@ import { AdSlot } from "@/components/AdSlot";
 
 - `app/t/minority/page.tsx`처럼 고정 경로를 만든다(`[slug]`보다 우선한다). `minority`라는 테스트 콘텐츠는 만들지 않는다.
 - 허브에는 `lib/tests/hub.ts`의 `EXTRA_ITEMS`에 항목을 넣어 노출한다.
+- 오픈일이 있으면 `lib/launch.ts`에 키를 넣고, 페이지·OG 이미지에서 `if (!isLaunched(키)) notFound();`,
+  sitemap은 `lib/share/sitemap.ts`의 `SCHEDULED`에 넣는다. 테스트 콘텐츠는 slug를 키로 넣기만 하면 된다.
 - 진행 화면 부품이 필요하면 `lib/tests/progress.ts`(연타 방지 상태)를 쓸 수 있다.
 
 | 모듈 | 공개 인터페이스 |
 | --- | --- |
-| `lib/tests/catalog` (서버 전용) | `getTests()`, `getTest(slug)` — 로컬 + Notion, 게시 상태만 |
+| `lib/tests/catalog` (서버 전용) | `getTests()`, `getTest(slug)` — 로컬 + Notion, 게시 상태이고 오픈일이 지난 것만 |
+| `lib/launch` | `LAUNCH_SCHEDULE`, `isLaunched(key, now?)`, `launchClock(env?)` — 오픈 일정(D27) |
 | `lib/tests/engine` | `pickResult(test, answers)`, `matchScore`, `findAnswers`, `validateTest` |
 | `lib/tests/progress` | `START`, `answer(state, 문항 번호, 보기 번호)`, `back(state)` |
 
