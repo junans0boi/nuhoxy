@@ -2,5 +2,6 @@
 import type { Test } from "../../lib/tests/types.ts";
 import { dopamine } from "./dopamine.ts";
 import { psycho } from "./psycho.ts";
+import { quit } from "./quit.ts";
 
-export const LOCAL_TESTS: readonly Test[] = [dopamine, psycho];
+export const LOCAL_TESTS: readonly Test[] = [dopamine, psycho, quit];
