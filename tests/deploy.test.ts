@@ -20,5 +20,6 @@ test("모든 Caddy 설정이 같은 주소로 보내고 X-Real-IP를 덮어쓴�
     const config = readFileSync(`deploy/${file}`, "utf8");
     assert.ok(config.includes(`reverse_proxy ${hostname}:${app.env.PORT}`), file);
     assert.ok(config.includes("header_up X-Real-IP {remote_host}"), file);
+    assert.ok(/request_body \{\s*max_size \d+KB/.test(config), file);
   }
 });

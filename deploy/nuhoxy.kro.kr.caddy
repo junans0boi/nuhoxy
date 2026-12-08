@@ -3,6 +3,10 @@ nuhoxy.kro.kr, xn--ok0b94fmjf42c.kro.kr {
         ca https://acme.zerossl.com/v2/DV90
     }
     encode zstd gzip
+    # 앱의 가장 큰 요청 본문은 4KB다. 그보다 훨씬 큰 요청은 앱까지 보내지 않는다.
+    request_body {
+        max_size 16KB
+    }
     reverse_proxy 100.68.188.49:3013 {
         header_up Host {host}
         header_up X-Real-IP {remote_host}
