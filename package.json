@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "content:sync": "node --experimental-strip-types --no-warnings --env-file-if-exists=.env.local scripts/sync-content.ts",
+    "prebuild": "npm run content:sync",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
