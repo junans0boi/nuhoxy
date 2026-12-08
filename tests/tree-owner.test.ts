@@ -43,6 +43,8 @@ test("공개 전에는 어떤 API 응답에도 편지 내용이 없다(작성자
     await t.updateLetter(id, letterId, { body: {} }),
     await t.deleteLetter(id, letterId, { key }),
     await t.writeLetter(id, { body: "" }),
+    await t.reportLetter(id, letterId, key),
+    await t.reportLetter(id, letterId),
   ];
   for (const response of responses) {
     for (const leak of LEAKS) assert.ok(!response.text.includes(leak), `${leak} → ${response.text}`);

@@ -27,6 +27,7 @@ import {
   insertLetter,
   insertTree,
   listVisibleLetters,
+  reportLetter,
   type TreeRow,
   updateLetter,
 } from "./tree-store.ts";
@@ -157,6 +158,17 @@ export function createTreeApi({ db: openDb = getDb, now = () => new Date(), time
         ? { revealed, ownerNickname, count: countVisibleLetters(db, id), letters: listVisibleLetters(db, id) }
         : { revealed, ownerNickname, count: countVisibleLetters(db, id), opensInMs: revealAt.getTime() - at.getTime() };
       return json(body);
+    }),
+
+    reportLetter: apiHandler(async (request, context: LetterContext) => {
+      const { id, letterId } = await context.params;
+      const { db, at, revealed } = begin();
+      requireOwnTree(db, request, id);
+      // 공개 전에 답이 달라지면 편지가 있는지 알 수 있으므로 시각을 먼저 본다.
+      if (!revealed) throw new ApiError(403, "not_open", "공개 시각이 지난 뒤에 신고할 수 있어요.");
+      const found = transaction(db, () => reportLetter(db, id, letterId, at));
+      if (!found) throw letterNotFound();
+      return json({ ok: true });
     }),
   };
 }

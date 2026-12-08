@@ -5,7 +5,7 @@
 import type { Letter, LetterInput, OrnamentId } from "../tree/shared.ts";
 import { type Db, ensureSchema } from "./db.ts";
 import { newToken, sha256 } from "./identity.ts";
-import { deleteReports } from "./reports.ts";
+import { deleteReports, recordReport } from "./reports.ts";
 
 /** 공통 신고 기록(reports)에서 편지를 가리키는 종류 이름 */
 export const REPORT_TYPE = "letter";
@@ -114,6 +114,16 @@ export function listVisibleLetters(db: Db, treeId: string): Letter[] {
     )
     .all(treeId)
     .map(toLetter);
+}
+
+/** 즉시 숨기고 운영자 목록에 올린다(D21). transaction() 안에서 부른다. 이 트리의 편지가 아니면 false */
+export function reportLetter(db: Db, treeId: string, letterId: string, now: Date): boolean {
+  const result = db
+    .prepare("UPDATE tree_letters SET status = 'hidden' WHERE id = ? AND tree_id = ?")
+    .run(letterId, treeId);
+  if (Number(result.changes) !== 1) return false;
+  recordReport(db, REPORT_TYPE, letterId, now);
+  return true;
 }
 
 export function updateLetter(db: Db, letterId: string, { nickname, body, ornament }: LetterInput): void {
