@@ -1,6 +1,8 @@
 /** 사이트 공통 상수. 서버와 브라우저 모두에서 쓴다. */
 export const SITE_NAME = "너혹시";
 
+export const SITE_DESCRIPTION = "너 혹시 ○○ 아니야? 재미로 해 보는 테스트와 시즌 콘텐츠";
+
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://nuhoxy.com").replace(/\/+$/, "");
 
 /** 화면·카드에 적는 짧은 주소 */

@@ -133,6 +133,12 @@ export function ShareActions({ card, shareUrl, shareText, fileName = "nuhoxy", s
       <p className="text-center text-sm break-all text-text-muted" aria-live="polite">
         {message || (saved ? "스토리에 올릴 때 링크 스티커로 주소를 붙여 주세요." : "")}
       </p>
+      {/* 인앱 브라우저는 공유 창이 성공으로 끝나도 저장되지 않을 수 있어 직접 저장할 길을 남긴다. */}
+      {saved && ready && (
+        <button type="button" onClick={() => setShowImage(true)} className="min-h-11 text-sm text-text-muted underline">
+          저장이 안 됐나요? 이미지로 보기
+        </button>
+      )}
 
       {showImage && ready && (
         <div
@@ -145,6 +151,9 @@ export function ShareActions({ card, shareUrl, shareText, fileName = "nuhoxy", s
           {/* eslint-disable-next-line @next/next/no-img-element -- 기기에서 만든 data 주소 */}
           <img src={ready.dataUrl} alt={card.title} className="max-h-[65dvh] w-auto rounded-lg border border-border" />
           <p className="text-center text-sm text-text-muted">스토리에 올린 뒤 링크 스티커를 붙여 주세요.</p>
+          <p className="text-center text-sm text-text-muted">
+            길게 눌러도 저장이 안 되면 화면을 캡처하거나, 앱의 메뉴에서 외부 브라우저로 열어 주세요.
+          </p>
           <div className="flex w-full max-w-sm flex-col gap-2">
             <CopyButton text={shareUrl} onCopy={() => track("share", slug)} />
             <a href={ready.dataUrl} download={ready.file.name} className={`${SECONDARY_BUTTON} text-center`}>

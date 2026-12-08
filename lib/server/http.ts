@@ -22,8 +22,12 @@ export function jsonError(status: number, code: string, message: string): Respon
 
 export const DEFAULT_BODY_LIMIT = 4096;
 
-/** 본문을 maxBytes까지만 읽어 JSON으로 푼다. 넘으면 413, JSON이 아니면 400. */
+/** 본문을 maxBytes까지만 읽어 JSON으로 푼다. Content-Type이 JSON이 아니면 415, 넘으면 413, 못 풀면 400. */
 export async function readJson(request: Request, maxBytes = DEFAULT_BODY_LIMIT): Promise<unknown> {
+  // 다른 사이트가 방문자의 브라우저로 몰래 쓰게 하는 것(방문자 IP로 제한 우회)을 막는다.
+  // application/json은 브라우저가 사전 확인(preflight) 없이는 다른 출처로 보내지 못한다.
+  const type = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (type !== "application/json") throw new ApiError(415, "unsupported_type", "요청 형식이 올바르지 않아요.");
   const tooLarge = () => new ApiError(413, "body_too_large", "내용이 너무 커요.");
   if (Number(request.headers.get("content-length")) > maxBytes) throw tooLarge();
 

@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { PolicyPage } from "@/components/PolicyPage";
+import { pageMetadata } from "@/lib/share/metadata";
 import { OPERATOR, SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = { title: "소개", alternates: { canonical: "/about" } };
+export const metadata: Metadata = pageMetadata({
+  title: "소개",
+  description: "너혹시와 운영자 소개",
+  path: "/about",
+  image: "/opengraph-image",
+});
 
 export default function AboutPage() {
   return (

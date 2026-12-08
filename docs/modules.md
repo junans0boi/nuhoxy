@@ -29,7 +29,7 @@ import { enforceIpLimit } from "@/lib/server/rate-limit";
 const DDL = `CREATE TABLE IF NOT EXISTS example (id INTEGER PRIMARY KEY, body TEXT NOT NULL);`;
 
 export const POST = apiHandler(async (request) => {
-  const { body } = await readJsonObject(request, 2048);            // 413 / 400
+  const { body } = await readJsonObject(request, 2048);            // 415 / 413 / 400 (Content-Type: application/json 필수)
   if (typeof body !== "string" || !body.trim()) throw new ApiError(400, "invalid_body", "내용을 적어 주세요.");
   assertClean(body);                                               // 400 profanity
 
@@ -96,6 +96,14 @@ import { ShareActions } from "@/components/ShareActions";
 - 카드 그림만 필요하면 `renderCard(spec)`(`lib/card/render.ts`, 브라우저) → `HTMLCanvasElement`.
 - 링크만 복사: `<CopyButton text="/tree/abc" label="편지 링크 복사" />`(`components/CopyButton.tsx`),
   함수는 `copyText(text)`(`lib/share/clipboard.ts`).
+
+## 메타데이터·OG 이미지
+
+- 페이지 메타데이터는 `pageMetadata({ title, description, path })`(`lib/share/metadata.ts`)로 만든다.
+- 미리보기 이미지는 세그먼트의 `opengraph-image.tsx`(`lib/og/cards.ts`의 글 + `renderOg`)로 빌드 때 만든다.
+  파일이 없는 페이지는 `image: "/opengraph-image"`처럼 지정한다. 둘을 함께 쓰면 image가 파일을 가린다(테스트가 검사).
+- OG 이미지에는 이모지를 그리지 않는다. 글꼴에 없는 글자는 `ogText`가 뺀다(빌드 중 외부 요청 방지).
+- 새 색인 대상 경로는 `lib/share/sitemap.ts`에 넣는다. 개인 주소는 넣지 않고 `robots: { index: false }`를 둔다.
 
 ## 광고
 

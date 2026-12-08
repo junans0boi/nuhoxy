@@ -39,7 +39,7 @@ function Unit() {
 
 /**
  * 고정 높이 광고 자리 (D25). 환경변수가 없으면 아무것도 그리지 않는다.
- * 위아래 40px 간격이 포함되어 있다. 버튼과 더 붙이지 말고, 화면당 하나만 둔다.
+ * 위아래 64px 간격이 포함되어 있다(버튼 오클릭 방지). 버튼과 더 붙이지 말고, 화면당 하나만 둔다.
  * 트리와 진행 화면에는 넣지 않는다(넣어도 렌더링하지 않는다).
  */
 export function AdSlot() {
@@ -48,7 +48,7 @@ export function AdSlot() {
   if (!CLIENT || !SLOT || blocked) return null;
 
   return (
-    <aside aria-label="광고" className="my-10 w-full">
+    <aside aria-label="광고" className="my-16 w-full">
       <p className="mb-1 text-center text-[11px] text-text-muted">광고</p>
       <div className="h-[250px] w-full overflow-hidden">
         <Unit key={pathname} />

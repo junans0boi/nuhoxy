@@ -9,6 +9,15 @@ test("X-Real-IP만 사용한다", () => {
   assert.equal(clientIp(request({ "x-forwarded-for": "1.2.3.4" })), "unknown");
 });
 
+test("IPv6는 /64 단위로 묶어 주소를 바꿔 가며 제한을 피하지 못한다", () => {
+  const ip = (value: string) => clientIp(request({ "x-real-ip": value }));
+  assert.equal(ip("2001:db8:1:2:aaaa:bbbb:cccc:dddd"), ip("2001:0DB8:0001:0002::1"));
+  assert.notEqual(ip("2001:db8:1:2::1"), ip("2001:db8:1:3::1"));
+  assert.equal(ip("2001:db8::1"), ip("2001:db8:0:0:ffff::"));
+  assert.equal(ip("::ffff:203.0.113.7"), "203.0.113.7");
+  assert.equal(ip("203.0.113.7"), "203.0.113.7");
+});
+
 test("IP 해시는 원문이 없고 비밀값에 따라 달라진다", () => {
   process.env.IP_HASH_SECRET = "first-secret-0123456789";
   const first = clientIpHash(request({ "x-real-ip": "203.0.113.7" }));

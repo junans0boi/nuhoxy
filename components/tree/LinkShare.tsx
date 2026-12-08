@@ -25,7 +25,7 @@ export function LinkBox({ label, path, copyLabel }: { label: string; path: strin
         aria-label={label}
         value={url}
         onFocus={(event) => event.target.select()}
-        className="w-full rounded-lg border border-border bg-bg p-3 text-base text-text-muted"
+        className="w-full rounded-lg border border-field-border bg-bg p-3 text-base text-text-muted"
       />
       <CopyButton text={path} label={copyLabel} />
     </div>

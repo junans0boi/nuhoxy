@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { Disclaimer } from "@/components/tests/Disclaimer";
 import { ResultView, ResultViewWithFriend } from "@/components/tests/ResultView";
+import { pageMetadata } from "@/lib/share/metadata";
 import { getTest, getTests } from "@/lib/tests/catalog";
 
 export const dynamicParams = false;
@@ -24,11 +25,11 @@ export async function generateMetadata({ params }: PageProps<"/r/[slug]/[result]
   const found = await find(params);
   if (!found) return {};
   const { test, result } = found;
-  return {
+  return pageMetadata({
     title: `${result.title} · ${test.title}`,
     description: result.punchline,
-    alternates: { canonical: `/r/${test.slug}/${result.key}` },
-  };
+    path: `/r/${test.slug}/${result.key}`,
+  });
 }
 
 export default async function ResultPage({ params }: PageProps<"/r/[slug]/[result]">) {

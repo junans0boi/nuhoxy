@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { PolicyPage } from "@/components/PolicyPage";
+import { pageMetadata } from "@/lib/share/metadata";
 import { OPERATOR, SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = { title: "개인정보처리방침", alternates: { canonical: "/privacy" } };
+export const metadata: Metadata = pageMetadata({
+  title: "개인정보처리방침",
+  description: "너혹시가 다루는 정보와 보관 기간",
+  path: "/privacy",
+  image: "/opengraph-image",
+});
 
 export default function PrivacyPage() {
   return (

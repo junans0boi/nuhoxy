@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { PolicyPage } from "@/components/PolicyPage";
+import { pageMetadata } from "@/lib/share/metadata";
 import { OPERATOR } from "@/lib/site";
 
-export const metadata: Metadata = { title: "문의", alternates: { canonical: "/contact" } };
+export const metadata: Metadata = pageMetadata({
+  title: "문의",
+  description: "오류 제보, 신고, 개인정보 삭제 요청을 받는 곳",
+  path: "/contact",
+  image: "/opengraph-image",
+});
 
 export default function ContactPage() {
   return (

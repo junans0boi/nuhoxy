@@ -13,7 +13,7 @@ const token = (n: number) => n.toString(16).padStart(32, "0");
 function post(db: Db, body: unknown, ip = "203.0.113.7"): Promise<Response> {
   const request = new Request("http://localhost/api/minority", {
     method: "POST",
-    headers: { "x-real-ip": ip },
+    headers: { "x-real-ip": ip, "content-type": "application/json" },
     body: JSON.stringify(body),
   });
   return apiHandler((r) => handleVote(r, db))(request, undefined);

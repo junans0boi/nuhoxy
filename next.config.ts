@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
         source: "/tree/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
+      {
+        // 개인 트리 주소는 색인하지 않는다. 안내 화면(/tree)은 색인한다.
+        source: "/tree/:id/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
     ];
   },
 };

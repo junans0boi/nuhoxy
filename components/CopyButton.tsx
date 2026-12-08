@@ -47,7 +47,7 @@ export function CopyButton({
             readOnly
             value={value}
             onFocus={(event) => event.target.select()}
-            className="mt-1 w-full rounded border border-border bg-bg p-3 text-base text-text-primary"
+            className="mt-1 w-full rounded border border-field-border bg-bg p-3 text-base text-text-primary"
           />
         </label>
       )}

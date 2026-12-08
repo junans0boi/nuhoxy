@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FortuneView } from "@/components/fortune/FortuneView";
+import { pageMetadata } from "@/lib/share/metadata";
 import { SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "2027 신년운세",
   description: "생년월일로 보는 오락용 2027 운세. 총운·돈·일·연애와 한 줄 일침.",
-  alternates: { canonical: "/fortune" },
-};
+  path: "/fortune",
+});
 
 export default function FortunePage() {
   return (

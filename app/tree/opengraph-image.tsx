@@ -1,0 +1,10 @@
+import { TREE_CARD, ogAlt } from "@/lib/og/cards";
+import { OG_SIZE, renderOg } from "@/lib/og/render";
+
+export const alt = ogAlt(TREE_CARD);
+export const size = OG_SIZE;
+export const contentType = "image/png";
+
+export default function Image() {
+  return renderOg(TREE_CARD);
+}

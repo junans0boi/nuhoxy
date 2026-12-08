@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MINORITY_QUESTIONS } from "@/content/minority";
 import { MIN_VOTES } from "@/lib/minority/report";
+import { pageMetadata } from "@/lib/share/metadata";
 import { SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "너 혹시 정상이야? 소수파 밸런스게임",
   description: "10문제를 고르면 나오는 소수파 지수.",
-  alternates: { canonical: "/t/minority" },
-};
+  path: "/t/minority",
+});
 
 export default function MinorityIntroPage() {
   return (

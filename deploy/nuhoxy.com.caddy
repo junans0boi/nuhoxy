@@ -1,0 +1,19 @@
+# nuhoxy.com 구매·DNS 연결 뒤 OCI 서버의 Caddy에 추가한다(절차: DEPLOY.md).
+www.nuhoxy.com {
+    redir https://nuhoxy.com{uri} permanent
+}
+
+nuhoxy.com {
+    encode zstd gzip
+    # 앱의 가장 큰 요청 본문은 4KB다. 그보다 훨씬 큰 요청은 앱까지 보내지 않는다.
+    request_body {
+        max_size 16KB
+    }
+    reverse_proxy 100.68.188.49:3013 {
+        header_up Host {host}
+        # 요청 제한이 이 값을 믿는다. 이용자가 보낸 값은 반드시 덮어써야 한다.
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}

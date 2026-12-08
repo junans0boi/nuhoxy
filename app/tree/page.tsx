@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { TreeCreate } from "@/components/tree/TreeCreate";
 import { TreeShell } from "@/components/tree/ui";
+import { pageMetadata } from "@/lib/share/metadata";
 import { treeTimes } from "@/lib/server/tree-config";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "크리스마스 트리 편지",
   description: "친구들이 내 트리에 편지를 달면, 12월 25일 0시에 열려요.",
-  alternates: { canonical: "/tree" },
-};
+  path: "/tree",
+});
 
 export default async function TreePage() {
   await connection(); // 마감 여부는 요청 시각으로 정한다.
