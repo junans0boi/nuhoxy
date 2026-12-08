@@ -27,6 +27,7 @@ import {
   insertLetter,
   insertTree,
   listVisibleLetters,
+  purgeExpired,
   reportLetter,
   type TreeRow,
   updateLetter,
@@ -48,13 +49,19 @@ const letterNotFound = () => new ApiError(404, "not_found", "편지를 찾을 �
 const closed = () => new ApiError(403, "closed", "공개 시각이 지나 더 이상 쓰거나 고칠 수 없어요.");
 
 export function createTreeApi({ db: openDb = getDb, now = () => new Date(), times = treeTimes }: TreeApiDeps = {}) {
-  /** 요청 한 번의 DB·시각. 시각은 처음 한 번만 읽어 요청 안에서 판정이 바뀌지 않게 한다. */
+  /**
+   * 요청 한 번의 DB·시각. 시각은 처음 한 번만 읽어 요청 안에서 판정이 바뀌지 않게 한다.
+   * 삭제 시각이 지났으면 데이터를 지우고 410으로 끝낸다(D17).
+   */
   function begin() {
     const db = openDb();
     ensureTreeSchema(db);
     const at = now();
-    const { revealAt } = times();
-    return { db, at, revealed: at >= revealAt, revealAt };
+    const schedule = times();
+    if (purgeExpired(db, at, schedule)) {
+      throw new ApiError(410, "expired", "보관 기간이 끝나 트리와 편지를 모두 삭제했어요.");
+    }
+    return { db, at, revealed: at >= schedule.revealAt, revealAt: schedule.revealAt };
   }
 
   function requireTree(db: Db, id: string): TreeRow {

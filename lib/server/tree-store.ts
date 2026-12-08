@@ -3,9 +3,10 @@
  * 키·토큰은 SHA-256 해시만, IP는 HMAC 값만 저장한다.
  */
 import type { Letter, LetterInput, OrnamentId } from "../tree/shared.ts";
-import { type Db, ensureSchema } from "./db.ts";
+import { type Db, ensureSchema, transaction } from "./db.ts";
 import { newToken, sha256 } from "./identity.ts";
 import { deleteReports, recordReport } from "./reports.ts";
+import type { TreeTimes } from "./tree-config.ts";
 
 /** 공통 신고 기록(reports)에서 편지를 가리키는 종류 이름 */
 export const REPORT_TYPE = "letter";
@@ -139,4 +140,30 @@ export function updateLetter(db: Db, letterId: string, { nickname, body, ornamen
 export function deleteLetter(db: Db, letterId: string): boolean {
   deleteReports(db, REPORT_TYPE, [letterId]);
   return Number(db.prepare("DELETE FROM tree_letters WHERE id = ?").run(letterId).changes) === 1;
+}
+
+export interface Purged {
+  trees: number;
+  letters: number;
+}
+
+/**
+ * 삭제 시각이 지났으면 트리·편지·신고 기록을 모두 지운다(D17). 아직이면 null.
+ * 요청 처리와 운영자 CLI가 함께 쓴다. transaction() 밖에서 부른다.
+ */
+export function purgeExpired(db: Db, now: Date, { deleteAt }: TreeTimes): Purged | null {
+  if (now < deleteAt) return null;
+  ensureTreeSchema(db);
+  if (!db.prepare("SELECT 1 FROM tree_trees LIMIT 1").get()) return { trees: 0, letters: 0 };
+
+  db.exec("PRAGMA secure_delete = ON"); // 지운 자리를 파일에 남기지 않는다.
+  const purged = transaction(db, () => {
+    const ids = db.prepare("SELECT id FROM tree_letters").all().map((row) => String(row.id));
+    deleteReports(db, REPORT_TYPE, ids);
+    const letters = Number(db.prepare("DELETE FROM tree_letters").run().changes);
+    const trees = Number(db.prepare("DELETE FROM tree_trees").run().changes);
+    return { trees, letters };
+  });
+  db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+  return purged;
 }
