@@ -5,6 +5,7 @@
 - 결정 기록: [docs/decisions.md](docs/decisions.md)
 - 기능 명세: [docs/specs/](docs/specs/)
 - 작업 지도: [docs/wayfinder.md](docs/wayfinder.md)
+- 공통 모듈 사용법: [docs/modules.md](docs/modules.md)
 - 사람 할 일: [docs/human-todo.md](docs/human-todo.md)
 
 디자인: 어두운 배경, 라임 포인트(`app/globals.css` 토큰), 모바일 세로 우선, 한 화면 한 메시지.
