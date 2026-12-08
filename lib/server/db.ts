@@ -27,6 +27,8 @@ export function getDb(): Db {
 }
 
 const applied = new WeakMap<Db, Set<string>>();
+// db.isTransaction은 Node 22.16부터라 직접 기록한다.
+const inTransaction = new WeakSet<Db>();
 
 /**
  * 모듈의 테이블을 연결당 한 번 만든다. ddl은 `CREATE ... IF NOT EXISTS`로 쓴다.
@@ -38,12 +40,13 @@ export function ensureSchema(db: Db, name: string, ddl: string): void {
   if (names.has(name)) return;
   db.exec(ddl);
   // 트랜잭션 안에서 만든 테이블은 되돌려질 수 있으므로 그때는 기록하지 않는다.
-  if (!db.isTransaction) names.add(name);
+  if (!inTransaction.has(db)) names.add(name);
 }
 
 /** fn을 쓰기 트랜잭션으로 실행한다. 예외가 나면 되돌린다. fn은 동기 함수여야 한다. */
 export function transaction<T>(db: Db, fn: () => T): T {
   db.exec("BEGIN IMMEDIATE");
+  inTransaction.add(db);
   try {
     const result = fn();
     if (result instanceof Promise) throw new TypeError("transaction() requires a synchronous function");
@@ -52,5 +55,7 @@ export function transaction<T>(db: Db, fn: () => T): T {
   } catch (error) {
     db.exec("ROLLBACK");
     throw error;
+  } finally {
+    inTransaction.delete(db);
   }
 }
