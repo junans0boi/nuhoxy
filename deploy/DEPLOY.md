@@ -86,3 +86,10 @@ npm ci
 npm run build
 pm2 restart nuhoxy
 ```
+
+## 방문 집계 조회
+
+```bash
+npm run stats          # 최근 14일
+npm run stats -- 30    # 최근 30일
+```
