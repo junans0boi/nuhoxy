@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { LetterPage } from "@/components/tree/LetterPage";
-
-const title = "내 트리에 편지를 달아 줘";
-const description = "12월 25일 0시에 열리는 크리스마스 트리 편지";
+import { pageMetadata } from "@/lib/share/metadata";
 
 export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: { title, description },
+  ...pageMetadata({ title: "내 트리에 편지를 달아 줘", description: "12월 25일 0시에 열리는 크리스마스 트리 편지" }),
   robots: { index: false, follow: false },
 };
 

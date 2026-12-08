@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { HubList } from "@/components/hub/HubList";
 import { SeasonBanner } from "@/components/hub/SeasonBanner";
-import { SITE_NAME } from "@/lib/site";
+import { pageMetadata } from "@/lib/share/metadata";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import { getTests } from "@/lib/tests/catalog";
 import { toHubItems } from "@/lib/tests/hub";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = pageMetadata({ description: SITE_DESCRIPTION, path: "/" });
 
 export default function HomePage() {
   return (

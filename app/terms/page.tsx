@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { PolicyPage } from "@/components/PolicyPage";
+import { pageMetadata } from "@/lib/share/metadata";
 import { OPERATOR, SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = { title: "이용약관", alternates: { canonical: "/terms" } };
+export const metadata: Metadata = pageMetadata({
+  title: "이용약관",
+  description: "너혹시 이용약관",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

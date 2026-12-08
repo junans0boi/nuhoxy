@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Disclaimer } from "@/components/tests/Disclaimer";
 import { IntroStart, StartButton } from "@/components/tests/IntroStart";
+import { pageMetadata } from "@/lib/share/metadata";
 import { SITE_NAME } from "@/lib/site";
 import { getTest, getTests } from "@/lib/tests/catalog";
 
@@ -16,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/t/[slug]">): Promise<Metadata> {
   const test = getTest((await params).slug);
   if (!test) return {};
-  return { title: test.title, description: test.intro, alternates: { canonical: `/t/${test.slug}` } };
+  return pageMetadata({ title: test.title, description: test.intro, path: `/t/${test.slug}` });
 }
 
 export default async function TestIntroPage({ params }: PageProps<"/t/[slug]">) {
