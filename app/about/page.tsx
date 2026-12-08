@@ -7,6 +7,7 @@ export const metadata: Metadata = pageMetadata({
   title: "소개",
   description: "너혹시와 운영자 소개",
   path: "/about",
+  image: "/opengraph-image",
 });
 
 export default function AboutPage() {

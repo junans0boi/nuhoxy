@@ -14,10 +14,10 @@ export interface PageMeta {
 
 /**
  * openGraph는 하위 세그먼트에서 통째로 바뀌므로 페이지마다 여기서 전부 채운다.
- * 같은 세그먼트에 opengraph-image 파일이 있으면 그 파일이 image보다 우선한다.
- * 없으면 상위 파일의 이미지도 함께 지워지므로 image로 다시 지정한다.
+ * 미리보기 이미지는 같은 세그먼트의 opengraph-image 파일이 붙인다. image를 함께 주면 파일을 덮으므로 주지 않는다.
+ * 파일이 없는 세그먼트는 상위 파일의 이미지도 지워지므로 image를 꼭 준다(tests/metadata.test.ts가 검사).
  */
-export function pageMetadata({ title, description, path, image = "/opengraph-image" }: PageMeta): Metadata {
+export function pageMetadata({ title, description, path, image }: PageMeta): Metadata {
   return {
     ...(title && { title }),
     description,
@@ -29,7 +29,7 @@ export function pageMetadata({ title, description, path, image = "/opengraph-ima
       title: title ?? SITE_NAME,
       description,
       ...(path && { url: path }),
-      images: [{ url: image, width: 1200, height: 630 }],
+      ...(image && { images: [{ url: image, width: 1200, height: 630 }] }),
     },
     twitter: { card: "summary_large_image" },
   };

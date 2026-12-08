@@ -7,6 +7,7 @@ export const metadata: Metadata = pageMetadata({
   title: "이용약관",
   description: "너혹시 이용약관",
   path: "/terms",
+  image: "/opengraph-image",
 });
 
 export default function TermsPage() {

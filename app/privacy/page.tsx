@@ -7,6 +7,7 @@ export const metadata: Metadata = pageMetadata({
   title: "개인정보처리방침",
   description: "너혹시가 다루는 정보와 보관 기간",
   path: "/privacy",
+  image: "/opengraph-image",
 });
 
 export default function PrivacyPage() {
