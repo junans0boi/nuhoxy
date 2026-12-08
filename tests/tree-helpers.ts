@@ -57,5 +57,7 @@ export function setup(db = openDb(":memory:")) {
       read(await api.updateLetter(request("PUT", options), params({ id, letterId }))),
     deleteLetter: async (id: string, letterId: string, options: CallOptions = {}) =>
       read(await api.deleteLetter(request("DELETE", options), params({ id, letterId }))),
+    ownerTree: async (id: string, key?: string) =>
+      read(await api.ownerTree(request("GET", { key }), params({ id }))),
   };
 }

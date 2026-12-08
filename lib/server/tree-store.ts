@@ -99,6 +99,23 @@ export function findLetter(db: Db, treeId: string, letterId: string): { letter: 
   return row ? { letter: toLetter(row), tokenHash: String(row.token_hash) } : null;
 }
 
+export function countVisibleLetters(db: Db, treeId: string): number {
+  const row = db
+    .prepare("SELECT COUNT(*) AS n FROM tree_letters WHERE tree_id = ? AND status = 'visible'")
+    .get(treeId);
+  return Number(row?.n);
+}
+
+/** 숨긴 편지를 뺀 목록. 공개 시각 뒤 주인에게만 보낸다. */
+export function listVisibleLetters(db: Db, treeId: string): Letter[] {
+  return db
+    .prepare(
+      `SELECT ${LETTER_COLUMNS} FROM tree_letters WHERE tree_id = ? AND status = 'visible' ORDER BY created_at, id`,
+    )
+    .all(treeId)
+    .map(toLetter);
+}
+
 export function updateLetter(db: Db, letterId: string, { nickname, body, ornament }: LetterInput): void {
   db.prepare("UPDATE tree_letters SET nickname = ?, body = ?, ornament = ? WHERE id = ?").run(
     nickname,

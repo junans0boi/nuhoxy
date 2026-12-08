@@ -7,7 +7,9 @@ import {
   DAILY_TREES_PER_IP,
   LETTER_TOKEN_HEADER,
   LETTERS_PER_TREE,
+  type OwnerTree,
   type PublicTree,
+  TREE_KEY_HEADER,
 } from "../tree/shared.ts";
 import { type Db, getDb, transaction } from "./db.ts";
 import { ApiError, apiHandler, json, readJsonObject } from "./http.ts";
@@ -17,12 +19,14 @@ import { type TreeTimes, treeTimes } from "./tree-config.ts";
 import { parseLetter, parseNickname } from "./tree-input.ts";
 import {
   countAllLetters,
+  countVisibleLetters,
   deleteLetter,
   ensureTreeSchema,
   findLetter,
   findTree,
   insertLetter,
   insertTree,
+  listVisibleLetters,
   type TreeRow,
   updateLetter,
 } from "./tree-store.ts";
@@ -63,6 +67,13 @@ export function createTreeApi({ db: openDb = getDb, now = () => new Date(), time
     const found = findLetter(db, treeId, letterId);
     if (!found || !tokenMatches(request.headers.get(LETTER_TOKEN_HEADER), found.tokenHash)) throw letterNotFound();
     return found.letter;
+  }
+
+  /** 비공개 키가 맞는 트리만 돌려준다. 없는 트리와 틀린 키는 같은 404다(D13). */
+  function requireOwnTree(db: Db, request: Request, id: string): TreeRow {
+    const tree = findTree(db, id);
+    if (!tree || !tokenMatches(request.headers.get(TREE_KEY_HEADER), tree.keyHash)) throw notFound();
+    return tree;
   }
 
   return {
@@ -135,6 +146,17 @@ export function createTreeApi({ db: openDb = getDb, now = () => new Date(), time
         deleteLetter(db, letterId);
       });
       return json({ ok: true });
+    }),
+
+    ownerTree: apiHandler(async (request, context: TreeContext) => {
+      const { id } = await context.params;
+      const { db, at, revealed, revealAt } = begin();
+      const { ownerNickname } = requireOwnTree(db, request, id);
+      // 공개 전에는 편지를 읽는 질의 자체를 하지 않고 개수만 센다(D15).
+      const body: OwnerTree = revealed
+        ? { revealed, ownerNickname, count: countVisibleLetters(db, id), letters: listVisibleLetters(db, id) }
+        : { revealed, ownerNickname, count: countVisibleLetters(db, id), opensInMs: revealAt.getTime() - at.getTime() };
+      return json(body);
     }),
   };
 }
