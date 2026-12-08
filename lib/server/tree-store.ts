@@ -5,7 +5,7 @@
 import type { Letter, LetterInput, OrnamentId } from "../tree/shared.ts";
 import { type Db, ensureSchema, transaction } from "./db.ts";
 import { newToken, sha256 } from "./identity.ts";
-import { deleteReports, recordReport } from "./reports.ts";
+import { deleteReports, listOpenReports, recordReport, resolveReport } from "./reports.ts";
 import type { TreeTimes } from "./tree-config.ts";
 
 /** 공통 신고 기록(reports)에서 편지를 가리키는 종류 이름 */
@@ -140,6 +140,40 @@ export function updateLetter(db: Db, letterId: string, { nickname, body, ornamen
 export function deleteLetter(db: Db, letterId: string): boolean {
   deleteReports(db, REPORT_TYPE, [letterId]);
   return Number(db.prepare("DELETE FROM tree_letters WHERE id = ?").run(letterId).changes) === 1;
+}
+
+export interface ReportedLetter extends Letter {
+  treeId: string;
+  reportedAt: string;
+}
+
+/** 처리를 기다리는 신고와 그 편지(운영자용). 신고되지 않은 편지는 읽지 않는다. */
+export function listReportedLetters(db: Db): ReportedLetter[] {
+  const select = db.prepare(`SELECT ${LETTER_COLUMNS}, tree_id FROM tree_letters WHERE id = ?`);
+  return listOpenReports(db, REPORT_TYPE).flatMap((report) => {
+    const row = select.get(report.targetId);
+    return row ? [{ ...toLetter(row), treeId: String(row.tree_id), reportedAt: report.createdAt }] : [];
+  });
+}
+
+/** 신고된 편지를 다시 보이게 한다. 대기 중인 신고가 없으면 false */
+export function restoreLetter(db: Db, letterId: string, now = new Date()): boolean {
+  return transaction(db, () => {
+    if (!resolveReport(db, REPORT_TYPE, letterId, "restored", now)) return false;
+    db.prepare("UPDATE tree_letters SET status = 'visible' WHERE id = ?").run(letterId);
+    return true;
+  });
+}
+
+/** 트리 하나와 그 편지를 지운다(삭제 요청 처리용). 없으면 null */
+export function deleteTree(db: Db, treeId: string): { letters: number } | null {
+  return transaction(db, () => {
+    if (!findTree(db, treeId)) return null;
+    const ids = db.prepare("SELECT id FROM tree_letters WHERE tree_id = ?").all(treeId);
+    for (const row of ids) deleteLetter(db, String(row.id));
+    db.prepare("DELETE FROM tree_trees WHERE id = ?").run(treeId);
+    return { letters: ids.length };
+  });
 }
 
 export interface Purged {
