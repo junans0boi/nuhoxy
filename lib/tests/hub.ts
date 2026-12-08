@@ -23,6 +23,15 @@ export const EXTRA_ITEMS: readonly HubItem[] = [
     color: "#A78BFA",
     season: true,
   },
+  {
+    href: "/t/minority",
+    title: "너 혹시 정상이야?",
+    subtitle: "10문제면 소수파 지수 나옴",
+    category: "게임",
+    emoji: "⚖️",
+    color: "#C8FF00",
+    season: false,
+  },
 ];
 
 export function toHubItems(tests: readonly Test[], extra: readonly HubItem[] = EXTRA_ITEMS): HubItem[] {
