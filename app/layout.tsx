@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import "@fontsource/space-grotesk/latin-400.css";
+import "@fontsource/space-grotesk/latin-700.css";
 import "./globals.css";
 
 const description = "너 혹시 ○○ 아니야? 재미로 해 보는 테스트와 시즌 콘텐츠";
