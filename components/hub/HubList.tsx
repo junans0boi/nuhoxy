@@ -47,7 +47,7 @@ export function HubList({ items }: { items: HubItem[] }) {
         onChange={(event) => setQuery(event.target.value)}
         placeholder="테스트 검색"
         aria-label="테스트 검색"
-        className="min-h-12 w-full rounded-lg border border-border bg-surface px-4 text-base placeholder:text-text-muted"
+        className="min-h-12 w-full rounded-lg border border-field-border bg-surface px-4 text-base placeholder:text-text-muted"
       />
       <div role="group" aria-label="카테고리" className="mt-3 flex flex-wrap gap-2">
         {[null, ...categories].map((value) => (

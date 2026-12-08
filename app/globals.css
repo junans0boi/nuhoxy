@@ -10,6 +10,8 @@
   --text-muted:   #888888;
   --danger:       #FF3B5C;
   --border:       #2A2A2A;
+  /* 입력 칸 테두리. 배경과 3:1 이상 */
+  --field-border: #6B6B6B;
 }
 
 @theme inline {
@@ -20,6 +22,7 @@
   --color-text-muted:   var(--text-muted);
   --color-danger:       var(--danger);
   --color-border:       var(--border);
+  --color-field-border: var(--field-border);
 }
 
 * {

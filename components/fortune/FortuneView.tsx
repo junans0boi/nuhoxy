@@ -28,7 +28,7 @@ function Select({
       autoComplete="off"
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="min-h-14 w-full rounded-lg border border-border bg-surface px-3 text-base"
+      className="min-h-14 w-full rounded-lg border border-field-border bg-surface px-3 text-base"
     >
       <option value="">{label}</option>
       {options.map((option) => (
