@@ -2,6 +2,7 @@
 
 2026-12-08 재기획. 기준 문서는 아래와 같다.
 
+- **인수인계(먼저 읽기): [docs/handoff.md](docs/handoff.md)**
 - 결정 기록: [docs/decisions.md](docs/decisions.md)
 - 기능 명세: [docs/specs/](docs/specs/)
 - 작업 지도: [docs/wayfinder.md](docs/wayfinder.md)
