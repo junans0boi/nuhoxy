@@ -109,6 +109,31 @@ import { AdSlot } from "@/components/AdSlot";
 - **`/tree`로 가는 링크는 `next/link`가 아니라 `<a href="/tree">`를 쓴다.** 클라이언트 이동을 하면 이전
   화면에서 불러온 광고 스크립트가 트리 화면에 남는다(D14). ESLint가 막으면 그 줄만 예외 처리한다.
 
+## 테스트 엔진·허브
+
+**테스트 추가:** `content/tests/<slug>.ts`에 `Test`(`lib/tests/types.ts`)를 만들고 `content/tests/index.ts`의
+`LOCAL_TESTS`에 넣는다. 또는 Notion에 행을 추가한다([notion.md](notion.md)). `/t/[slug]`, `/t/[slug]/play`,
+`/r/[slug]/[result]`, 허브 목록, 카테고리 필터, 측정이 자동으로 따라온다.
+
+- 보기는 `c(글, 주 결과 키, 보조 결과 키?)`(2점·1점), 문항은 `q(글, 보기…)`(`lib/tests/define.ts`).
+- `npm test`가 모든 로컬 테스트의 형식, 결과 도달 가능성, 무작위 응답 분포(균등 몫의 0.5~1.5배)를 검사한다.
+  분포가 벗어나면 결과별 주 보기 수를 같게 맞추고, 뒤 순서 결과에 보조 점수를 더 준다(동점은 앞 순서가 이긴다).
+- 결과 키는 공유 주소에 쓰이므로 게시 후 바꾸지 않는다.
+
+**밈 테스트(`/t/meme`):** 새 화면이 필요 없다. `slug: "meme"` 콘텐츠 파일을 위 방법으로 추가한다.
+
+**엔진이 아닌 콘텐츠(`/t/minority`, `/fortune`):**
+
+- `app/t/minority/page.tsx`처럼 고정 경로를 만든다(`[slug]`보다 우선한다). `minority`라는 테스트 콘텐츠는 만들지 않는다.
+- 허브에는 `lib/tests/hub.ts`의 `EXTRA_ITEMS`에 항목을 넣어 노출한다.
+- 진행 화면 부품이 필요하면 `lib/tests/progress.ts`(연타 방지 상태)를 쓸 수 있다.
+
+| 모듈 | 공개 인터페이스 |
+| --- | --- |
+| `lib/tests/catalog` (서버 전용) | `getTests()`, `getTest(slug)` — 로컬 + Notion, 게시 상태만 |
+| `lib/tests/engine` | `pickResult(test, answers)`, `matchScore`, `findAnswers`, `validateTest` |
+| `lib/tests/progress` | `START`, `answer(state, 문항 번호, 보기 번호)`, `back(state)` |
+
 ## 트리 화면
 
 - `/tree` 아래에는 `Referrer-Policy: no-referrer` 헤더가 이미 설정되어 있다(`next.config.ts`).
