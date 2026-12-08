@@ -1,10 +1,19 @@
+import type { Metadata } from "next";
+import { HubList } from "@/components/hub/HubList";
+import { SeasonBanner } from "@/components/hub/SeasonBanner";
 import { SITE_NAME } from "@/lib/site";
+import { getTests } from "@/lib/tests/catalog";
+import { toHubItems } from "@/lib/tests/hub";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function HomePage() {
   return (
-    <main className="mx-auto flex min-h-[70dvh] max-w-md flex-col justify-center px-6">
-      <h1 className="text-5xl font-extrabold tracking-tight">{SITE_NAME}</h1>
-      <p className="mt-4 text-text-muted [word-break:keep-all]">콘텐츠를 준비하고 있어요.</p>
+    <main className="mx-auto min-h-[80dvh] max-w-md px-5 py-8 [word-break:keep-all]">
+      <h1 className="text-4xl font-extrabold tracking-tight">{SITE_NAME}</h1>
+      <p className="mt-2 mb-6 text-text-muted">궁금하면 눌러 봐. 재미로 보는 테스트 모음</p>
+      <SeasonBanner />
+      <HubList items={toHubItems(getTests())} />
     </main>
   );
 }
