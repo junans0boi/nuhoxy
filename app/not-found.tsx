@@ -11,12 +11,12 @@ export default function NotFound() {
         🫥
       </p>
       <h1 className="mt-4 text-2xl font-extrabold">여기는 아무것도 없어요</h1>
-      <p className="mt-3 text-text-muted">주소가 잘못되었거나 사라진 페이지예요.</p>
+      <p className="mt-3 text-text-muted">주소가 잘못되었거나, 사라졌거나, 아직 열리지 않은 페이지예요.</p>
       <Link
         href="/"
         className="mt-8 flex min-h-14 w-full items-center justify-center rounded-lg bg-accent px-4 text-lg font-extrabold text-bg"
       >
-        다른 테스트 보러 가기
+        홈으로 가기
       </Link>
     </main>
   );
