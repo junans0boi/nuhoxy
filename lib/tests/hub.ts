@@ -13,7 +13,26 @@ export interface HubItem {
 }
 
 /** 테스트 엔진이 아닌 콘텐츠(예: /fortune, /t/minority)는 화면이 생기면 여기에 넣는다. */
-export const EXTRA_ITEMS: readonly HubItem[] = [];
+export const EXTRA_ITEMS: readonly HubItem[] = [
+  {
+    href: "/fortune",
+    title: "너 혹시 2027년에 대박 날 줄 알아?",
+    subtitle: "생년월일로 보는 신년운세",
+    category: "운세",
+    emoji: "🔮",
+    color: "#A78BFA",
+    season: true,
+  },
+  {
+    href: "/t/minority",
+    title: "너 혹시 정상이야?",
+    subtitle: "10문제면 소수파 지수 나옴",
+    category: "게임",
+    emoji: "⚖️",
+    color: "#C8FF00",
+    season: false,
+  },
+];
 
 export function toHubItems(tests: readonly Test[], extra: readonly HubItem[] = EXTRA_ITEMS): HubItem[] {
   const items = [

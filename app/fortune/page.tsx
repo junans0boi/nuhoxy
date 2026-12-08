@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { FortuneView } from "@/components/fortune/FortuneView";
+import { SITE_NAME } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "2027 신년운세",
+  description: "생년월일로 보는 오락용 2027 운세. 총운·돈·일·연애와 한 줄 일침.",
+  alternates: { canonical: "/fortune" },
+};
+
+export default function FortunePage() {
+  return (
+    <main className="mx-auto flex min-h-[80dvh] max-w-md flex-col px-5 py-6 [word-break:keep-all]">
+      <Link href="/" className="mb-2 inline-flex min-h-11 items-center self-start text-sm text-text-muted">
+        ← {SITE_NAME}
+      </Link>
+      <FortuneView />
+    </main>
+  );
+}
