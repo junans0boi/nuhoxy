@@ -40,7 +40,14 @@ test("필터에 걸리면 400이고 저장하지 않는다", async () => {
     return json({ ok: true }, 201);
   });
   const send = (body: string) =>
-    handler(new Request("http://localhost/", { method: "POST", body: JSON.stringify({ body }) }), undefined);
+    handler(
+      new Request("http://localhost/", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ body }),
+      }),
+      undefined,
+    );
 
   assert.equal((await send("씨발")).status, 400);
   assert.equal((await send("안녕")).status, 201);

@@ -29,7 +29,7 @@ import { enforceIpLimit } from "@/lib/server/rate-limit";
 const DDL = `CREATE TABLE IF NOT EXISTS example (id INTEGER PRIMARY KEY, body TEXT NOT NULL);`;
 
 export const POST = apiHandler(async (request) => {
-  const { body } = await readJsonObject(request, 2048);            // 413 / 400
+  const { body } = await readJsonObject(request, 2048);            // 415 / 413 / 400 (Content-Type: application/json 필수)
   if (typeof body !== "string" || !body.trim()) throw new ApiError(400, "invalid_body", "내용을 적어 주세요.");
   assertClean(body);                                               // 400 profanity
 
