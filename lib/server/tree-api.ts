@@ -2,16 +2,34 @@
  * 트리 편지 API (D15~D22). DB와 시각을 주입할 수 있어 공개 전·후·삭제 후를 테스트한다.
  * 공개 시각 전에는 어떤 응답에도 편지의 닉네임·본문·장식을 담지 않는다(작성자 본인 조회만 예외).
  */
-import { DAILY_TREES_PER_IP, LETTERS_PER_TREE, type PublicTree } from "../tree/shared.ts";
+import {
+  DAILY_LETTERS_PER_IP,
+  DAILY_TREES_PER_IP,
+  LETTER_TOKEN_HEADER,
+  LETTERS_PER_TREE,
+  type PublicTree,
+} from "../tree/shared.ts";
 import { type Db, getDb, transaction } from "./db.ts";
 import { ApiError, apiHandler, json, readJsonObject } from "./http.ts";
+import { clientIpHash, tokenMatches } from "./identity.ts";
 import { enforceIpLimit } from "./rate-limit.ts";
 import { type TreeTimes, treeTimes } from "./tree-config.ts";
-import { parseNickname } from "./tree-input.ts";
-import { countAllLetters, ensureTreeSchema, findTree, insertTree, type TreeRow } from "./tree-store.ts";
+import { parseLetter, parseNickname } from "./tree-input.ts";
+import {
+  countAllLetters,
+  deleteLetter,
+  ensureTreeSchema,
+  findLetter,
+  findTree,
+  insertLetter,
+  insertTree,
+  type TreeRow,
+  updateLetter,
+} from "./tree-store.ts";
 
 type Params<T> = { params: Promise<T> };
 export type TreeContext = Params<{ id: string }>;
+export type LetterContext = Params<{ id: string; letterId: string }>;
 
 export interface TreeApiDeps {
   db?: () => Db;
@@ -20,6 +38,8 @@ export interface TreeApiDeps {
 }
 
 const notFound = () => new ApiError(404, "not_found", "트리를 찾을 수 없어요. 링크를 확인해 주세요.");
+// 없는 편지와 틀린 토큰을 구별해 알려 주지 않는다.
+const letterNotFound = () => new ApiError(404, "not_found", "편지를 찾을 수 없어요.");
 const closed = () => new ApiError(403, "closed", "공개 시각이 지나 더 이상 쓰거나 고칠 수 없어요.");
 
 export function createTreeApi({ db: openDb = getDb, now = () => new Date(), times = treeTimes }: TreeApiDeps = {}) {
@@ -36,6 +56,13 @@ export function createTreeApi({ db: openDb = getDb, now = () => new Date(), time
     const tree = findTree(db, id);
     if (!tree) throw notFound();
     return tree;
+  }
+
+  /** 작성자 토큰이 맞는 편지만 돌려준다(D22). */
+  function requireOwnLetter(db: Db, request: Request, treeId: string, letterId: string) {
+    const found = findLetter(db, treeId, letterId);
+    if (!found || !tokenMatches(request.headers.get(LETTER_TOKEN_HEADER), found.tokenHash)) throw letterNotFound();
+    return found.letter;
   }
 
   return {
@@ -61,6 +88,53 @@ export function createTreeApi({ db: openDb = getDb, now = () => new Date(), time
         full: countAllLetters(db, id) >= LETTERS_PER_TREE,
       };
       return json(info);
+    }),
+
+    createLetter: apiHandler(async (request, context: TreeContext) => {
+      const { id } = await context.params;
+      const body = await readJsonObject(request);
+      const { db, at, revealed } = begin();
+      requireTree(db, id);
+      if (revealed) throw closed();
+      const input = parseLetter(body);
+      // 개수 확인과 저장을 한 쓰기 트랜잭션에 묶어야 동시 요청에도 상한이 지켜진다.
+      const created = transaction(db, () => {
+        if (countAllLetters(db, id) >= LETTERS_PER_TREE) {
+          throw new ApiError(409, "tree_full", "이 트리에는 편지를 더 달 수 없어요.");
+        }
+        enforceIpLimit(request, "tree:letter", DAILY_LETTERS_PER_IP, { db, now: at });
+        return insertLetter(db, id, input, clientIpHash(request), at);
+      });
+      return json(created, 201);
+    }),
+
+    readLetter: apiHandler(async (request, context: LetterContext) => {
+      const { id, letterId } = await context.params;
+      const { db } = begin();
+      return json(requireOwnLetter(db, request, id, letterId));
+    }),
+
+    updateLetter: apiHandler(async (request, context: LetterContext) => {
+      const { id, letterId } = await context.params;
+      const body = await readJsonObject(request);
+      const { db, revealed } = begin();
+      transaction(db, () => {
+        requireOwnLetter(db, request, id, letterId);
+        if (revealed) throw closed();
+        updateLetter(db, letterId, parseLetter(body));
+      });
+      return json({ ok: true });
+    }),
+
+    deleteLetter: apiHandler(async (request, context: LetterContext) => {
+      const { id, letterId } = await context.params;
+      const { db, revealed } = begin();
+      transaction(db, () => {
+        requireOwnLetter(db, request, id, letterId);
+        if (revealed) throw closed();
+        deleteLetter(db, letterId);
+      });
+      return json({ ok: true });
     }),
   };
 }

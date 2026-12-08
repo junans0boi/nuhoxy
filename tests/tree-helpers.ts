@@ -47,5 +47,15 @@ export function setup(db = openDb(":memory:")) {
     createTree: async (nickname = "산타", options: CallOptions = {}) =>
       read(await api.createTree(request("POST", { body: { nickname }, ...options }), params({}))),
     publicTree: async (id: string) => read(await api.publicTree(request("GET"), params({ id }))),
+    writeLetter: async (id: string, letter: Record<string, unknown> = {}, options: CallOptions = {}) => {
+      const body = { nickname: "루돌프", body: "메리 크리스마스", ornament: "bell", ...letter };
+      return read(await api.createLetter(request("POST", { body, ...options }), params({ id })));
+    },
+    readLetter: async (id: string, letterId: string, options: CallOptions = {}) =>
+      read(await api.readLetter(request("GET", options), params({ id, letterId }))),
+    updateLetter: async (id: string, letterId: string, options: CallOptions = {}) =>
+      read(await api.updateLetter(request("PUT", options), params({ id, letterId }))),
+    deleteLetter: async (id: string, letterId: string, options: CallOptions = {}) =>
+      read(await api.deleteLetter(request("DELETE", options), params({ id, letterId }))),
   };
 }

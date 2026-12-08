@@ -2,8 +2,13 @@
  * 트리 편지 저장소 (docs/specs/tree.md). 시각 판정과 권한 확인은 부르는 쪽(tree-api, CLI)이 한다.
  * 키·토큰은 SHA-256 해시만, IP는 HMAC 값만 저장한다.
  */
+import type { Letter, LetterInput, OrnamentId } from "../tree/shared.ts";
 import { type Db, ensureSchema } from "./db.ts";
 import { newToken, sha256 } from "./identity.ts";
+import { deleteReports } from "./reports.ts";
+
+/** 공통 신고 기록(reports)에서 편지를 가리키는 종류 이름 */
+export const REPORT_TYPE = "letter";
 
 const DDL = `
   CREATE TABLE IF NOT EXISTS tree_trees (
@@ -56,4 +61,55 @@ export function findTree(db: Db, id: string): TreeRow | null {
 /** 숨긴 편지를 포함한 개수 (D18 상한 판정용) */
 export function countAllLetters(db: Db, treeId: string): number {
   return Number(db.prepare("SELECT COUNT(*) AS n FROM tree_letters WHERE tree_id = ?").get(treeId)?.n);
+}
+
+export function insertLetter(
+  db: Db,
+  treeId: string,
+  { nickname, body, ornament }: LetterInput,
+  ipHash: string,
+  now: Date,
+): { letterId: string; token: string } {
+  const letterId = newToken(12);
+  const token = newToken();
+  db.prepare(
+    `INSERT INTO tree_letters (id, tree_id, nickname, body, ornament, token_hash, ip_hash, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(letterId, treeId, nickname, body, ornament, sha256(token), ipHash, now.toISOString());
+  return { letterId, token };
+}
+
+const LETTER_COLUMNS = "id, nickname, body, ornament, created_at";
+
+function toLetter(row: Record<string, unknown>): Letter {
+  return {
+    id: String(row.id),
+    nickname: String(row.nickname),
+    body: String(row.body),
+    ornament: String(row.ornament) as OrnamentId,
+    createdAt: String(row.created_at),
+  };
+}
+
+/** 작성자 확인에 쓸 토큰 해시까지 읽는다. 해시는 응답에 담지 않는다. */
+export function findLetter(db: Db, treeId: string, letterId: string): { letter: Letter; tokenHash: string } | null {
+  const row = db
+    .prepare(`SELECT ${LETTER_COLUMNS}, token_hash FROM tree_letters WHERE id = ? AND tree_id = ?`)
+    .get(letterId, treeId);
+  return row ? { letter: toLetter(row), tokenHash: String(row.token_hash) } : null;
+}
+
+export function updateLetter(db: Db, letterId: string, { nickname, body, ornament }: LetterInput): void {
+  db.prepare("UPDATE tree_letters SET nickname = ?, body = ?, ornament = ? WHERE id = ?").run(
+    nickname,
+    body,
+    ornament,
+    letterId,
+  );
+}
+
+/** 편지를 지우는 길. 신고 기록도 함께 지운다. */
+export function deleteLetter(db: Db, letterId: string): boolean {
+  deleteReports(db, REPORT_TYPE, [letterId]);
+  return Number(db.prepare("DELETE FROM tree_letters WHERE id = ?").run(letterId).changes) === 1;
 }
