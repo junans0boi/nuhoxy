@@ -87,6 +87,23 @@ npm run build
 pm2 restart nuhoxy
 ```
 
+## 트리 편지 운영
+
+- `TREE_REVEAL_AT`·`TREE_DELETE_AT`은 설정하지 않는다(검증용). 공개 판정은 서버 시계를 쓰므로
+  운영 서버의 시간 자동 동기화를 켜 둔다.
+- 명령은 저장소 폴더에서 실행한다(`.env.local`의 `DATA_DIR`을 읽는다).
+
+```bash
+npm run tree -- reports                # 신고되어 숨긴 편지 확인
+npm run tree -- restore <편지 id>      # 문제없으면 다시 보이게
+npm run tree -- remove <편지 id>       # 삭제
+npm run tree -- remove-tree <트리 id>  # 삭제 요청을 받은 트리
+npm run tree -- purge                  # 2027-01-31 이후 전체 삭제
+```
+
+2027-01-31 이후 첫 트리 요청에서도 자동 삭제되지만, 요청이 없을 수 있으므로 `purge`를 직접 실행하고
+백업 파일(`/Users/junzzang/BACKUP/nuhoxy-data/`)도 지운다.
+
 ## 방문 집계 조회
 
 ```bash
