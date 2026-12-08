@@ -38,7 +38,9 @@ function hits(text: string): boolean {
 
 export function containsProfanity(text: string): boolean {
   if (text.includes("🖕")) return true;
-  const letters = fold(text).replace(/[^\p{L}\p{N}]/gu, "");
+  // 한글 채움 문자(U+3164 등)는 안 보이면서 글자로 분류되므로 먼저 뺀다.
+  const visible = text.replace(/\p{Default_Ignorable_Code_Point}/gu, "");
+  const letters = fold(visible).replace(/[^\p{L}\p{N}]/gu, "");
   // "씨1발"처럼 숫자를 끼운 경우도 본다.
   return hits(letters) || hits(letters.replace(/\p{N}/gu, ""));
 }
