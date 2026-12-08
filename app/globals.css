@@ -1,6 +1,4 @@
-/* Pretendard & Space Grotesk — @import은 반드시 최상단에 위치 */
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap');
+/* 글꼴은 app/layout.tsx에서 자체 호스팅 파일로 불러온다(외부 CDN 요청 없음). */
 @import "tailwindcss";
 
 /* Nuhoxy Design Tokens */
@@ -35,7 +33,7 @@ html {
 body {
   background: var(--bg);
   color: var(--text-primary);
-  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  font-family: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
   -webkit-font-smoothing: antialiased;
   min-height: 100dvh;
 }

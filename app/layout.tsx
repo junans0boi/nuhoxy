@@ -1,56 +1,30 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { PageViewTracker } from "@/components/PageViewTracker";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import "@fontsource/space-grotesk/latin-400.css";
+import "@fontsource/space-grotesk/latin-700.css";
 import "./globals.css";
 
+const description = "너 혹시 ○○ 아니야? 재미로 해 보는 테스트와 시즌 콘텐츠";
+
 export const metadata: Metadata = {
-  title: "너혹시 | 밈 기반 심리테스트",
-  description: "너 혹시 T야? 너 혹시 연애 호구야? 밈 화법 심리테스트 플랫폼",
-  metadataBase: new URL("https://nuhoxy.com"),
-  openGraph: {
-    title: "너혹시 | 밈 기반 심리테스트",
-    description: "너 혹시 T야? 너 혹시 연애 호구야? 밈 화법 심리테스트 플랫폼",
-    siteName: "너혹시",
-    locale: "ko_KR",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "너혹시 | 밈 기반 심리테스트",
-    description: "너 혹시 T야? 너 혹시 연애 호구야? 밈 화법 심리테스트 플랫폼",
-  },
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  description,
+  openGraph: { siteName: SITE_NAME, locale: "ko_KR", type: "website" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#0D0D0D" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ko">
-      <head>
-        {/* Google Analytics */}
-        {process.env.NEXT_PUBLIC_GA_ID && (
-          <>
-            <script
-              async
-              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
-            />
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `
-                  window.dataLayer = window.dataLayer || [];
-                  function gtag(){dataLayer.push(arguments);}
-                  gtag('js', new Date());
-                  gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
-                    page_path: window.location.pathname,
-                  });
-                `,
-              }}
-            />
-          </>
-        )}
-      </head>
       <body className="antialiased">
         {children}
+        <SiteFooter />
+        <PageViewTracker />
       </body>
     </html>
   );
