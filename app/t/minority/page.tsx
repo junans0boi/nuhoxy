@@ -7,11 +7,16 @@ import { MIN_VOTES } from "@/lib/minority/report";
 import { pageMetadata } from "@/lib/share/metadata";
 import { SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = pageMetadata({
+const METADATA: Metadata = pageMetadata({
   title: "너 혹시 정상이야? 소수파 밸런스게임",
   description: "10문제를 고르면 나오는 소수파 지수.",
   path: "/t/minority",
 });
+
+/** 열리기 전에는 제목·설명을 404 화면에 싣지 않는다(lib/launch.ts). */
+export function generateMetadata(): Metadata {
+  return isLaunched("minority") ? METADATA : {};
+}
 
 export default function MinorityIntroPage() {
   if (!isLaunched("minority")) notFound();

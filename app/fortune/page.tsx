@@ -6,11 +6,16 @@ import { isLaunched } from "@/lib/launch";
 import { pageMetadata } from "@/lib/share/metadata";
 import { SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = pageMetadata({
+const METADATA: Metadata = pageMetadata({
   title: "2027 신년운세",
   description: "생년월일로 보는 오락용 2027 운세. 총운·돈·일·연애와 한 줄 일침.",
   path: "/fortune",
 });
+
+/** 열리기 전에는 제목·설명을 404 화면에 싣지 않는다(lib/launch.ts). */
+export function generateMetadata(): Metadata {
+  return isLaunched("fortune") ? METADATA : {};
+}
 
 export default function FortunePage() {
   if (!isLaunched("fortune")) notFound();
