@@ -64,7 +64,7 @@ function LetterItem({ letter, onReport }: { letter: Letter; onReport: (id: strin
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="min-h-11 px-2 text-sm text-text-muted underline"
+            className="min-h-11 min-w-11 px-2 text-sm text-text-muted underline"
           >
             신고
           </button>
