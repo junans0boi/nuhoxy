@@ -22,6 +22,7 @@ export function SeasonBanner() {
 
   return (
     // next/link를 쓰지 않는다: 광고 스크립트가 트리 화면에 남지 않게 새로 불러온다(D14).
+    // eslint-disable-next-line @next/next/no-html-link-for-pages
     <a href="/tree" className="block rounded-2xl border border-accent bg-surface p-5">
       <span className="text-3xl" aria-hidden>
         🎄
