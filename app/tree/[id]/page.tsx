@@ -3,7 +3,11 @@ import { LetterPage } from "@/components/tree/LetterPage";
 import { pageMetadata } from "@/lib/share/metadata";
 
 export const metadata: Metadata = {
-  ...pageMetadata({ title: "내 트리에 편지를 달아 줘", description: "12월 25일 0시에 열리는 크리스마스 트리 편지" }),
+  ...pageMetadata({
+    title: "내 트리에 편지를 달아 줘",
+    description: "12월 25일 0시에 열리는 크리스마스 트리 편지",
+    image: "/tree/opengraph-image",
+  }),
   robots: { index: false, follow: false },
 };
 
