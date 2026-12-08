@@ -12,9 +12,13 @@ export interface HubItem {
   season: boolean;
 }
 
-/** 테스트 엔진이 아닌 콘텐츠(예: /fortune, /t/minority)는 화면이 생기면 여기에 넣는다. */
-export const EXTRA_ITEMS: readonly HubItem[] = [
+/**
+ * 테스트 엔진이 아닌 콘텐츠(예: /fortune, /t/minority)는 화면이 생기면 여기에 넣는다.
+ * key는 오픈 일정(lib/launch.ts)의 키다.
+ */
+export const EXTRA_ITEMS: readonly (HubItem & { key: string })[] = [
   {
+    key: "fortune",
     href: "/fortune",
     title: "너 혹시 2027년에 대박 날 줄 알아?",
     subtitle: "생년월일로 보는 신년운세",
@@ -24,6 +28,7 @@ export const EXTRA_ITEMS: readonly HubItem[] = [
     season: true,
   },
   {
+    key: "minority",
     href: "/t/minority",
     title: "너 혹시 정상이야?",
     subtitle: "10문제면 소수파 지수 나옴",

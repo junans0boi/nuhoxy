@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LOCAL_TESTS } from "../../content/tests/index.ts";
+import { isLaunched } from "../launch.ts";
 import { mergeTests, type NotionContent } from "./notion.ts";
 import type { Test } from "./types.ts";
 
@@ -18,6 +19,7 @@ function readCache(): NotionContent | null {
   }
 }
 
-export const getTests = (): Test[] => mergeTests(LOCAL_TESTS, readCache());
+/** 오픈일이 지난 테스트만(lib/launch.ts). 목록·페이지·OG 이미지·sitemap이 모두 이 목록을 쓴다. */
+export const getTests = (): Test[] => mergeTests(LOCAL_TESTS, readCache()).filter((test) => isLaunched(test.slug));
 
 export const getTest = (slug: string): Test | undefined => getTests().find((test) => test.slug === slug);

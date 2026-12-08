@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { MinorityResult } from "@/components/minority/MinorityResult";
+import { isLaunched } from "@/lib/launch";
 
 export const metadata: Metadata = {
   title: "내 소수파 지수",
@@ -9,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function MinorityResultPage() {
+  if (!isLaunched("minority")) notFound();
   return (
     <main className="mx-auto min-h-[80dvh] max-w-md px-5 py-6 [word-break:keep-all]">
       <MinorityResult />

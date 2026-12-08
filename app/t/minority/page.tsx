@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { MINORITY_QUESTIONS } from "@/content/minority";
+import { isLaunched } from "@/lib/launch";
 import { MIN_VOTES } from "@/lib/minority/report";
 import { pageMetadata } from "@/lib/share/metadata";
 import { SITE_NAME } from "@/lib/site";
@@ -12,6 +14,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function MinorityIntroPage() {
+  if (!isLaunched("minority")) notFound();
   return (
     <main className="mx-auto flex min-h-[80dvh] max-w-md flex-col px-5 py-6 [word-break:keep-all]">
       <Link href="/" className="inline-flex min-h-11 items-center self-start text-sm text-text-muted">
