@@ -173,7 +173,7 @@ export function OwnerPage({ treeId }: { treeId: string }) {
       <p className="mt-2 text-sm text-text-muted">2027년 1월 31일에 삭제돼요. 간직하고 싶으면 미리 옮겨 두세요.</p>
 
       {tree.count === 0 ? (
-        <p className="mt-8 font-bold">이번에는 도착한 편지가 없어요.</p>
+        <p className="mt-8 font-bold">보여줄 편지가 없어요.</p>
       ) : (
         <>
           <ul className="mt-6 flex flex-col gap-3">

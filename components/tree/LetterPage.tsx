@@ -174,7 +174,7 @@ export function LetterPage({ treeId }: { treeId: string }) {
       </p>
 
       {notice && (
-        <p role="status" className={`${PANEL} mt-4 border-accent font-bold`}>
+        <p role="status" className={`${PANEL} mt-4 border-accent! font-bold`}>
           {notice}
         </p>
       )}
