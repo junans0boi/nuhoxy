@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { PageViewTracker } from "@/components/PageViewTracker";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "@fontsource/space-grotesk/latin-400.css";
@@ -19,7 +20,10 @@ export const viewport: Viewport = { themeColor: "#0D0D0D" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ko">
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {children}
+        <PageViewTracker />
+      </body>
     </html>
   );
 }
