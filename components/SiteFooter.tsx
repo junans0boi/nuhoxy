@@ -22,7 +22,7 @@ export function SiteFooter() {
         <ul className="flex flex-wrap gap-x-4">
           {LINKS.map(([href, label]) => (
             <li key={href}>
-              <Link href={href} className="inline-flex min-h-11 items-center">
+              <Link href={href} className="inline-flex min-h-11 min-w-11 items-center justify-center">
                 {label}
               </Link>
             </li>
@@ -32,9 +32,13 @@ export function SiteFooter() {
       <p className="mt-3">
         운영 {OPERATOR.brand} {OPERATOR.name}
       </p>
-      <p className="mt-1 flex flex-wrap gap-x-3">
-        <a href={`https://${OPERATOR.homepage}`}>{OPERATOR.homepage}</a>
-        <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
+      <p className="mt-1 flex flex-wrap gap-x-4">
+        <a href={`https://${OPERATOR.homepage}`} className="inline-flex min-h-11 items-center">
+          {OPERATOR.homepage}
+        </a>
+        <a href={`mailto:${OPERATOR.email}`} className="inline-flex min-h-11 items-center">
+          {OPERATOR.email}
+        </a>
       </p>
       <p className="mt-1">© {OPERATOR.brand}</p>
     </footer>
