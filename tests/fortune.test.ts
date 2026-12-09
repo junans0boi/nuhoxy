@@ -45,3 +45,42 @@ test("모든 문구가 나올 수 있고 한 문구에 쏠리지 않는다", () 
     });
   }
 });
+
+test("문구를 다듬어도 같은 생년월일의 결과 번호는 그대로다", () => {
+  // 목록 길이·순서가 바뀌면 이미 결과를 본 사람의 운세가 달라진다(content/fortune.ts 주석).
+  assert.deepEqual(
+    [OVERALL.length, MONEY.length, WORK.length, LOVE.length, PUNCHLINES.length],
+    [12, 10, 10, 10, 14],
+  );
+  const indexes = (year: number, month: number, day: number) => {
+    const fortune = readFortune({ year, month, day })!;
+    return [
+      OVERALL.indexOf(fortune.overall),
+      MONEY.indexOf(fortune.money),
+      WORK.indexOf(fortune.work),
+      LOVE.indexOf(fortune.love),
+      PUNCHLINES.indexOf(fortune.punchline),
+    ];
+  };
+  assert.deepEqual(indexes(2000, 2, 29), [0, 7, 6, 5, 1]);
+  assert.deepEqual(indexes(1955, 6, 15), [9, 2, 2, 4, 4]);
+  assert.deepEqual(indexes(2015, 11, 30), [10, 4, 2, 9, 11]);
+});
+
+test("사고·건강·죽음을 내다보는 말이 없다", () => {
+  const texts = [
+    ...OVERALL.flatMap((item) => [item.title, item.text]),
+    ...[...MONEY, ...WORK, ...LOVE].flatMap((line) => [line.short, line.text]),
+    ...PUNCHLINES,
+  ];
+  for (const text of texts) {
+    assert.doesNotMatch(text, /사고|사망|죽|다치|아프|아플|병원|질병|수술|번아웃|주의보|불운|액운/, text);
+  }
+});
+
+test("돈·일·연애의 짧은 말은 총운 제목처럼 '해'로 끝나지 않는다", () => {
+  // 카드에 '…는 해' 다음 줄에 다시 '…의 해'가 오면 같은 말이 겹쳐 보인다.
+  for (const line of [...MONEY, ...WORK, ...LOVE]) {
+    assert.doesNotMatch(line.short, / 해$/, line.short);
+  }
+});
