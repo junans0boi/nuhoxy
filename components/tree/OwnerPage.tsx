@@ -152,10 +152,15 @@ export function OwnerPage({ treeId }: { treeId: string }) {
         <p className="mt-6 text-6xl" aria-hidden="true">
           🎄
         </p>
-        <h1 className="mt-4 text-4xl font-extrabold">
-          편지 <span className="text-accent">{tree.count}</span>통 도착
-        </h1>
+        {tree.count === 0 ? (
+          <h1 className="mt-4 text-3xl font-extrabold">아직 도착한 편지가 없어요</h1>
+        ) : (
+          <h1 className="mt-4 text-4xl font-extrabold">
+            편지 <span className="text-accent">{tree.count}</span>통 도착
+          </h1>
+        )}
         <p className="mt-2 text-xl font-bold">12월 25일 0시에 공개돼요</p>
+        {tree.count === 0 && <p className="mt-2 text-text-muted">그 전에 친구들에게 편지 링크를 보내 보세요.</p>}
         <button type="button" onClick={load} className={`${SECONDARY_BUTTON} mt-6`}>
           새로 확인
         </button>
@@ -177,14 +182,16 @@ export function OwnerPage({ treeId }: { treeId: string }) {
   return (
     <TreeShell>
       <p className="text-sm text-text-muted">{tree.ownerNickname}님의 트리</p>
-      <h1 className="mt-2 text-3xl font-extrabold">
-        편지 <span className="text-accent">{tree.count}</span>통이 열렸어요
-      </h1>
+      {tree.count === 0 ? (
+        <h1 className="mt-2 text-3xl font-extrabold">열어 볼 편지가 없어요</h1>
+      ) : (
+        <h1 className="mt-2 text-3xl font-extrabold">
+          편지 <span className="text-accent">{tree.count}</span>통이 열렸어요
+        </h1>
+      )}
       <p className="mt-2 text-sm text-text-muted">2027년 1월 31일에 삭제돼요. 간직하고 싶으면 미리 옮겨 두세요.</p>
 
-      {tree.count === 0 ? (
-        <p className="mt-8 font-bold">보여줄 편지가 없어요.</p>
-      ) : (
+      {tree.count > 0 && (
         <>
           <ul className="mt-6 flex flex-col gap-3">
             {tree.letters.map((letter) => (
