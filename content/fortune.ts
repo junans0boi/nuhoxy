@@ -19,7 +19,7 @@ export interface Line {
 
 export const OVERALL: readonly Overall[] = [
   { emoji: "🚀", title: "뒤늦게 터지는 해", color: "#C8FF00", text: "상반기엔 조용하다가 하반기에 속도가 붙어요. 1월에 포기만 안 하면 반은 간 거예요." },
-  { emoji: "🐢", title: "느린데 안 망하는 해", color: "#6BCBFF", text: "화려한 한 방은 없어도 큰 사고도 없어요. 남들이 넘어질 때 당신은 아직 걷는 중." },
+  { emoji: "🐢", title: "느린데 안 망하는 해", color: "#6BCBFF", text: "화려한 한 방은 없어도 꾸준함이 받쳐 줘요. 남들이 지쳐 멈출 때 당신은 아직 걷는 중." },
   { emoji: "🎢", title: "심심할 틈 없는 해", color: "#FF9F6B", text: "계획표가 석 달을 못 버텨요. 대신 나중에 술자리에서 풀 이야기가 잔뜩 생겨요." },
   { emoji: "🧹", title: "정리하고 비우는 해", color: "#A78BFA", text: "안 맞는 것들이 알아서 떨어져 나가요. 붙잡고 싶은 그것, 사실 이미 알고 있죠." },
   { emoji: "🌱", title: "티 안 나게 크는 해", color: "#9BE15D", text: "매일은 그대로 같은데 연말에 보면 꽤 달라져 있어요. 기록해 두면 덜 억울해요." },
@@ -55,7 +55,7 @@ export const WORK: readonly Line[] = [
   { short: "기본기의 해", text: "눈에 띄는 일보다 실수 없는 일이 점수를 벌어요. 보내기 전에 한 번 더." },
   { short: "내 이름이 남는 일", text: "작아도 처음부터 끝까지 맡는 일이 생기면 잡아요. 두고두고 써먹을 이야기가 돼요." },
   { short: "회의보다 실행", text: "논의는 충분했어요. 일단 만들어서 보여 주면 설명이 절반으로 줄어요." },
-  { short: "번아웃 주의보", text: "달리는 속도보다 쉬는 간격이 중요한 해. 연차는 장식이 아니에요." },
+  { short: "쉬어야 오래 감", text: "달리는 속도보다 쉬는 간격이 중요한 해. 연차는 장식이 아니에요." },
 ];
 
 export const LOVE: readonly Line[] = [
