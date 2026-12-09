@@ -24,7 +24,7 @@ export const quit: Test = {
       "퇴근 10분 전, 갑자기 일이 떨어졌다",
       c("“네…” 하고 웃으며 속으로 참을 인", "endure"),
       c("오히려 좋아. 이건 내가 해야 잘 돼", "married"),
-      c("이 순간을 포트폴리오 쓸 때의 에너지로 저장", "resume", "resign"),
+      c("마음속 ‘이직 사유’ 목록에 한 줄 추가", "resume", "resign"),
       c("야근 수당부터 머릿속에 계산", "payday"),
     ),
     q(
@@ -36,7 +36,7 @@ export const quit: Test = {
     ),
     q(
       "점심시간 대화에서 내가 자주 하는 말은?",
-      c("“요즘 거기 채용 한다더라”", "resume"),
+      c("“요즘 거기 채용한다더라”", "resume"),
       c("“이번 달 월급날 금요일이야!”", "payday", "quiet"),
       c("“로또만 돼 봐, 바로 낸다”", "resign", "payday"),
       c("“아 네네, 맛있네요” (대화는 듣는 중)", "quiet"),
@@ -56,11 +56,11 @@ export const quit: Test = {
       c("손 번쩍! 이거 내 새끼 만들 거야", "married"),
     ),
     q(
-      "내 컴퓨터 즐겨찾기에 있는 건?",
-      c("이력서 파일 ‘최종_진짜최종’", "resume"),
-      c("급여 명세서와 가계부", "payday", "quiet"),
-      c("퇴직금 계산기", "resign", "payday"),
-      c("업무 매뉴얼만 딱. 그 이상은 안 둠", "quiet", "payday"),
+      "내 휴대폰 메모장을 열어 보면?",
+      c("경력기술서 초안 ‘최종_진짜최종’", "resume"),
+      c("이번 달 고정 지출과 월급날 D-day", "payday", "quiet"),
+      c("퇴직금 계산해 본 기록", "resign", "payday"),
+      c("회사 관련 메모는 0개. 퇴근하면 끝", "quiet", "payday"),
     ),
     q(
       "“우리 회사는 가족 같은 분위기야”라는 말을 들었다",
@@ -102,7 +102,7 @@ export const quit: Test = {
     {
       key: "resume",
       title: "이미 이력서 쓰는 중형",
-      description: "말보다 행동이 빠른 타입. 불평할 시간에 경력 기술서 한 줄을 더 다듬고 있어요.",
+      description: "말보다 행동이 빠른 타입. 불평할 시간에 경력기술서 한 줄을 더 다듬고 있어요.",
       punchline: "업무 파일보다 이력서가 더 최신",
       shareText: "나는 이미 이력서 쓰는 중형 나왔어. 너는?",
       color: "#6BCBFF",
