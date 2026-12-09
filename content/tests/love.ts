@@ -137,10 +137,10 @@ export const love: Test = {
     },
     {
       key: "homebody",
-      title: "집데이트 집순이형",
+      title: "집콕 데이트형",
       description: "최고의 데이트 코스는 현관에서 소파까지. 함께 늘어져 있는 시간이 곧 애정 표현이에요.",
       punchline: "사랑은 편한 바지에서 시작된다",
-      shareText: "나는 연애할 때 집데이트 집순이형이래. 너는?",
+      shareText: "나는 연애할 때 집콕 데이트형이래. 너는?",
       color: "#4ADE80",
       emoji: "🛋️",
     },
