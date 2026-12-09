@@ -48,6 +48,19 @@ const notFound = () => new ApiError(404, "not_found", "트리를 찾을 수 없�
 const letterNotFound = () => new ApiError(404, "not_found", "편지를 찾을 수 없어요.");
 const closed = () => new ApiError(403, "closed", "공개 시각이 지나 더 이상 쓰거나 고칠 수 없어요.");
 
+/**
+ * IP 하루 제한(D18)을 트리 문구로 알린다. 같은 와이파이·회사망은 IP를 함께 쓰므로
+ * "네가 다 썼다"가 아니라 "이 인터넷 연결에서"라고 말한다. 오류 코드는 그대로 둔다.
+ */
+function limitPerIp(request: Request, scope: string, limit: number, message: string, options: { db: Db; now: Date }) {
+  try {
+    enforceIpLimit(request, scope, limit, options);
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "rate_limited") throw new ApiError(429, error.code, message);
+    throw error;
+  }
+}
+
 export function createTreeApi({ db: openDb = getDb, now = () => new Date(), times = treeTimes }: TreeApiDeps = {}) {
   /**
    * 요청 한 번의 DB·시각. 시각은 처음 한 번만 읽어 요청 안에서 판정이 바뀌지 않게 한다.
@@ -91,7 +104,13 @@ export function createTreeApi({ db: openDb = getDb, now = () => new Date(), time
       const { db, at, revealed } = begin();
       if (revealed) throw closed();
       const created = transaction(db, () => {
-        enforceIpLimit(request, "tree:create", DAILY_TREES_PER_IP, { db, now: at });
+        limitPerIp(
+          request,
+          "tree:create",
+          DAILY_TREES_PER_IP,
+          `오늘은 이 인터넷 연결에서 트리를 더 만들 수 없어요(하루 ${DAILY_TREES_PER_IP}개). 내일 다시 시도해 주세요.`,
+          { db, now: at },
+        );
         return insertTree(db, nickname, at);
       });
       return json(created, 201);
@@ -119,9 +138,15 @@ export function createTreeApi({ db: openDb = getDb, now = () => new Date(), time
       // 개수 확인과 저장을 한 쓰기 트랜잭션에 묶어야 동시 요청에도 상한이 지켜진다.
       const created = transaction(db, () => {
         if (countAllLetters(db, id) >= LETTERS_PER_TREE) {
-          throw new ApiError(409, "tree_full", "이 트리에는 편지를 더 달 수 없어요.");
+          throw new ApiError(409, "tree_full", `트리가 편지로 가득 찼어요. 한 트리에는 ${LETTERS_PER_TREE}통까지 달 수 있어요.`);
         }
-        enforceIpLimit(request, "tree:letter", DAILY_LETTERS_PER_IP, { db, now: at });
+        limitPerIp(
+          request,
+          "tree:letter",
+          DAILY_LETTERS_PER_IP,
+          `오늘은 이 인터넷 연결에서 편지를 더 쓸 수 없어요(하루 ${DAILY_LETTERS_PER_IP}통). 내일 다시 시도해 주세요.`,
+          { db, now: at },
+        );
         return insertLetter(db, id, input, clientIpHash(request), at);
       });
       return json(created, 201);

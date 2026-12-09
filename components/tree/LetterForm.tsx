@@ -8,10 +8,13 @@ import { BODY_MAX, charCount, type LetterInput, NICKNAME_MAX, ORNAMENTS } from "
 
 const EMPTY: LetterInput = { nickname: "", body: "", ornament: "star" };
 
-function Counter({ length, max }: { length: number; max: number }) {
+function Counter({ length, max, hint }: { length: number; max: number; hint?: string }) {
   return (
-    <p className={`mt-1 text-right text-xs ${length > max ? "text-danger" : "text-text-muted"}`}>
-      {length}/{max}
+    <p className="mt-1 flex justify-between gap-2 text-xs text-text-muted">
+      <span>{hint}</span>
+      <span className={`shrink-0 ${length > max ? "text-danger" : ""}`}>
+        {length}/{max}
+      </span>
     </p>
   );
 }
@@ -58,6 +61,7 @@ export function LetterForm({
           <input
             value={letter.nickname}
             onChange={(event) => setLetter({ ...letter, nickname: event.target.value })}
+            placeholder="트리 주인이 알아볼 이름"
             autoComplete="off"
             className={INPUT}
           />
@@ -72,11 +76,12 @@ export function LetterForm({
             value={letter.body}
             onChange={(event) => setLetter({ ...letter, body: event.target.value })}
             rows={6}
-            placeholder="민감한 개인정보는 적지 마세요."
+            placeholder="하고 싶은 말을 적어 주세요"
             className={`${INPUT} resize-y`}
           />
         </label>
-        <Counter length={body} max={BODY_MAX} />
+        {/* 개인정보처리방침과 같은 안내. 입력하는 동안에도 보이도록 placeholder가 아닌 곳에 둔다. */}
+        <Counter length={body} max={BODY_MAX} hint="민감한 개인정보는 적지 마세요." />
       </div>
 
       <fieldset>

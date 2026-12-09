@@ -47,6 +47,10 @@ export async function treeFetch<T>(path: string, { method = "GET", body, key, to
 export const errorMessage = (error: unknown): string =>
   error instanceof TreeError ? error.message : "잠시 후 다시 시도해 주세요.";
 
+/** 다시 시도하면 나아질 수 있는 실패(연결 끊김, 서버 오류). 없는 트리·틀린 키는 아니다. */
+export const isRetryable = (error: unknown): boolean =>
+  !(error instanceof TreeError) || error.status === 0 || error.status === 429 || error.status >= 500;
+
 /** 이 브라우저에서 단 편지의 수정 토큰 (D22) */
 export interface SavedLetter {
   letterId: string;
