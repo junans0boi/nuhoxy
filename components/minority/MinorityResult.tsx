@@ -7,29 +7,39 @@ import { SECONDARY_BUTTON } from "@/components/CopyButton";
 import { ShareActions } from "@/components/ShareActions";
 import { MINORITY_QUESTIONS } from "@/content/minority";
 import { readAnswers, voteToken } from "@/lib/minority/client";
-import { MIN_VOTES, type Choices, type Report } from "@/lib/minority/report";
+import { MIN_VOTES, type Choices, type QuestionReport, type Report } from "@/lib/minority/report";
 
-type VoteResult = Report & { counted: number };
-type State = { data: VoteResult } | { error: string } | null;
+type VoteResult = Report & { counted: number; changed: number };
+/** status: 서버가 돌려준 상태 코드. 연결 오류면 0 */
+type State = { data: VoteResult } | { error: string; status: number } | null;
 
 const PRIMARY_LINK =
   "flex min-h-14 w-full items-center justify-center rounded-lg bg-accent px-4 text-lg font-extrabold text-bg";
 const COLOR = "#C8FF00";
 
 function comment(index: number | null): string {
-  if (index === null) return "아직 표가 덜 모였어. 친구를 불러 와";
+  if (index === null) return "아직 표가 덜 모였어. 판정은 잠시 보류";
   if (index === 0) return "다수결이 사람이라면 바로 너";
   if (index <= 30) return "대체로 무난, 가끔 고집";
   if (index <= 60) return "다수와 소수를 넘나드는 경계인";
-  return "단톡방에서 늘 혼자 반대편이지?";
+  return "대세는 남 얘기, 취향 확고한 마이웨이";
+}
+
+/** 문항별 판정. 소수파 쪽 비율은 내림하므로 두 비율이 같으면 정확히 반반이다. */
+function verdict({ percent, minority }: QuestionReport): string {
+  if (!percent) return "집계 중";
+  if (minority) return "🙋 소수파";
+  return percent[0] === percent[1] ? "반반" : "다수파";
 }
 
 const noSubscribe = () => () => {};
 
+/** 지금 문항의 답만 골라낸다. 문항이 바뀌기 전에 저장한 답의 남은 키 때문에 서버가 거절하지 않게 한다. */
 function parseChoices(raw: string): Choices | null {
   try {
     const value = JSON.parse(raw) as Choices;
-    return MINORITY_QUESTIONS.every(({ id }) => value?.[id] === 0 || value?.[id] === 1) ? value : null;
+    if (!MINORITY_QUESTIONS.every(({ id }) => value?.[id] === 0 || value?.[id] === 1)) return null;
+    return Object.fromEntries(MINORITY_QUESTIONS.map(({ id }) => [id, value[id]]));
   } catch {
     return null;
   }
@@ -43,9 +53,10 @@ async function sendVote(answers: Choices): Promise<State> {
       body: JSON.stringify({ token: voteToken(), answers }),
     });
     const body = await response.json();
-    return response.ok ? { data: body } : { error: body.error.message };
+    if (response.ok) return { data: body };
+    return { error: body.error.message, status: response.status };
   } catch {
-    return { error: "연결이 불안정해요. 잠시 후 다시 시도해 주세요." };
+    return { error: "연결이 불안정해요. 잠시 후 다시 시도해 주세요.", status: 0 };
   }
 }
 
@@ -74,25 +85,32 @@ function Result({ choices }: { choices: Choices }) {
     return (
       <div className="flex flex-col gap-4 py-16 text-center">
         <p role="alert">{state.error}</p>
-        <button
-          type="button"
-          onClick={() => {
-            setState(null);
-            setAttempt(attempt + 1);
-          }}
-          className={SECONDARY_BUTTON}
-        >
-          다시 시도
-        </button>
+        {/* 요청 제한(429)은 내일까지 풀리지 않고, 잘못된 답(400)은 다시 보내도 같으므로 재시도를 주지 않는다. */}
+        {state.status === 400 ? (
+          <Link href="/t/minority/play" className={`${SECONDARY_BUTTON} flex items-center justify-center`}>
+            처음부터 다시 하기
+          </Link>
+        ) : state.status !== 429 ? (
+          <button
+            type="button"
+            onClick={() => {
+              setState(null);
+              setAttempt(attempt + 1);
+            }}
+            className={SECONDARY_BUTTON}
+          >
+            다시 시도
+          </button>
+        ) : null}
       </div>
     );
   }
 
-  const { counted, eligible, minority, index, questions } = state.data;
+  const { changed, eligible, minority, index, questions } = state.data;
   const title = index === null ? "소수파 지수 집계 중" : `소수파 지수 ${index}%`;
   const detail =
     index === null
-      ? `문항마다 ${MIN_VOTES}표가 모이면 공개돼요.`
+      ? `문항마다 ${MIN_VOTES}표가 모이면 공개돼요. 나중에 다시 하면 그때까지 모인 표로 계산해요.`
       : `비율이 공개된 ${eligible}문항 중 ${minority}문항에서 소수파`;
 
   return (
@@ -107,9 +125,9 @@ function Result({ choices }: { choices: Choices }) {
         <p className="mt-5 text-lg font-extrabold text-accent">“{comment(index)}”</p>
       </article>
 
-      {counted < MINORITY_QUESTIONS.length && (
+      {changed > 0 && (
         <p className="mt-3 text-center text-sm text-text-muted">
-          이미 투표한 문항은 처음 고른 답만 집계에 남아 있어요.
+          바꾼 답 {changed}개는 집계에 반영되지 않아요. 처음 고른 답이 남아 있어요.
         </p>
       )}
 
@@ -146,7 +164,7 @@ function Result({ choices }: { choices: Choices }) {
                 })}
               </ul>
               <p className="mt-2 text-right text-xs text-text-muted">
-                {report.minority === null ? "집계 중" : report.minority ? "🙋 소수파" : "다수파 또는 반반"}
+                {verdict(report)}
               </p>
             </li>
           );

@@ -43,22 +43,30 @@ function parseBallot({ token, answers }: Record<string, unknown>): { token: stri
   return { token, choices };
 }
 
-/** 이 토큰이 처음 답한 문항만 더하고, 더한 수를 돌려준다. transaction() 안에서 부른다. */
-function record(db: Db, tokenHash: string, choices: Choices): number {
+/**
+ * 이 토큰이 처음 답한 문항만 더한다. transaction() 안에서 부른다.
+ * counted: 이번에 더한 문항 수, changed: 이미 투표한 문항 중 이번 답이 처음 답과 다른 문항 수
+ */
+function record(db: Db, tokenHash: string, choices: Choices): { counted: number; changed: number } {
   const vote = db.prepare(
     "INSERT INTO minority_votes (token_hash, question, choice) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
   );
+  const stored = db.prepare("SELECT choice FROM minority_votes WHERE token_hash = ? AND question = ?");
   const count = db.prepare(
     `INSERT INTO minority_counts (question, choice, count) VALUES (?, ?, 1)
      ON CONFLICT (question, choice) DO UPDATE SET count = count + 1`,
   );
-  let added = 0;
+  let counted = 0;
+  let changed = 0;
   for (const [question, choice] of Object.entries(choices)) {
-    if (vote.run(tokenHash, question, choice).changes === 0) continue;
+    if (vote.run(tokenHash, question, choice).changes === 0) {
+      if (Number(stored.get(tokenHash, question)?.choice) !== choice) changed++;
+      continue;
+    }
     count.run(question, choice);
-    added++;
+    counted++;
   }
-  return added;
+  return { counted, changed };
 }
 
 function readCounts(db: Db): Counts {
@@ -80,8 +88,7 @@ export async function handleVote(request: Request, db: Db, now?: Date): Promise<
   ensureSchema(db, "minority", DDL);
   const result = transaction(db, () => {
     enforceIpLimit(request, "minority:vote", DAILY_VOTE_REQUESTS_PER_IP, { db, now });
-    const counted = record(db, sha256(ballot.token), ballot.choices);
-    return { counted, ...buildReport(ballot.choices, readCounts(db)) };
+    return { ...record(db, sha256(ballot.token), ballot.choices), ...buildReport(ballot.choices, readCounts(db)) };
   });
   return json(result);
 }

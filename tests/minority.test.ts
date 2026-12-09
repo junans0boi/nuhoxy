@@ -57,6 +57,17 @@ test("같은 토큰은 동시에 여러 번 보내도 한 번만 센다", async 
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM minority_votes").get()?.n, 10);
 });
 
+test("다시 보내면 답을 바꾼 문항 수만 알려 주고 집계는 처음 답을 유지한다", async () => {
+  const db = openDb(":memory:");
+  await post(db, { token: token(1), answers: all(0) });
+  const same = await (await post(db, { token: token(1), answers: all(0) })).json();
+  assert.deepEqual([same.counted, same.changed], [0, 0]);
+  const flipped = await (await post(db, { token: token(1), answers: { ...all(0), [first]: 1 } })).json();
+  assert.deepEqual([flipped.counted, flipped.changed], [0, 1]);
+  assert.equal(db.prepare("SELECT choice FROM minority_votes WHERE question = ?").get(first)?.choice, 0);
+  assert.equal(total(db), 10);
+});
+
 test("30번째 표부터 비율을 알려 주고, 원문 토큰과 IP는 저장하지 않는다", async () => {
   const db = openDb(":memory:");
   let body;
