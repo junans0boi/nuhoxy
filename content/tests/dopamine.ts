@@ -102,8 +102,8 @@ export const dopamine: Test = {
     {
       key: "loop",
       title: "숏폼 무한루프형",
-      description: "‘이것만 보고’가 입버릇. 엄지는 이미 자동 운전 중이고, 시간은 늘 내 편이 아니에요.",
-      punchline: "다음 영상은 도망 안 가. 너만 잠이 도망가",
+      description: "‘이것만 보고’가 입버릇. 엄지는 자동 운전 중이라, 정신 차리면 한 시간이 사라져 있어요.",
+      punchline: "영상은 안 도망가. 잠이 도망가지",
       shareText: "나는 숏폼 무한루프형 나왔어. 너는?",
       color: "#FF6B6B",
       emoji: "🌀",
@@ -121,7 +121,7 @@ export const dopamine: Test = {
       key: "tabs",
       title: "멀티탭 폭주형",
       description: "한 번에 하나는 어쩐지 아까운 타입. 호기심은 풍년인데 마무리는 흉년일 때가 있어요.",
-      punchline: "그 탭, 언젠가 읽는다며. 언젠가가 언젠데",
+      punchline: "그 탭들, 언젠가가 언제야?",
       shareText: "나는 멀티탭 폭주형 나왔어. 너는?",
       color: "#6BCBFF",
       emoji: "🗂️",
@@ -129,7 +129,7 @@ export const dopamine: Test = {
     {
       key: "dawn",
       title: "새벽 각성형",
-      description: "해가 지면 충전되는 올빼미 모드. 가장 재밌는 건 꼭 자야 할 시간에 발견해요.",
+      description: "해가 지면 충전되는 올빼미 모드. 가장 재밌는 건 꼭 자야 할 시간에 찾아와요.",
       punchline: "내일의 너에게 사과하고 자",
       shareText: "나는 새벽 각성형 나왔어. 너는?",
       color: "#A78BFA",
@@ -138,7 +138,7 @@ export const dopamine: Test = {
     {
       key: "detox",
       title: "도파민 단식 도전형",
-      description: "문제를 알고 있고, 고치려는 의지도 있어요. 다만 결심을 자주 새로 하는 편이에요.",
+      description: "앱 삭제와 재설치를 반복하는 결심 장인. 의지는 진심인데 유통기한이 짧을 뿐이에요.",
       punchline: "작심삼일도 열 번이면 한 달이야",
       shareText: "나는 도파민 단식 도전형 나왔어. 너는?",
       color: "#4ADE80",
