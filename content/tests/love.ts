@@ -93,7 +93,7 @@ export const love: Test = {
     q(
       "이상적인 연애의 한 장면은?",
       c("예고 없이 건네는 꽃과 놀란 얼굴", "surprise", "quick"),
-      c("마지막까지 알 듯 말 듯 설레는 긴장감", "push"),
+      c("마지막까지 알 듯 말 듯 설레는 긴장감", "push", "coaster"),
       c("각자 폰 보다가 발끝만 닿아 있는 저녁", "homebody", "ghost"),
       c("내가 해 준 것에 상대가 활짝 웃는 순간", "devoted", "homebody"),
     ),
