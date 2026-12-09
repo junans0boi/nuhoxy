@@ -7,7 +7,7 @@ export const love: Test = {
   subtitle: "전 애인이 보면 소름 돋을 걸",
   status: "published",
   category: "연애",
-  intro: "연애만 시작하면 나오는 또 다른 나. 12문항으로 소환해 보자. 친구랑 결과를 맞춰 보면 더 재밌어.",
+  intro: "연애만 시작하면 나오는 또 다른 나. 12문항으로 소환해 보자. 연애를 안 해 봤다면 상상으로 답해도 돼. 친구랑 결과를 맞춰 보면 더 재밌어.",
   shareText: "내 연애 유형 나왔는데 너무 나야. 너는 뭐야?",
   season: false,
   color: "#FF7AC6",
@@ -84,7 +84,7 @@ export const love: Test = {
       c("“네가 다 정해” 하고 속으론 은근히 기대", "cool", "ghost"),
     ),
     q(
-      "애인에게 듣는 말 중 가장 익숙한 건?",
+      "애인한테 가장 많이 들을 말은?",
       c("“벌써 답장했어?”", "quick"),
       c("“오늘 기분 어느 쪽이야?”", "coaster", "push"),
       c("“너 나 좋아하긴 해?”", "ghost", "push"),
