@@ -47,7 +47,7 @@ export const psycho: Test = {
       c("말보다 말투와 표정을 읽는 중", "observer", "actor"),
       c("문제 원인과 해결책 3안을 정리해 제시", "calculator", "distance"),
       c("“그랬구나” 자동 응답 모드, 하지만 눈빛은 따뜻하게", "actor"),
-      c("같이 열 내다가 내가 더 화남", "normal", "calculator"),
+      c("같이 열 내다가 내가 더 화남", "normal"),
     ),
     q(
       "공포 영화를 볼 때 나는",
@@ -110,7 +110,7 @@ export const psycho: Test = {
       c("준비하는 사람들 어색한 연기를 감상", "observer"),
       c("언제 터뜨릴지 동선까지 예측", "calculator", "observer"),
       c("당일에 인생 연기. “헐, 진짜 몰랐어!”", "actor"),
-      c("들뜬 마음을 못 숨겨서 티가 남", "normal", "distance"),
+      c("들뜬 마음을 못 숨겨서 티가 남", "normal"),
     ),
     q(
       "친구들이 “너 속을 모르겠어”라고 하면?",
