@@ -19,7 +19,7 @@ export const psycho: Test = {
       c("‘아, 이 장면에서 우는구나’ 하고 관찰", "observer"),
       c("휴지를 건네며 머릿속으론 남은 상영 시간 계산", "calculator"),
       c("‘영화는 영화지’ 하고 팝콘 계속", "distance"),
-      c("같이 코끝이 찡. 우는데 안 따라 울 수가", "normal", "actor"),
+      c("같이 코끝이 찡. 옆에서 울면 나도 못 참아", "normal", "actor"),
     ),
     q(
       "단톡방에서 갑자기 말다툼이 터졌다",
@@ -46,8 +46,8 @@ export const psycho: Test = {
       "친구의 긴 고민 상담이 두 시간째",
       c("말보다 말투와 표정을 읽는 중", "observer", "actor"),
       c("문제 원인과 해결책 3안을 정리해 제시", "calculator", "distance"),
-      c("“그랬구나” 자동 응답 모드, 하지만 눈빛은 따뜻하게", "actor"),
-      c("같이 열 내다가 내가 더 화남", "normal", "calculator"),
+      c("“그랬구나” 자동 응답 모드. 눈빛만은 따뜻하게", "actor"),
+      c("같이 열 내다가 내가 더 화남", "normal"),
     ),
     q(
       "공포 영화를 볼 때 나는",
@@ -78,10 +78,10 @@ export const psycho: Test = {
       c("아깝게 져 주는 연기, 아무도 모름", "actor", "normal"),
     ),
     q(
-      "모두가 감동한 단체 이벤트 현장",
+      "결혼식 부모님 인사 순서, 다들 눈물바람이다",
       c("누가 진짜 울고 누가 척하는지 보임", "observer", "actor"),
       c("분위기 맞춰 박수 타이밍 완벽", "actor", "calculator"),
-      c("‘집에 언제 가지’", "distance"),
+      c("‘뷔페는 몇 시에 열리지’", "distance"),
       c("나도 울컥. 단체 감동에 약함", "normal"),
     ),
     q(
@@ -110,7 +110,7 @@ export const psycho: Test = {
       c("준비하는 사람들 어색한 연기를 감상", "observer"),
       c("언제 터뜨릴지 동선까지 예측", "calculator", "observer"),
       c("당일에 인생 연기. “헐, 진짜 몰랐어!”", "actor"),
-      c("들뜬 마음을 못 숨겨서 티가 남", "normal", "distance"),
+      c("들뜬 마음을 못 숨겨서 티가 남", "normal"),
     ),
     q(
       "친구들이 “너 속을 모르겠어”라고 하면?",
@@ -143,7 +143,7 @@ export const psycho: Test = {
       key: "distance",
       title: "감정 거리두기형",
       description: "소란 속에서도 체온이 일정한 사람. 휩쓸리지 않아서, 급할 때 의외로 제일 믿음직해요.",
-      punchline: "관심 없는 척이 아니라 진짜 없는 거였어",
+      punchline: "남의 드라마엔 출연 안 함",
       shareText: "나는 감정 거리두기형 나왔어. 너는?",
       color: "#A78BFA",
       emoji: "🧊",
