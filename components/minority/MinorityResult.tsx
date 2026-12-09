@@ -10,7 +10,8 @@ import { readAnswers, voteToken } from "@/lib/minority/client";
 import { MIN_VOTES, type Choices, type Report } from "@/lib/minority/report";
 
 type VoteResult = Report & { counted: number };
-type State = { data: VoteResult } | { error: string } | null;
+/** status: 서버가 돌려준 상태 코드. 연결 오류면 0 */
+type State = { data: VoteResult } | { error: string; status: number } | null;
 
 const PRIMARY_LINK =
   "flex min-h-14 w-full items-center justify-center rounded-lg bg-accent px-4 text-lg font-extrabold text-bg";
@@ -43,9 +44,10 @@ async function sendVote(answers: Choices): Promise<State> {
       body: JSON.stringify({ token: voteToken(), answers }),
     });
     const body = await response.json();
-    return response.ok ? { data: body } : { error: body.error.message };
+    if (response.ok) return { data: body };
+    return { error: body.error.message, status: response.status };
   } catch {
-    return { error: "연결이 불안정해요. 잠시 후 다시 시도해 주세요." };
+    return { error: "연결이 불안정해요. 잠시 후 다시 시도해 주세요.", status: 0 };
   }
 }
 
@@ -74,16 +76,23 @@ function Result({ choices }: { choices: Choices }) {
     return (
       <div className="flex flex-col gap-4 py-16 text-center">
         <p role="alert">{state.error}</p>
-        <button
-          type="button"
-          onClick={() => {
-            setState(null);
-            setAttempt(attempt + 1);
-          }}
-          className={SECONDARY_BUTTON}
-        >
-          다시 시도
-        </button>
+        {/* 요청 제한(429)은 내일까지 풀리지 않고, 잘못된 답(400)은 다시 보내도 같으므로 재시도를 주지 않는다. */}
+        {state.status === 400 ? (
+          <Link href="/t/minority/play" className={`${SECONDARY_BUTTON} flex items-center justify-center`}>
+            처음부터 다시 하기
+          </Link>
+        ) : state.status !== 429 ? (
+          <button
+            type="button"
+            onClick={() => {
+              setState(null);
+              setAttempt(attempt + 1);
+            }}
+            className={SECONDARY_BUTTON}
+          >
+            다시 시도
+          </button>
+        ) : null}
       </div>
     );
   }
