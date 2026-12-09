@@ -80,7 +80,7 @@ interface Failure {
   retry: boolean;
 }
 
-const NEED_LINK = "트리를 만들 때 받은 비공개 열람 링크 전체(#k= 부분 포함)로 들어와 주세요.";
+const NEED_LINK = "트리를 만들 때 받은 비공개 링크로 들어와 주세요. 링크 끝의 #k=… 부분까지 모두 있어야 열려요.";
 
 /** 트리 주인 화면. 공개 전에는 서버가 편지 수만 준다. */
 export function OwnerPage({ treeId }: { treeId: string }) {
@@ -140,7 +140,7 @@ export function OwnerPage({ treeId }: { treeId: string }) {
   const ownLink = (
     <section className={`${PANEL} mt-4`}>
       <h2 className="mb-1 font-bold">내 비공개 링크</h2>
-      <p className="mb-3 text-sm text-text-muted">잃어버리면 다시 만들 수 없어요. 다른 사람에게 보내지 마세요.</p>
+      <p className="mb-3 text-sm text-text-muted">잃어버리면 되찾을 수 없어요. 다른 사람에게 보내지 마세요.</p>
       <LinkBox label="비공개 열람 링크" path={`/tree/${treeId}/own#k=${key}`} copyLabel="비공개 링크 복사" />
     </section>
   );

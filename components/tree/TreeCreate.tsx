@@ -40,7 +40,7 @@ export function TreeCreate() {
         <section className={`${PANEL} border-danger!`}>
           <h3 className="font-extrabold">1. 내 비공개 링크부터 보관하세요</h3>
           <p className="mt-2 mb-3 text-sm text-text-muted">
-            편지는 이 링크로만 열 수 있어요. 잃어버리면 다시 만들 수 없어요. 메모장이나 나와의 채팅에 붙여 두고,
+            편지는 이 링크로만 열 수 있어요. 잃어버리면 되찾을 수 없어요. 메모장이나 나와의 채팅에 붙여 두고,
             다른 사람에게는 보내지 마세요.
           </p>
           <LinkBox label="비공개 열람 링크" path={ownPath} copyLabel="비공개 링크 복사" />
