@@ -5,7 +5,7 @@ import { SECONDARY_BUTTON } from "@/components/CopyButton";
 import { ShareActions } from "@/components/ShareActions";
 import { LetterLinkShare, LinkBox } from "@/components/tree/LinkShare";
 import { ErrorText, Notice, PANEL, TreeShell } from "@/components/tree/ui";
-import { errorMessage, treeFetch } from "@/lib/tree/client";
+import { errorMessage, isRetryable, treeFetch } from "@/lib/tree/client";
 import { type Letter, ornamentEmoji, type OwnerTree } from "@/lib/tree/shared";
 
 function subscribeHash(onChange: () => void) {
@@ -75,19 +75,27 @@ function LetterItem({ letter, onReport }: { letter: Letter; onReport: (id: strin
   );
 }
 
+interface Failure {
+  message: string;
+  retry: boolean;
+}
+
 const NEED_LINK = "트리를 만들 때 받은 비공개 열람 링크 전체(#k= 부분 포함)로 들어와 주세요.";
 
 /** 트리 주인 화면. 공개 전에는 서버가 편지 수만 준다. */
 export function OwnerPage({ treeId }: { treeId: string }) {
   const key = useOwnerKey();
-  const [result, setResult] = useState<{ key: string; tree?: OwnerTree; failure?: string } | null>(null);
+  const [result, setResult] = useState<{ key: string; tree?: OwnerTree; failure?: Failure } | null>(null);
 
   const load = useCallback(() => {
     if (!key) return Promise.resolve();
     return treeFetch<OwnerTree>(`/api/tree/${treeId}/own`, { key }).then(
       (tree) => setResult({ key, tree }),
       // 이미 보이는 내용은 잠깐의 연결 실패로 지우지 않는다.
-      (error) => setResult((old) => (old?.key === key && old.tree ? old : { key, failure: errorMessage(error) })),
+      (error) => {
+        const failure = { message: errorMessage(error), retry: isRetryable(error) };
+        setResult((old) => (old?.key === key && old.tree ? old : { key, failure }));
+      },
     );
   }, [treeId, key]);
 
@@ -116,11 +124,13 @@ export function OwnerPage({ treeId }: { treeId: string }) {
   if (!tree) {
     return current?.failure ? (
       <Notice title="트리를 열 수 없어요">
-        <p>{current.failure}</p>
+        <p>{current.failure.message}</p>
         <p className="mt-2 text-sm">{NEED_LINK}</p>
-        <button type="button" onClick={load} className={`${SECONDARY_BUTTON} mt-4`}>
-          다시 시도
-        </button>
+        {current.failure.retry && (
+          <button type="button" onClick={load} className={`${SECONDARY_BUTTON} mt-4`}>
+            다시 시도
+          </button>
+        )}
       </Notice>
     ) : (
       <Notice title="트리를 불러오는 중…" />

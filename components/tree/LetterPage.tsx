@@ -7,6 +7,7 @@ import { ErrorText, Notice, PANEL, TreeShell } from "@/components/tree/ui";
 import { track } from "@/lib/analytics/track";
 import {
   errorMessage,
+  isRetryable,
   loadSavedLetters,
   type SavedLetter,
   storeSavedLetters,
@@ -115,7 +116,7 @@ function MyLetterItem({
 export function LetterPage({ treeId }: { treeId: string }) {
   const [tree, setTree] = useState<PublicTree | null>(null);
   const [mine, setMine] = useState<MyLetter[]>([]);
-  const [failure, setFailure] = useState("");
+  const [failure, setFailure] = useState<{ message: string; retry: boolean } | null>(null);
   const [notice, setNotice] = useState("");
   const [formKey, setFormKey] = useState(0);
 
@@ -125,9 +126,9 @@ export function LetterPage({ treeId }: { treeId: string }) {
         ([info, letters]) => {
           setTree(info);
           setMine(letters);
-          setFailure("");
+          setFailure(null);
         },
-        (error) => setFailure(errorMessage(error)),
+        (error) => setFailure({ message: errorMessage(error), retry: isRetryable(error) }),
       ),
     [treeId],
   );
@@ -139,10 +140,12 @@ export function LetterPage({ treeId }: { treeId: string }) {
   if (!tree) {
     return failure ? (
       <Notice title="트리를 열 수 없어요">
-        <p>{failure}</p>
-        <button type="button" onClick={load} className={`${SECONDARY_BUTTON} mt-4`}>
-          다시 시도
-        </button>
+        <p>{failure.message}</p>
+        {failure.retry && (
+          <button type="button" onClick={load} className={`${SECONDARY_BUTTON} mt-4`}>
+            다시 시도
+          </button>
+        )}
       </Notice>
     ) : (
       <Notice title="트리를 불러오는 중…" />
