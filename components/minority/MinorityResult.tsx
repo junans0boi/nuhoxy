@@ -9,7 +9,7 @@ import { MINORITY_QUESTIONS } from "@/content/minority";
 import { readAnswers, voteToken } from "@/lib/minority/client";
 import { MIN_VOTES, type Choices, type QuestionReport, type Report } from "@/lib/minority/report";
 
-type VoteResult = Report & { counted: number };
+type VoteResult = Report & { counted: number; changed: number };
 /** status: 서버가 돌려준 상태 코드. 연결 오류면 0 */
 type State = { data: VoteResult } | { error: string; status: number } | null;
 
@@ -106,7 +106,7 @@ function Result({ choices }: { choices: Choices }) {
     );
   }
 
-  const { counted, eligible, minority, index, questions } = state.data;
+  const { changed, eligible, minority, index, questions } = state.data;
   const title = index === null ? "소수파 지수 집계 중" : `소수파 지수 ${index}%`;
   const detail =
     index === null
@@ -125,9 +125,9 @@ function Result({ choices }: { choices: Choices }) {
         <p className="mt-5 text-lg font-extrabold text-accent">“{comment(index)}”</p>
       </article>
 
-      {counted < MINORITY_QUESTIONS.length && (
+      {changed > 0 && (
         <p className="mt-3 text-center text-sm text-text-muted">
-          이미 투표한 문항은 처음 고른 답만 집계에 남아 있어요.
+          바꾼 답 {changed}개는 집계에 반영되지 않아요. 처음 고른 답이 남아 있어요.
         </p>
       )}
 
