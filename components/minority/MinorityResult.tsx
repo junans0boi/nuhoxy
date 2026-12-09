@@ -27,10 +27,12 @@ function comment(index: number | null): string {
 
 const noSubscribe = () => () => {};
 
+/** 지금 문항의 답만 골라낸다. 문항이 바뀌기 전에 저장한 답의 남은 키 때문에 서버가 거절하지 않게 한다. */
 function parseChoices(raw: string): Choices | null {
   try {
     const value = JSON.parse(raw) as Choices;
-    return MINORITY_QUESTIONS.every(({ id }) => value?.[id] === 0 || value?.[id] === 1) ? value : null;
+    if (!MINORITY_QUESTIONS.every(({ id }) => value?.[id] === 0 || value?.[id] === 1)) return null;
+    return Object.fromEntries(MINORITY_QUESTIONS.map(({ id }) => [id, value[id]]));
   } catch {
     return null;
   }
