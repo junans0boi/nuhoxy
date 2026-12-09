@@ -110,7 +110,7 @@ function Result({ choices }: { choices: Choices }) {
   const title = index === null ? "소수파 지수 집계 중" : `소수파 지수 ${index}%`;
   const detail =
     index === null
-      ? `문항마다 ${MIN_VOTES}표가 모이면 공개돼요.`
+      ? `문항마다 ${MIN_VOTES}표가 모이면 공개돼요. 나중에 다시 하면 그때까지 모인 표로 계산해요.`
       : `비율이 공개된 ${eligible}문항 중 ${minority}문항에서 소수파`;
 
   return (
