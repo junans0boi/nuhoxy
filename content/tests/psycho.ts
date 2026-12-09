@@ -143,7 +143,7 @@ export const psycho: Test = {
       key: "distance",
       title: "감정 거리두기형",
       description: "소란 속에서도 체온이 일정한 사람. 휩쓸리지 않아서, 급할 때 의외로 제일 믿음직해요.",
-      punchline: "관심 없는 척이 아니라 진짜 없는 거였어",
+      punchline: "남의 드라마엔 출연 안 함",
       shareText: "나는 감정 거리두기형 나왔어. 너는?",
       color: "#A78BFA",
       emoji: "🧊",
