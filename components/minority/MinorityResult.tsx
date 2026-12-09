@@ -7,7 +7,7 @@ import { SECONDARY_BUTTON } from "@/components/CopyButton";
 import { ShareActions } from "@/components/ShareActions";
 import { MINORITY_QUESTIONS } from "@/content/minority";
 import { readAnswers, voteToken } from "@/lib/minority/client";
-import { MIN_VOTES, type Choices, type Report } from "@/lib/minority/report";
+import { MIN_VOTES, type Choices, type QuestionReport, type Report } from "@/lib/minority/report";
 
 type VoteResult = Report & { counted: number };
 /** status: 서버가 돌려준 상태 코드. 연결 오류면 0 */
@@ -23,6 +23,13 @@ function comment(index: number | null): string {
   if (index <= 30) return "대체로 무난, 가끔 고집";
   if (index <= 60) return "다수와 소수를 넘나드는 경계인";
   return "단톡방에서 늘 혼자 반대편이지?";
+}
+
+/** 문항별 판정. 소수파 쪽 비율은 내림하므로 두 비율이 같으면 정확히 반반이다. */
+function verdict({ percent, minority }: QuestionReport): string {
+  if (!percent) return "집계 중";
+  if (minority) return "🙋 소수파";
+  return percent[0] === percent[1] ? "반반" : "다수파";
 }
 
 const noSubscribe = () => () => {};
@@ -157,7 +164,7 @@ function Result({ choices }: { choices: Choices }) {
                 })}
               </ul>
               <p className="mt-2 text-right text-xs text-text-muted">
-                {report.minority === null ? "집계 중" : report.minority ? "🙋 소수파" : "다수파 또는 반반"}
+                {verdict(report)}
               </p>
             </li>
           );
