@@ -10,7 +10,7 @@
 [![React 19](https://img.shields.io/badge/React-19-0D0D0D?style=flat-square&logo=react&logoColor=C8FF00)](https://react.dev)
 [![Node ≥ 22.13](https://img.shields.io/badge/node-%E2%89%A5%2022.13-0D0D0D?style=flat-square&logo=nodedotjs&logoColor=C8FF00)](https://nodejs.org)
 [![DB: 파일 하나](https://img.shields.io/badge/database-node%3Asqlite%20(%ED%8C%8C%EC%9D%BC%20%ED%95%98%EB%82%98)-0D0D0D?style=flat-square&logo=sqlite&logoColor=C8FF00)](https://nodejs.org/api/sqlite.html)
-[![tests: node --test](https://img.shields.io/badge/tests-node%20--test-0D0D0D?style=flat-square&logo=checkmarx&logoColor=C8FF00)](tests/)
+[![tests: node --test](https://img.shields.io/badge/tests-node%20----test-0D0D0D?style=flat-square&logo=checkmarx&logoColor=C8FF00)](tests/)
 [![쿠키: 0](https://img.shields.io/badge/%EC%BF%A0%ED%82%A4-0-C8FF00?style=flat-square)](#-개인정보는-각주가-아니라-기능이다)
 [![로그인: 안 함](https://img.shields.io/badge/%EB%A1%9C%EA%B7%B8%EC%9D%B8-%EC%95%88%20%ED%95%A8-C8FF00?style=flat-square)](#-개인정보는-각주가-아니라-기능이다)
 

@@ -10,7 +10,7 @@
 [![React 19](https://img.shields.io/badge/React-19-0D0D0D?style=flat-square&logo=react&logoColor=C8FF00)](https://react.dev)
 [![Node ≥ 22.13](https://img.shields.io/badge/node-%E2%89%A5%2022.13-0D0D0D?style=flat-square&logo=nodedotjs&logoColor=C8FF00)](https://nodejs.org)
 [![DB: one file](https://img.shields.io/badge/database-node%3Asqlite%20(one%20file)-0D0D0D?style=flat-square&logo=sqlite&logoColor=C8FF00)](https://nodejs.org/api/sqlite.html)
-[![tests: node --test](https://img.shields.io/badge/tests-node%20--test-0D0D0D?style=flat-square&logo=checkmarx&logoColor=C8FF00)](tests/)
+[![tests: node --test](https://img.shields.io/badge/tests-node%20----test-0D0D0D?style=flat-square&logo=checkmarx&logoColor=C8FF00)](tests/)
 [![cookies: 0](https://img.shields.io/badge/cookies-0-C8FF00?style=flat-square)](#-privacy-is-a-feature-not-a-footer)
 [![login: never](https://img.shields.io/badge/login-never-C8FF00?style=flat-square)](#-privacy-is-a-feature-not-a-footer)
 
