@@ -18,11 +18,11 @@ const PRIMARY_LINK =
 const COLOR = "#C8FF00";
 
 function comment(index: number | null): string {
-  if (index === null) return "아직 표가 덜 모였어. 친구를 불러 와";
+  if (index === null) return "아직 표가 덜 모였어. 판정은 잠시 보류";
   if (index === 0) return "다수결이 사람이라면 바로 너";
   if (index <= 30) return "대체로 무난, 가끔 고집";
   if (index <= 60) return "다수와 소수를 넘나드는 경계인";
-  return "단톡방에서 늘 혼자 반대편이지?";
+  return "대세는 남 얘기, 취향 확고한 마이웨이";
 }
 
 /** 문항별 판정. 소수파 쪽 비율은 내림하므로 두 비율이 같으면 정확히 반반이다. */
