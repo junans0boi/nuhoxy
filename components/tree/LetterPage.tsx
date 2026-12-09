@@ -175,7 +175,7 @@ export function LetterPage({ treeId }: { treeId: string }) {
       <p className="mt-2 text-text-muted">
         {tree.closed
           ? `편지는 ${tree.ownerNickname}님만 열어 볼 수 있어요.`
-          : `${tree.ownerNickname}님에게 편지를 남겨 주세요. 12월 25일 0시에 ${tree.ownerNickname}님만 열어 볼 수 있어요.`}
+          : `${tree.ownerNickname}님에게 편지를 남겨 주세요. 편지는 12월 25일 0시에 열리고, 트리 주인만 볼 수 있어요.`}
       </p>
 
       {notice && (
