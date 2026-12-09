@@ -40,12 +40,23 @@ function LetterItem({ letter, onReport }: { letter: Letter; onReport: (id: strin
 
   return (
     <li className={PANEL}>
-      <p className="font-bold">
-        <span aria-hidden="true">{ornamentEmoji(letter.ornament)} </span>
-        {letter.nickname}
-      </p>
-      <p className="mt-2 whitespace-pre-wrap">{letter.body}</p>
-      {confirming ? (
+      <div className="flex min-h-11 items-start justify-between gap-2">
+        <p className="pt-2 font-bold">
+          <span aria-hidden="true">{ornamentEmoji(letter.ornament)} </span>
+          {letter.nickname}
+        </p>
+        {!confirming && (
+          <button
+            type="button"
+            onClick={() => setConfirming(true)}
+            className="-mr-2 min-h-11 min-w-11 shrink-0 px-2 text-sm text-text-muted underline"
+          >
+            신고
+          </button>
+        )}
+      </div>
+      <p className="mt-1 whitespace-pre-wrap">{letter.body}</p>
+      {confirming && (
         <div className="mt-3">
           <p className="text-sm text-text-muted">
             신고하면 바로 숨겨지고 되돌릴 수 없어요. 운영자가 이 편지의 내용을 확인해요.
@@ -59,16 +70,6 @@ function LetterItem({ letter, onReport }: { letter: Letter; onReport: (id: strin
             </button>
           </div>
         </div>
-      ) : (
-        <p className="mt-2 text-right">
-          <button
-            type="button"
-            onClick={() => setConfirming(true)}
-            className="min-h-11 min-w-11 px-2 text-sm text-text-muted underline"
-          >
-            신고
-          </button>
-        </p>
       )}
       {error && <ErrorText>{error}</ErrorText>}
     </li>
