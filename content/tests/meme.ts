@@ -142,7 +142,7 @@ export const meme: Test = {
     {
       key: "overtime",
       title: "야근 요정",
-      description: "다들 가고 나면 조용히 빛나는 모니터 하나. “제가 할게요”가 입버릇이라 불 끄는 담당이 됐어요.",
+      description: "다들 가고 나면 조용히 빛나는 모니터 하나. “제가 할게요”가 입버릇이에요.",
       punchline: "요정님, 오늘은 마법 말고 퇴근을",
       shareText: "나는 야근 요정 나왔어. 너는?",
       color: "#FF7AC6",
