@@ -89,7 +89,7 @@ export const meme: Test = {
       key: "zombie",
       title: "월요일 좀비",
       description: "출근은 했지만 부팅은 아직. 요일과 상관없이 오전의 당신은 절전 모드예요.",
-      punchline: "몸 먼저 출근, 영혼은 택배 배송 중",
+      punchline: "영혼 배송 중, 도착 예정은 점심 이후",
       shareText: "나는 월요일 좀비 나왔어. 너는?",
       color: "#9BE15D",
       emoji: "🧟",
@@ -142,7 +142,7 @@ export const meme: Test = {
     {
       key: "overtime",
       title: "야근 요정",
-      description: "다들 가고 나면 조용히 빛나는 모니터 하나. 책임감이 커서 손을 먼저 드는 편이에요.",
+      description: "다들 가고 나면 조용히 빛나는 모니터 하나. “제가 할게요”가 입버릇이라 불 끄는 담당이 됐어요.",
       punchline: "요정님, 오늘은 마법 말고 퇴근을",
       shareText: "나는 야근 요정 나왔어. 너는?",
       color: "#FF7AC6",
