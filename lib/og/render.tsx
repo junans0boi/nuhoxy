@@ -138,7 +138,8 @@ export async function renderOg(card: OgCard): Promise<ImageResponse> {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          padding: "56px 80px 60px",
+          // 아래 여백에 로고 줄 높이(약 44px)를 더해 가운데 글이 이미지 한가운데 오게 한다.
+          padding: "56px 80px 100px",
           background: isHexColor(card.color) ? mixWithWhite(card.color, RESULT_CARD_MIX) : OG_COLORS.fallback,
           color: OG_COLORS.text,
           fontFamily: "Pretendard",
