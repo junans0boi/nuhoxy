@@ -5,6 +5,7 @@ import { OVERALL } from "../content/fortune.ts";
 import { LOCAL_TESTS } from "../content/tests/index.ts";
 import { CARD_COLORS, cardBackground } from "../lib/card/layout.ts";
 import { contrastRatio, EMOJI_TILE_MIX, mixWithWhite, RESULT_CARD_MIX } from "../lib/color.ts";
+import { FORTUNE_CARD, MINORITY_CARD, OG_COLORS, TREE_CARD } from "../lib/og/cards.ts";
 import { EXTRA_ITEMS } from "../lib/tests/hub.ts";
 
 const css = readFileSync("app/globals.css", "utf8");
@@ -67,8 +68,10 @@ test("저장 카드 글자색은 화면 토큰과 같다", () => {
   assert.equal(CARD_COLORS.fallback, token("surface"));
 });
 
-test("저장 카드 글자는 모든 결과 색 22% 바탕과 색 없는 바탕에서 4.5:1 이상", () => {
-  for (const background of [...CONTENT_COLORS, undefined].map(cardBackground)) {
-    for (const text of [CARD_COLORS.text, CARD_COLORS.muted]) assertAtLeast(text, background, 4.5);
+test("저장 카드·OG 글자는 모든 결과 색 22% 바탕과 색 없는 바탕에서 4.5:1 이상", () => {
+  const ogColors = [TREE_CARD, FORTUNE_CARD, MINORITY_CARD].map((card) => card.color);
+  const backgrounds = [...CONTENT_COLORS, ...ogColors].map(cardBackground).concat(OG_COLORS.fallback);
+  for (const background of backgrounds) {
+    for (const text of [CARD_COLORS.text, CARD_COLORS.muted, OG_COLORS.text, OG_COLORS.muted]) assertAtLeast(text, background, 4.5);
   }
 });
