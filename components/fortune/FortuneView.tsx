@@ -165,7 +165,7 @@ export function FortuneView() {
       <BackLink />
       <div className="mt-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-14">
         <article
-          className="animate-lift rounded-[18px] px-6 py-9 text-center lg:sticky lg:top-24"
+          className="animate-lift rounded-[18px] px-6 py-9 text-center lg:sticky lg:top-[100px]"
           style={{ backgroundColor: mixWithWhite(overall.color, RESULT_CARD_MIX) }}
         >
           <p className="text-sm font-semibold text-text-muted">{FORTUNE_YEAR} 신년운세</p>
