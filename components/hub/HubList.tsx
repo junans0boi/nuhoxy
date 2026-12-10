@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
+import { EmojiTile } from "@/components/EmojiTile";
 import { FIELD } from "@/components/ui";
 import { filterItems, type HubItem } from "@/lib/tests/hub";
 
@@ -15,9 +16,7 @@ function Items({ items }: { items: HubItem[] }) {
       {items.map((item) => (
         <li key={item.href}>
           <Link href={item.href} className="flex items-center gap-4 rounded-2xl border border-border bg-bg p-4 transition-colors duration-[120ms] hover:bg-surface">
-            <span className="text-4xl" aria-hidden>
-              {item.emoji}
-            </span>
+            <EmojiTile emoji={item.emoji} color={item.color} />
             <span className="min-w-0">
               <span className="block text-xs font-bold text-text-muted">
                 {item.category}
