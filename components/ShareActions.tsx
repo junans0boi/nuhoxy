@@ -156,7 +156,7 @@ export function ShareActions({
           className={`${PRIMARY_BUTTON}${compareUrl ? "" : " col-span-2"}`}
         >
           {SAVE_ICON}
-          {failed ? "이미지를 만들지 못했어요" : ready ? "이미지 저장" : "이미지 만드는 중…"}
+          {failed ? "만들지 못했어요" : ready ? "이미지 저장" : "만드는 중…"}
         </button>
         {kakao && KAKAO_JS_KEY ? (
           <KakaoShareButton url={shareUrl} onShared={() => track("share", slug)} onFallback={share} />
