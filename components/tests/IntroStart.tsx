@@ -2,22 +2,28 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { PRIMARY_BUTTON } from "@/components/ui";
+import { EmojiTile } from "@/components/EmojiTile";
+import { subjectParticle } from "@/components/tests/korean";
+import { buttonClass } from "@/components/ui";
 import type { Result } from "@/lib/tests/types";
 
-type Friend = Pick<Result, "key" | "title" | "emoji">;
+type Friend = Pick<Result, "key" | "title" | "emoji" | "color">;
 
 export function StartButton({ slug, friend }: { slug: string; friend?: Friend }) {
   return (
     <>
       {friend && (
-        <p className="mb-4 rounded-xl border border-border bg-surface px-4 py-3 text-center text-sm">
-          친구는 <strong className="font-extrabold">{`${friend.emoji} ${friend.title}`}</strong> 나왔대. 너는?
+        <p className="mb-3 flex items-center gap-3 rounded-xl bg-surface px-4 py-3 text-[15px] leading-normal">
+          <EmojiTile emoji={friend.emoji} color={friend.color} size={40} />
+          <span>
+            친구는 <strong className="font-bold">{friend.title}</strong>
+            {subjectParticle(friend.title)} 나왔어요. 끝나면 나란히 보여 줘요.
+          </span>
         </p>
       )}
       <Link
         href={`/t/${slug}/play${friend ? `?f=${friend.key}` : ""}`}
-        className={PRIMARY_BUTTON}
+        className={buttonClass("primary", { size: "lg" })}
       >
         시작하기
       </Link>
