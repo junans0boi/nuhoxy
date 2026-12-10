@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { SECONDARY_BUTTON } from "@/components/ui";
+import { buttonClass, SECONDARY_BUTTON } from "@/components/ui";
 import { ShareActions } from "@/components/ShareActions";
 import { LetterLinkShare, LinkBox } from "@/components/tree/LinkShare";
-import { ErrorText, Notice, PANEL, TreeShell } from "@/components/tree/ui";
+import { ErrorText, HINT, LETTER_LIST, LetterRow, Notice, PANEL, PANEL_TITLE, TreeShell, TreeTile } from "@/components/tree/ui";
 import { errorMessage, isRetryable, treeFetch } from "@/lib/tree/client";
 import { type Letter, ornamentEmoji, type OwnerTree } from "@/lib/tree/shared";
 
@@ -21,6 +21,9 @@ function useOwnerKey(): string | null {
     () => null,
   );
 }
+
+/** 편지 줄 안의 나란한 보조 버튼 */
+const SMALL_BUTTON = `${buttonClass("secondary", { block: false })} min-w-[88px]`;
 
 function LetterItem({ letter, onReport }: { letter: Letter; onReport: (id: string) => Promise<void> }) {
   const [confirming, setConfirming] = useState(false);
@@ -39,40 +42,37 @@ function LetterItem({ letter, onReport }: { letter: Letter; onReport: (id: strin
   }
 
   return (
-    <li className={PANEL}>
-      <div className="flex min-h-11 items-start justify-between gap-2">
-        <p className="pt-2 font-bold">
-          <span aria-hidden="true">{ornamentEmoji(letter.ornament)} </span>
-          {letter.nickname}
-        </p>
-        {!confirming && (
+    <LetterRow
+      emoji={ornamentEmoji(letter.ornament)}
+      nickname={letter.nickname}
+      body={letter.body}
+      aside={
+        !confirming && (
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="-mr-2 min-h-11 min-w-11 shrink-0 px-2 text-sm text-text-muted underline"
+            className="-mr-2 min-h-11 min-w-11 shrink-0 rounded-lg px-2 text-sm font-semibold text-text-muted underline underline-offset-4 transition-colors duration-[120ms] hover:text-text-primary"
           >
             신고
           </button>
-        )}
-      </div>
-      <p className="mt-1 whitespace-pre-wrap">{letter.body}</p>
+        )
+      }
+    >
       {confirming && (
-        <div className="mt-3">
-          <p className="text-sm text-text-muted">
-            신고하면 바로 숨겨지고 되돌릴 수 없어요. 운영자가 이 편지의 내용을 확인해요.
-          </p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" onClick={report} disabled={busy} className={`${SECONDARY_BUTTON} text-danger`}>
+        <div className="mt-3 rounded-xl bg-surface p-4">
+          <p className={HINT}>신고하면 바로 숨겨지고 되돌릴 수 없어요. 운영자가 이 편지의 내용을 확인해요.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={report} disabled={busy} className={`${SMALL_BUTTON} text-danger!`}>
               신고하고 숨기기
             </button>
-            <button type="button" onClick={() => setConfirming(false)} className={SECONDARY_BUTTON}>
+            <button type="button" onClick={() => setConfirming(false)} className={SMALL_BUTTON}>
               취소
             </button>
           </div>
         </div>
       )}
       {error && <ErrorText>{error}</ErrorText>}
-    </li>
+    </LetterRow>
   );
 }
 
@@ -139,9 +139,9 @@ export function OwnerPage({ treeId }: { treeId: string }) {
   }
 
   const ownLink = (
-    <section className={`${PANEL} mt-4`}>
-      <h2 className="mb-1 font-bold">내 비공개 링크</h2>
-      <p className="mb-3 text-sm text-text-muted">잃어버리면 되찾을 수 없어요. 다른 사람에게 보내지 마세요.</p>
+    <section className={`${PANEL} mt-3`}>
+      <h2 className={PANEL_TITLE}>내 비공개 링크</h2>
+      <p className={`${HINT} mt-1.5 mb-4`}>잃어버리면 되찾을 수 없어요. 다른 사람에게 보내지 마세요.</p>
       <LinkBox label="비공개 열람 링크" path={`/tree/${treeId}/own#k=${key}`} copyLabel="비공개 링크 복사" />
     </section>
   );
@@ -149,25 +149,25 @@ export function OwnerPage({ treeId }: { treeId: string }) {
   if (!tree.revealed) {
     return (
       <TreeShell>
-        <p className="text-sm text-text-muted">{tree.ownerNickname}님의 트리</p>
-        <p className="mt-6 text-6xl" aria-hidden="true">
-          🎄
-        </p>
-        {tree.count === 0 ? (
-          <h1 className="mt-4 text-3xl font-extrabold">아직 도착한 편지가 없어요</h1>
-        ) : (
-          <h1 className="mt-4 text-4xl font-extrabold">
-            편지 <span className="tabular-nums">{tree.count}</span>통 도착
-          </h1>
-        )}
-        <p className="mt-2 text-xl font-bold">12월 25일 0시에 공개돼요</p>
-        {tree.count === 0 && <p className="mt-2 text-text-muted">그 전에 친구들에게 편지 링크를 보내 보세요.</p>}
-        <button type="button" onClick={load} className={`${SECONDARY_BUTTON} mt-6`}>
-          새로 확인
-        </button>
+        <div className="animate-lift rounded-2xl border border-border px-5 py-10 text-center">
+          <p className="text-[15px] font-semibold text-text-muted">{tree.ownerNickname}님의 트리</p>
+          <TreeTile size={72} className="mx-auto mt-5" />
+          {tree.count === 0 ? (
+            <h1 className="mt-5 text-[28px] leading-[1.3] font-extrabold tracking-[-0.02em]">아직 도착한 편지가 없어요</h1>
+          ) : (
+            <h1 className="mt-5 text-[34px] leading-[1.25] font-extrabold tracking-[-0.025em]">
+              편지 <span className="tabular-nums">{tree.count}</span>통 도착
+            </h1>
+          )}
+          <p className="mt-2 text-lg font-bold">12월 25일 0시에 공개돼요</p>
+          {tree.count === 0 && <p className="mt-2 text-text-muted">그 전에 친구들에게 편지 링크를 보내 보세요.</p>}
+          <button type="button" onClick={load} className={`${buttonClass("secondary", { block: false })} mt-6 min-w-[160px]`}>
+            새로 확인
+          </button>
+        </div>
 
-        <section className={`${PANEL} mt-8`}>
-          <h2 className="mb-3 font-bold">친구에게 편지 링크 보내기</h2>
+        <section className={`${PANEL} mt-3`}>
+          <h2 className={`${PANEL_TITLE} mb-4`}>친구에게 편지 링크 보내기</h2>
           <LetterLinkShare treeId={treeId} />
         </section>
         {ownLink}
@@ -182,27 +182,30 @@ export function OwnerPage({ treeId }: { treeId: string }) {
 
   return (
     <TreeShell>
-      <p className="text-sm text-text-muted">{tree.ownerNickname}님의 트리</p>
+      <TreeTile />
+      <p className="mt-5 text-[15px] font-semibold text-text-muted">{tree.ownerNickname}님의 트리</p>
       {tree.count === 0 ? (
-        <h1 className="mt-2 text-3xl font-extrabold">열어 볼 편지가 없어요</h1>
+        <h1 className="mt-1.5 text-[28px] leading-[1.3] font-extrabold tracking-[-0.02em] lg:text-[34px]">
+          열어 볼 편지가 없어요
+        </h1>
       ) : (
-        <h1 className="mt-2 text-3xl font-extrabold">
+        <h1 className="mt-1.5 text-[28px] leading-[1.3] font-extrabold tracking-[-0.02em] lg:text-[34px]">
           편지 <span className="tabular-nums">{tree.count}</span>통이 열렸어요
         </h1>
       )}
-      <p className="mt-2 text-sm text-text-muted">2027년 1월 31일에 삭제돼요. 간직하고 싶으면 미리 옮겨 두세요.</p>
+      <p className="mt-2 text-sm leading-[1.6] text-text-muted">2027년 1월 31일에 삭제돼요. 간직하고 싶으면 미리 옮겨 두세요.</p>
 
       {tree.count > 0 && (
         <>
-          <ul className="mt-6 flex flex-col gap-3">
+          <ul className={`${LETTER_LIST} mt-8`}>
             {tree.letters.map((letter) => (
               <LetterItem key={letter.id} letter={letter} onReport={report} />
             ))}
           </ul>
 
-          <section className="mt-10">
-            <h2 className="text-lg font-bold">내 트리 카드</h2>
-            <p className="mt-1 mb-3 text-sm text-text-muted">편지 내용 없이 개수와 장식만 담겨요.</p>
+          <section className="mt-12">
+            <h2 className="text-lg font-extrabold">내 트리 카드</h2>
+            <p className={`${HINT} mt-1 mb-4`}>편지 내용 없이 개수와 장식만 담겨요.</p>
             {/* 공유 주소에는 비공개 링크나 트리 id를 넣지 않는다. */}
             <ShareActions
               slug="tree"
@@ -218,7 +221,7 @@ export function OwnerPage({ treeId }: { treeId: string }) {
           </section>
         </>
       )}
-      {ownLink}
+      <div className="mt-12">{ownLink}</div>
     </TreeShell>
   );
 }
