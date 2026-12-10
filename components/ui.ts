@@ -42,4 +42,4 @@ export const KAKAO_BUTTON = buttonClass("kakao");
 
 /** 한 줄 입력 칸. 테두리는 바탕에서 3:1 이상(field-border) */
 export const FIELD =
-  "min-h-12 w-full rounded-xl border border-field-border bg-bg px-3.5 py-3 text-base text-text-primary placeholder:text-text-muted";
+  "min-h-12 w-full rounded-xl border border-field-border bg-bg px-3.5 py-3 text-base font-normal text-text-primary placeholder:text-text-muted";
