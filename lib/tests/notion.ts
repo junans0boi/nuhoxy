@@ -132,7 +132,7 @@ export async function fetchNotionContent(
     seen.add(slug);
 
     const title = text(row, "제목");
-    const color = text(row, "대표색") || "#C8FF00";
+    const color = text(row, "대표색") || "#9AD600";
     const belongs = (child: Properties) => text(child, "테스트") === slug;
     const test: Test = {
       slug,

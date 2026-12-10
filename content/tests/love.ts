@@ -105,7 +105,7 @@ export const love: Test = {
       description: "좋아하면 속도가 먼저 나오는 사람. 밀당보다 직진이고, 기다리게 하는 법을 몰라요.",
       punchline: "읽음 표시보다 네 답장이 먼저 도착해",
       shareText: "나는 연애할 때 칼답형이래. 너는?",
-      color: "#6BCBFF",
+      color: "#4DB8F5",
       emoji: "⚡",
     },
     {
@@ -123,7 +123,7 @@ export const love: Test = {
       description: "상대의 놀란 얼굴이 최고의 보상. 평범한 화요일도 기념일로 만들어 버려요.",
       punchline: "다음 이벤트는 ‘아무것도 안 하기’ 어때?",
       shareText: "나는 연애할 때 서프라이즈 중독형이래. 너는?",
-      color: "#FFD93D",
+      color: "#F5BE00",
       emoji: "🎁",
     },
     {
@@ -159,7 +159,7 @@ export const love: Test = {
       description: "겉은 “상관없어”, 속은 상관 아주 많음. 서운함을 혼자 정리하다 티가 살짝 새어 나와요.",
       punchline: "하나도 안 쿨한 거 다 티 나",
       shareText: "나는 연애할 때 쿨한 척하는 형이래. 너는?",
-      color: "#67E8F9",
+      color: "#3CCFE6",
       emoji: "😎",
     },
     {

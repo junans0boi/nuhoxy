@@ -10,7 +10,7 @@ export const quit: Test = {
   intro: "월요일 아침의 너를 떠올려 봐. 12문항으로 네 회사 생활의 현재 위치를 짚어 줄게.",
   shareText: "내 퇴사 유형 나왔다. 팀원들한텐 비밀이야. 너는?",
   season: false,
-  color: "#6BCBFF",
+  color: "#4DB8F5",
   emoji: "💼",
   questions: [
     q(
@@ -105,7 +105,7 @@ export const quit: Test = {
       description: "말보다 행동이 빠른 타입. 불평할 시간에 경력기술서 한 줄을 더 다듬고 있어요.",
       punchline: "업무 파일보다 이력서가 더 최신",
       shareText: "나는 이미 이력서 쓰는 중형 나왔어. 너는?",
-      color: "#6BCBFF",
+      color: "#4DB8F5",
       emoji: "📄",
     },
     {
@@ -114,7 +114,7 @@ export const quit: Test = {
       description: "회사에 바라는 건 정확한 입금. 목표가 분명해서 웬만한 일엔 흔들리지 않아요.",
       punchline: "사랑은 변해도 월급일은 안 변해야지",
       shareText: "나는 월급날만 기다리는 형 나왔어. 너는?",
-      color: "#FFD93D",
+      color: "#F5BE00",
       emoji: "💸",
     },
     {

@@ -14,7 +14,7 @@ type VoteResult = Report & { counted: number; changed: number };
 /** status: 서버가 돌려준 상태 코드. 연결 오류면 0 */
 type State = { data: VoteResult } | { error: string; status: number } | null;
 
-const COLOR = "#C8FF00";
+const COLOR = "#9AD600";
 
 function comment(index: number | null): string {
   if (index === null) return "아직 표가 덜 모였어. 판정은 잠시 보류";

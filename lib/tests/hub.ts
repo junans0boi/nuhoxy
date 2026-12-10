@@ -34,7 +34,7 @@ export const EXTRA_ITEMS: readonly (HubItem & { key: string })[] = [
     subtitle: "10문제면 소수파 지수 나옴",
     category: "게임",
     emoji: "⚖️",
-    color: "#C8FF00",
+    color: "#9AD600",
     season: false,
   },
 ];

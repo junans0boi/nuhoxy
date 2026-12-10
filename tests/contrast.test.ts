@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { OVERALL } from "../content/fortune.ts";
 import { LOCAL_TESTS } from "../content/tests/index.ts";
 import { CARD_COLORS } from "../lib/card/layout.ts";
-import { contrastRatio, mixWithWhite, RESULT_CARD_MIX } from "../lib/color.ts";
+import { contrastRatio, EMOJI_TILE_MIX, mixWithWhite, RESULT_CARD_MIX } from "../lib/color.ts";
 import { EXTRA_ITEMS } from "../lib/tests/hub.ts";
 
 const css = readFileSync("app/globals.css", "utf8");
@@ -41,6 +41,15 @@ test("검은 글자와 보조 글자는 모든 결과 색 22% 바탕에서 4.5:1
   for (const color of CONTENT_COLORS) {
     const background = mixWithWhite(color, RESULT_CARD_MIX);
     for (const text of [token("text-primary"), token("text-muted")]) assertAtLeast(text, background, 4.5);
+  }
+});
+
+// 글자 대비 기준은 아니다. 노랑·하늘·연두처럼 밝은 색은 16%로 섞으면 흰 바탕과 거의 같아져서 칸이 안 보인다.
+test("콘텐츠 색은 16%로 섞어도 흰 바탕과 구분된다", () => {
+  for (const color of CONTENT_COLORS) {
+    const tile = mixWithWhite(color, EMOJI_TILE_MIX);
+    const value = contrastRatio(tile, "#FFFFFF");
+    assert.ok(value >= 1.09, `${color} → ${tile}: ${value.toFixed(3)} (더 진한 색으로)`);
   }
 });
 

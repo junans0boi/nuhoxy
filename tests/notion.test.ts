@@ -80,7 +80,7 @@ test("행을 테스트로 바꾸고 순서를 따른다", async () => {
   const [made] = content!.tests;
   assert.equal(made.slug, "new-one");
   assert.equal(made.season, true);
-  assert.equal(made.color, "#C8FF00");
+  assert.equal(made.color, "#9AD600");
   assert.equal(made.shareText, made.title);
   assert.deepEqual(made.questions.map((question) => question.text), ["첫째", "둘째"]);
   assert.deepEqual(made.questions[0].choices[1], { text: "나", weights: { y: 2, x: 1 } });

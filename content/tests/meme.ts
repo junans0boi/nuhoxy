@@ -10,7 +10,7 @@ export const meme: Test = {
   intro: "출근부터 퇴근까지, 사무실에서의 너를 10문항으로 박제해 줄게.",
   shareText: "내 직장인 밈 나왔는데 반박을 못 하겠어. 너는?",
   season: false,
-  color: "#FFD93D",
+  color: "#F5BE00",
   emoji: "🪪",
   questions: [
     q(
@@ -91,7 +91,7 @@ export const meme: Test = {
       description: "출근은 했지만 부팅은 아직. 요일과 상관없이 오전의 당신은 절전 모드예요.",
       punchline: "영혼 배송 중, 도착 예정은 점심 이후",
       shareText: "나는 월요일 좀비 나왔어. 너는?",
-      color: "#9BE15D",
+      color: "#7ED13D",
       emoji: "🧟",
     },
     {
@@ -100,7 +100,7 @@ export const meme: Test = {
       description: "생각보다 손가락이 먼저 “넵”. 분위기를 부드럽게 만드는 사무실의 완충재예요.",
       punchline: "넵 말고 다른 말도 할 줄 알잖아",
       shareText: "나는 자동응답 인간 나왔어. 너는?",
-      color: "#6BCBFF",
+      color: "#4DB8F5",
       emoji: "🤖",
     },
     {
@@ -118,7 +118,7 @@ export const meme: Test = {
       description: "업무 회의보다 메뉴 회의에 진심. 팀의 사기는 사실 당신의 선택에 달려 있어요.",
       punchline: "결재는 못 해도 메뉴는 결정한다",
       shareText: "나는 점심 메뉴 고민러 나왔어. 너는?",
-      color: "#FFD93D",
+      color: "#F5BE00",
       emoji: "🍱",
     },
     {
@@ -136,7 +136,7 @@ export const meme: Test = {
       description: "일은 시간 안에, 퇴근은 시간 맞춰. 가방 싸는 소리조차 효율적이에요.",
       punchline: "6시 1분, 네 자리엔 온기만 남았다",
       shareText: "나는 칼퇴 장인 나왔어. 너는?",
-      color: "#C8FF00",
+      color: "#9AD600",
       emoji: "🏃",
     },
     {
