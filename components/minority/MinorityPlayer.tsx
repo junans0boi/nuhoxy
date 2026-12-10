@@ -62,9 +62,9 @@ export function MinorityPlayer() {
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={index}
-        className="h-2 w-full overflow-hidden rounded-full bg-surface"
+        className="h-1 w-full overflow-hidden rounded-full bg-border"
       >
-        <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${(index / total) * 100}%` }} />
+        <div className="h-full bg-text-primary transition-[width] duration-[250ms] ease-out" style={{ width: `${(index / total) * 100}%` }} />
       </div>
 
       {question ? (
@@ -86,7 +86,7 @@ export function MinorityPlayer() {
                   type="button"
                   aria-pressed={progress.answers[index] === i}
                   onClick={(event) => choose(i, event.timeStamp)}
-                  className="min-h-24 w-full rounded-2xl border border-border bg-surface px-4 py-5 text-center text-lg font-bold active:border-accent aria-pressed:border-accent"
+                  className="min-h-24 w-full rounded-2xl border border-border bg-bg px-4 py-5 text-center text-lg font-bold transition-colors duration-[120ms] hover:border-border-strong hover:bg-surface aria-pressed:border-text-primary aria-pressed:bg-text-primary aria-pressed:text-bg"
                 >
                   {option}
                 </button>

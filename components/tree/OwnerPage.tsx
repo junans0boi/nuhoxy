@@ -157,7 +157,7 @@ export function OwnerPage({ treeId }: { treeId: string }) {
           <h1 className="mt-4 text-3xl font-extrabold">아직 도착한 편지가 없어요</h1>
         ) : (
           <h1 className="mt-4 text-4xl font-extrabold">
-            편지 <span className="text-accent">{tree.count}</span>통 도착
+            편지 <span className="tabular-nums">{tree.count}</span>통 도착
           </h1>
         )}
         <p className="mt-2 text-xl font-bold">12월 25일 0시에 공개돼요</p>
@@ -187,7 +187,7 @@ export function OwnerPage({ treeId }: { treeId: string }) {
         <h1 className="mt-2 text-3xl font-extrabold">열어 볼 편지가 없어요</h1>
       ) : (
         <h1 className="mt-2 text-3xl font-extrabold">
-          편지 <span className="text-accent">{tree.count}</span>통이 열렸어요
+          편지 <span className="tabular-nums">{tree.count}</span>통이 열렸어요
         </h1>
       )}
       <p className="mt-2 text-sm text-text-muted">2027년 1월 31일에 삭제돼요. 간직하고 싶으면 미리 옮겨 두세요.</p>

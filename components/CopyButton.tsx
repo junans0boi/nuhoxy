@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SECONDARY_BUTTON } from "@/components/ui";
+import { FIELD, SECONDARY_BUTTON } from "@/components/ui";
 import { copyText } from "@/lib/share/clipboard";
 
 /**
@@ -45,7 +45,7 @@ export function CopyButton({
             readOnly
             value={value}
             onFocus={(event) => event.target.select()}
-            className="mt-1 w-full rounded border border-field-border bg-bg p-3 text-base text-text-primary"
+            className={`mt-1 ${FIELD}`}
           />
         </label>
       )}

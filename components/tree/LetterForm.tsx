@@ -90,7 +90,7 @@ export function LetterForm({
           {ORNAMENTS.map((item) => (
             <label
               key={item.id}
-              className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-lg border border-border bg-surface has-checked:border-accent has-checked:bg-bg has-focus-visible:outline-2 has-focus-visible:outline-accent"
+              className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-xl border border-border bg-bg transition-colors duration-[120ms] hover:bg-surface has-checked:border-2 has-checked:border-text-primary has-checked:bg-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-text-primary"
             >
               <input
                 type="radio"

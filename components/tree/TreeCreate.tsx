@@ -54,7 +54,7 @@ export function TreeCreate() {
         </section>
 
         {/* 광고 스크립트가 남지 않도록 문서를 새로 여는 링크를 쓴다. */}
-        <a href={ownPath} className={`${PRIMARY_BUTTON} block text-center`}>
+        <a href={ownPath} className={PRIMARY_BUTTON}>
           내 트리 열기
         </a>
       </div>

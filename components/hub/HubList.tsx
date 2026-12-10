@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
+import { FIELD } from "@/components/ui";
 import { filterItems, type HubItem } from "@/lib/tests/hub";
 
 /** 광고 앞에 놓는 항목 수 */
@@ -13,12 +14,12 @@ function Items({ items }: { items: HubItem[] }) {
     <ul className="flex flex-col gap-3">
       {items.map((item) => (
         <li key={item.href}>
-          <Link href={item.href} className="flex items-center gap-4 rounded-2xl border border-border bg-surface p-4">
+          <Link href={item.href} className="flex items-center gap-4 rounded-2xl border border-border bg-bg p-4 transition-colors duration-[120ms] hover:bg-surface">
             <span className="text-4xl" aria-hidden>
               {item.emoji}
             </span>
             <span className="min-w-0">
-              <span className="block text-xs font-bold" style={{ color: item.color }}>
+              <span className="block text-xs font-bold text-text-muted">
                 {item.category}
               </span>
               <span className="mt-1 block leading-snug font-extrabold">{item.title}</span>
@@ -47,7 +48,7 @@ export function HubList({ items }: { items: HubItem[] }) {
         onChange={(event) => setQuery(event.target.value)}
         placeholder="테스트 검색"
         aria-label="테스트 검색"
-        className="min-h-12 w-full rounded-lg border border-field-border bg-surface px-4 text-base placeholder:text-text-muted"
+        className={FIELD}
       />
       <div role="group" aria-label="카테고리" className="mt-3 flex flex-wrap gap-2">
         {[null, ...categories].map((value) => (
@@ -56,7 +57,7 @@ export function HubList({ items }: { items: HubItem[] }) {
             type="button"
             aria-pressed={category === value}
             onClick={() => setCategory(value)}
-            className="min-h-11 rounded-full border border-border px-4 text-sm font-bold text-text-muted aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-bg"
+            className="min-h-11 rounded-full border border-border px-4 text-sm font-bold text-text-muted transition-colors duration-[120ms] hover:text-text-primary aria-pressed:border-text-primary aria-pressed:bg-text-primary aria-pressed:text-bg"
           >
             {value ?? "전체"}
           </button>

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AdSlot } from "@/components/AdSlot";
-import { SECONDARY_BUTTON } from "@/components/ui";
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui";
+import { mixWithWhite, RESULT_CARD_MIX } from "@/lib/color";
 import { ShareActions } from "@/components/ShareActions";
 import { MINORITY_QUESTIONS } from "@/content/minority";
 import { readAnswers, voteToken } from "@/lib/minority/client";
@@ -13,8 +14,6 @@ type VoteResult = Report & { counted: number; changed: number };
 /** status: 서버가 돌려준 상태 코드. 연결 오류면 0 */
 type State = { data: VoteResult } | { error: string; status: number } | null;
 
-const PRIMARY_LINK =
-  "flex min-h-14 w-full items-center justify-center rounded-lg bg-accent px-4 text-lg font-extrabold text-bg";
 const COLOR = "#C8FF00";
 
 function comment(index: number | null): string {
@@ -87,7 +86,7 @@ function Result({ choices }: { choices: Choices }) {
         <p role="alert">{state.error}</p>
         {/* 요청 제한(429)은 내일까지 풀리지 않고, 잘못된 답(400)은 다시 보내도 같으므로 재시도를 주지 않는다. */}
         {state.status === 400 ? (
-          <Link href="/t/minority/play" className={`${SECONDARY_BUTTON} flex items-center justify-center`}>
+          <Link href="/t/minority/play" className={SECONDARY_BUTTON}>
             처음부터 다시 하기
           </Link>
         ) : state.status !== 429 ? (
@@ -115,14 +114,17 @@ function Result({ choices }: { choices: Choices }) {
 
   return (
     <>
-      <article className="rounded-2xl border-2 border-accent bg-surface px-5 py-8 text-center">
+      <article
+        className="rounded-2xl px-5 py-8 text-center"
+        style={{ backgroundColor: mixWithWhite(COLOR, RESULT_CARD_MIX) }}
+      >
         <p className="text-sm text-text-muted">소수파 밸런스게임</p>
         <p className="mt-4 text-7xl" aria-hidden>
           ⚖️
         </p>
         <h1 className="mt-4 text-3xl font-extrabold">{title}</h1>
         <p className="mt-3 text-sm text-text-muted">{detail}</p>
-        <p className="mt-5 text-lg font-extrabold text-accent">“{comment(index)}”</p>
+        <p className="mt-5 text-lg font-extrabold">“{comment(index)}”</p>
       </article>
 
       {changed > 0 && (
@@ -144,18 +146,18 @@ function Result({ choices }: { choices: Choices }) {
                 {question.options.map((option, side) => {
                   const mine = choices[question.id] === side;
                   return (
-                    <li key={option} className="relative overflow-hidden rounded bg-surface px-3 py-2">
+                    <li key={option} className="relative overflow-hidden rounded-lg bg-surface px-3 py-2">
                       {report.percent && (
                         <span
                           aria-hidden
-                          className={`absolute inset-y-0 left-0 ${mine ? "bg-accent/25" : "bg-border"}`}
+                          className={`absolute inset-y-0 left-0 ${mine ? "bg-border-strong" : "bg-border"}`}
                           style={{ width: `${report.percent[side]}%` }}
                         />
                       )}
                       <span className="relative flex items-center justify-between gap-3 text-sm">
                         <span className={mine ? "font-extrabold" : ""}>
                           {option}
-                          {mine && <span className="ml-2 text-xs text-accent">내 선택</span>}
+                          {mine && <span className="ml-2 text-xs font-bold text-text-muted">내 선택</span>}
                         </span>
                         {report.percent && <span className="font-grotesk">{report.percent[side]}%</span>}
                       </span>
@@ -190,7 +192,7 @@ function Result({ choices }: { choices: Choices }) {
             color: COLOR,
           }}
         />
-        <Link href="/t/minority/play" className={`${SECONDARY_BUTTON} flex items-center justify-center`}>
+        <Link href="/t/minority/play" className={SECONDARY_BUTTON}>
           다시 하기
         </Link>
       </div>
@@ -210,7 +212,7 @@ export function MinorityResult() {
     return (
       <div className="py-16 text-center">
         <h1 className="mb-6 text-2xl font-extrabold">아직 고른 답이 없어요</h1>
-        <Link href="/t/minority" className={PRIMARY_LINK}>
+        <Link href="/t/minority" className={PRIMARY_BUTTON}>
           나도 해보기
         </Link>
       </div>

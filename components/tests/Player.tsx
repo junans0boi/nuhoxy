@@ -67,10 +67,10 @@ export function Player({ slug, questions, keys }: { slug: string; questions: Que
         aria-valuemin={0}
         aria-valuemax={questions.length}
         aria-valuenow={index}
-        className="h-2 w-full overflow-hidden rounded-full bg-surface"
+        className="h-1 w-full overflow-hidden rounded-full bg-border"
       >
         <div
-          className="h-full bg-accent transition-[width] duration-300"
+          className="h-full bg-text-primary transition-[width] duration-[250ms] ease-out"
           style={{ width: `${(index / questions.length) * 100}%` }}
         />
       </div>
@@ -89,7 +89,7 @@ export function Player({ slug, questions, keys }: { slug: string; questions: Que
                   type="button"
                   aria-pressed={progress.answers[index] === i}
                   onClick={(event) => choose(i, event.timeStamp)}
-                  className="min-h-14 w-full rounded-lg border border-border bg-surface px-4 py-4 text-left leading-6 active:border-accent aria-pressed:border-accent"
+                  className="min-h-14 w-full rounded-[14px] border border-border bg-bg px-4 py-4 text-left leading-6 font-semibold transition-colors duration-[120ms] hover:border-border-strong hover:bg-surface aria-pressed:border-text-primary aria-pressed:bg-text-primary aria-pressed:text-bg"
                 >
                   {choice.text}
                 </button>

@@ -3,40 +3,56 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { OVERALL } from "../content/fortune.ts";
 import { LOCAL_TESTS } from "../content/tests/index.ts";
+import { CARD_COLORS } from "../lib/card/layout.ts";
+import { contrastRatio, mixWithWhite, RESULT_CARD_MIX } from "../lib/color.ts";
 import { EXTRA_ITEMS } from "../lib/tests/hub.ts";
 
 const css = readFileSync("app/globals.css", "utf8");
-const token = (name: string) => new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`).exec(css)![1];
-
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((at) => {
-    const v = parseInt(hex.slice(at, at + 2), 16) / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-const ratio = (a: string, b: string) => {
-  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (high + 0.05) / (low + 0.05);
+const token = (name: string) => {
+  const match = new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`).exec(css);
+  assert.ok(match, `--${name} 토큰이 없다`);
+  return match[1];
 };
 
-test("글자색은 배경과 카드 면에서 4.5:1 이상", () => {
-  const colors = [
-    ...["text-primary", "text-muted", "accent", "danger"].map(token),
-    ...LOCAL_TESTS.flatMap((item) => [item.color, ...item.results.map((result) => result.color)]),
-    ...EXTRA_ITEMS.map((item) => item.color),
-    ...OVERALL.map((item) => item.color),
-  ];
-  for (const color of colors) {
-    for (const background of [token("bg"), token("surface")]) {
-      assert.ok(ratio(color, background) >= 4.5, `${color} on ${background}: ${ratio(color, background).toFixed(2)}`);
-    }
+/** 콘텐츠·결과 색. 이제 글자색이 아니라 이모지 칸·결과 카드 바탕에 옅게 섞어 쓴다. */
+const CONTENT_COLORS = [
+  ...LOCAL_TESTS.flatMap((item) => [item.color, ...item.results.map((result) => result.color)]),
+  ...EXTRA_ITEMS.map((item) => item.color),
+  ...OVERALL.map((item) => item.color),
+];
+
+const assertAtLeast = (foreground: string, background: string, min: number) => {
+  const value = contrastRatio(foreground, background);
+  assert.ok(value >= min, `${foreground} on ${background}: ${value.toFixed(2)} < ${min}`);
+};
+
+test("글자·보조 글자·위험 글자는 바탕과 보조 면에서 4.5:1 이상", () => {
+  for (const color of ["text-primary", "text-muted", "danger"].map(token)) {
+    for (const background of [token("bg"), token("surface")]) assertAtLeast(color, background, 4.5);
   }
 });
 
-test("입력 칸 테두리는 3:1 이상으로 보인다", () => {
-  for (const background of [token("bg"), token("surface")]) {
-    assert.ok(ratio(token("field-border"), background) >= 3, background);
+test("버튼 글자는 버튼 바탕에서 4.5:1 이상(마우스 올림 포함)", () => {
+  for (const background of [token("text-primary"), token("primary-hover")]) assertAtLeast(token("bg"), background, 4.5);
+  for (const background of [token("kakao"), token("kakao-hover")]) assertAtLeast(token("kakao-text"), background, 4.5);
+});
+
+test("검은 글자와 보조 글자는 모든 결과 색 22% 바탕에서 4.5:1 이상", () => {
+  for (const color of CONTENT_COLORS) {
+    const background = mixWithWhite(color, RESULT_CARD_MIX);
+    for (const text of [token("text-primary"), token("text-muted")]) assertAtLeast(text, background, 4.5);
   }
+});
+
+test("입력 칸 테두리는 바탕과 보조 면에서 3:1 이상", () => {
+  for (const background of [token("bg"), token("surface")]) assertAtLeast(token("field-border"), background, 3);
+});
+
+test("강조색 토큰은 없다", () => {
+  assert.doesNotMatch(css, /--accent\b|--color-accent\b/);
+});
+
+// 저장 카드(lib/card)는 아직 어두운 바탕에 결과 색 글자를 쓴다. 카드를 흰 바탕으로 바꾸면 이 검사를 고친다.
+test("결과 색은 지금의 어두운 저장 카드 바탕에서 4.5:1 이상", () => {
+  for (const color of CONTENT_COLORS) assertAtLeast(color, CARD_COLORS.bg, 4.5);
 });

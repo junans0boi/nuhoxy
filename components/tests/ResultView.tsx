@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { CopyButton } from "@/components/CopyButton";
-import { SECONDARY_BUTTON } from "@/components/ui";
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui";
+import { mixWithWhite, RESULT_CARD_MIX } from "@/lib/color";
 import { ShareActions } from "@/components/ShareActions";
 import { track } from "@/lib/analytics/track";
 import { parseLastResult, readLastResult } from "@/lib/tests/last-result";
@@ -35,9 +36,12 @@ export function ResultView({ slug, testTitle, result, results, friendKey }: Resu
 
   return (
     <>
-      <article className="rounded-2xl border-2 bg-surface px-5 py-8 text-center" style={{ borderColor: result.color }}>
+      <article
+        className="rounded-2xl px-5 py-8 text-center"
+        style={{ backgroundColor: mixWithWhite(result.color, RESULT_CARD_MIX) }}
+      >
         <p className="text-sm text-text-muted">{testTitle}</p>
-        <p className="mt-2 text-sm font-bold" style={{ color: result.color }}>
+        <p className="mt-2 text-sm font-bold">
           {mine ? "당신의 유형" : "이런 유형"}
         </p>
         <p className="mt-4 text-7xl" aria-hidden>
@@ -46,7 +50,7 @@ export function ResultView({ slug, testTitle, result, results, friendKey }: Resu
         <h1 className="mt-4 text-3xl font-extrabold">{result.title}</h1>
         {score && <p className="mt-3 font-bold">{score}</p>}
         <p className="mt-5 leading-7 text-text-muted">{result.description}</p>
-        <p className="mt-5 text-lg font-extrabold" style={{ color: result.color }}>
+        <p className="mt-5 text-lg font-extrabold">
           “{result.punchline}”
         </p>
       </article>
@@ -67,7 +71,7 @@ export function ResultView({ slug, testTitle, result, results, friendKey }: Resu
               </div>
             ))}
           </div>
-          <p className="mt-3 text-sm font-bold text-accent">
+          <p className="mt-3 text-sm font-bold">
             {friend.key === result.key
               ? "같은 유형! 이 정도면 설명이 필요 없는 사이"
               : "다른 유형! 서로 해명할 게 많겠는데?"}
@@ -79,7 +83,7 @@ export function ResultView({ slug, testTitle, result, results, friendKey }: Resu
         {!mine && (
           <Link
             href={compareUrl}
-            className="flex min-h-14 w-full items-center justify-center rounded-lg bg-accent px-4 text-lg font-extrabold text-bg"
+            className={PRIMARY_BUTTON}
           >
             나도 해보기
           </Link>
@@ -102,7 +106,7 @@ export function ResultView({ slug, testTitle, result, results, friendKey }: Resu
         {mine && (
           <>
             <CopyButton text={compareUrl} label="친구랑 비교하는 링크 복사" onCopy={() => track("share", slug)} />
-            <Link href={`/t/${slug}/play`} className={`${SECONDARY_BUTTON} flex items-center justify-center`}>
+            <Link href={`/t/${slug}/play`} className={SECONDARY_BUTTON}>
               다시 하기
             </Link>
           </>

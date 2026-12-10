@@ -1,8 +1,9 @@
 /** 트리 화면 공통 모양. 트리 화면에는 광고와 외부 요청이 없다(D14). */
 
-export const INPUT =
-  "mt-2 w-full rounded-lg border border-field-border bg-surface p-3 text-base text-text-primary placeholder:text-text-muted";
-export const PANEL = "rounded-lg border border-border bg-surface p-4";
+import { FIELD } from "@/components/ui";
+
+export const INPUT = `mt-2 ${FIELD}`;
+export const PANEL = "rounded-2xl border border-border bg-surface p-4";
 
 export function TreeShell({ children }: { children: React.ReactNode }) {
   return (

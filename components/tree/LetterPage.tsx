@@ -179,11 +179,11 @@ export function LetterPage({ treeId }: { treeId: string }) {
       </p>
 
       {notice && (
-        <div role="status" className={`${PANEL} mt-4 border-accent!`}>
+        <div role="status" className={`${PANEL} mt-4 border-border-strong!`}>
           <p className="font-bold">{notice}</p>
           {/* 광고 스크립트가 남지 않도록 문서를 새로 여는 링크를 쓴다. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/tree" className="mt-2 inline-flex min-h-11 items-center text-accent underline">
+          <a href="/tree" className="mt-2 inline-flex min-h-11 items-center font-bold underline underline-offset-4">
             나도 트리 만들고 편지 받기
           </a>
         </div>
@@ -215,7 +215,7 @@ export function LetterPage({ treeId }: { treeId: string }) {
         <p className="mt-10 text-center">
           {/* 광고 스크립트가 남지 않도록 문서를 새로 여는 링크를 쓴다. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/tree" className="inline-flex min-h-11 items-center text-accent underline">
+          <a href="/tree" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
             나도 트리 만들기
           </a>
         </p>

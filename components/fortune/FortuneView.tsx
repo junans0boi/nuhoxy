@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
-import { SECONDARY_BUTTON } from "@/components/ui";
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui";
+import { mixWithWhite, RESULT_CARD_MIX } from "@/lib/color";
 import { ShareActions } from "@/components/ShareActions";
 import { track } from "@/lib/analytics/track";
 import { daysInMonth, FORTUNE_YEAR, MAX_BIRTH_YEAR, MIN_BIRTH_YEAR, readFortune, type Fortune } from "@/lib/fortune";
@@ -28,7 +29,7 @@ function Select({
       autoComplete="off"
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="min-h-14 w-full rounded-lg border border-field-border bg-surface px-3 text-base"
+      className="min-h-14 w-full rounded-xl border border-field-border bg-bg px-3 text-base text-text-primary"
     >
       <option value="">{label}</option>
       {options.map((option) => (
@@ -117,7 +118,7 @@ export function FortuneView() {
           type="button"
           onClick={show}
           disabled={!complete}
-          className="mt-4 mb-4 min-h-14 w-full rounded-lg bg-accent px-4 text-lg font-extrabold text-bg disabled:opacity-50"
+          className={`${PRIMARY_BUTTON} mt-4 mb-4`}
         >
           운세 보기
         </button>
@@ -135,13 +136,16 @@ export function FortuneView() {
 
   return (
     <>
-      <article className="rounded-2xl border-2 bg-surface px-5 py-8" style={{ borderColor: overall.color }}>
+      <article
+        className="rounded-2xl px-5 py-8"
+        style={{ backgroundColor: mixWithWhite(overall.color, RESULT_CARD_MIX) }}
+      >
         <div className="text-center">
           <p className="text-sm text-text-muted">{FORTUNE_YEAR} 신년운세</p>
           <p className="mt-4 text-7xl" aria-hidden>
             {overall.emoji}
           </p>
-          <p className="mt-4 text-sm font-bold" style={{ color: overall.color }}>
+          <p className="mt-4 text-sm font-bold">
             총운
           </p>
           <h1 className="mt-1 text-3xl font-extrabold">{overall.title}</h1>
@@ -149,8 +153,8 @@ export function FortuneView() {
         </div>
         <dl className="mt-6 flex flex-col gap-3">
           {sections.map(([label, line]) => (
-            <div key={label} className="rounded-lg border border-border p-4">
-              <dt className="text-sm font-bold" style={{ color: overall.color }}>
+            <div key={label} className="rounded-xl bg-bg p-4">
+              <dt className="text-sm font-bold">
                 {label}
               </dt>
               <dd className="mt-1 font-extrabold">{line.short}</dd>
@@ -158,7 +162,7 @@ export function FortuneView() {
             </div>
           ))}
         </dl>
-        <p className="mt-6 text-center text-lg font-extrabold" style={{ color: overall.color }}>
+        <p className="mt-6 text-center text-lg font-extrabold">
           “{punchline}”
         </p>
       </article>
