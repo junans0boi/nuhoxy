@@ -11,7 +11,7 @@ type LinkProps = Omit<ComponentPropsWithoutRef<typeof Link>, "href" | "children"
  * 트리(`/tree`)는 `next/link`로 가면 안 되므로(D14) 이 부품에 넣지 않는다.
  *
  * @param href 기본은 `item.href`. 바로 시작하게 하려면 진행 화면 주소를 넘긴다.
- * @param selected PC 상세 패널에 보이는 줄
+ * @param selected PC 상세 패널에 보이는 줄. PC(1024px 이상)에서만 보조 면으로 칠한다
  */
 export function TestRow({
   item,
@@ -23,7 +23,7 @@ export function TestRow({
     <Link
       href={href}
       data-selected={selected || undefined}
-      className="grid grid-cols-[48px_minmax(0,1fr)] grid-rows-[auto_auto] items-center gap-x-3.5 rounded-[14px] px-2 py-3.5 transition-colors duration-[120ms] hover:bg-surface data-[selected]:bg-surface lg:grid-cols-[52px_minmax(0,1fr)_auto] lg:grid-rows-1 lg:gap-x-4 lg:px-3 lg:py-4"
+      className="grid grid-cols-[48px_minmax(0,1fr)] grid-rows-[auto_auto] items-center gap-x-3.5 rounded-[14px] px-2 py-3.5 transition-colors duration-[120ms] hover:bg-surface lg:data-[selected]:bg-surface lg:grid-cols-[52px_minmax(0,1fr)_auto] lg:grid-rows-1 lg:gap-x-4 lg:px-3 lg:py-4"
       {...rest}
     >
       <EmojiTile emoji={item.emoji} color={item.color} size={48} className="row-span-2 lg:row-span-1 lg:hidden" />
