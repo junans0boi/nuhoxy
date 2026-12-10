@@ -101,7 +101,7 @@ export function Player({
   return (
     <div className="min-h-dvh [word-break:keep-all]">
       <header className="mx-auto flex h-14 max-w-[1000px] items-center justify-between gap-6 px-5 lg:h-16 lg:px-8">
-        <Link href="/" className="rounded text-[21px] leading-none font-extrabold tracking-[-0.04em]">
+        <Link href="/" className="inline-flex min-h-11 items-center rounded text-[21px] leading-none font-extrabold tracking-[-0.04em]">
           {SITE_NAME}
         </Link>
         <p className="hidden truncate text-[15px] font-semibold text-text-muted lg:block">{testTitle}</p>
