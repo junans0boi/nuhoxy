@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CopyButton } from "@/components/CopyButton";
+import { KAKAO_JS_KEY, KakaoShareButton } from "@/components/KakaoShareButton";
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui";
 import { track } from "@/lib/analytics/track";
 import type { CardSpec } from "@/lib/card/layout";
@@ -37,10 +38,41 @@ export interface ShareActionsProps {
   fileName?: string;
   /** 측정에 쓸 콘텐츠 이름. 비우면 현재 주소에서 정한다. */
   slug?: string;
+  /** 넷째 칸 "친구 비교 링크"로 복사할 주소. 없으면 저장 버튼이 한 줄을 다 쓴다. */
+  compareUrl?: string;
+  /**
+   * true면 카카오 키가 있을 때 "공유하기" 자리에 카카오톡 공유를 둔다(D26). SDK를 그 화면에서 불러온다.
+   * 키가 없으면 그대로 "공유하기"(Web Share)다.
+   */
+  kakao?: boolean;
+  /** 버튼 아래 안내 한 줄. 저장·공유 알림이 있으면 그 글이 대신 나온다. */
+  hint?: string;
 }
 
-/** 카드 저장 · 공유하기 · 링크 복사 (C3) */
-export function ShareActions({ card, shareUrl, shareText, fileName = "nuhoxy", slug }: ShareActionsProps) {
+const SAVE_ICON = (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    className="size-[18px] flex-none fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
+  >
+    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+  </svg>
+);
+
+/**
+ * 이미지 저장 · 카카오톡 공유(또는 공유하기) · 링크 복사 · 친구 비교 링크 (C3, 목업 `.share`).
+ * 두 칸씩 놓는다. 친구 비교 링크가 없으면 저장 버튼이 첫 줄을 다 쓴다.
+ */
+export function ShareActions({
+  card,
+  shareUrl,
+  shareText,
+  fileName = "nuhoxy",
+  slug,
+  compareUrl,
+  kakao = false,
+  hint,
+}: ShareActionsProps) {
   const key = JSON.stringify(card);
   const [prepared, setPrepared] = useState<Prepared | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
@@ -115,28 +147,34 @@ export function ShareActions({ card, shareUrl, shareText, fileName = "nuhoxy", s
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <button
-        type="button"
-        onClick={save}
-        disabled={!ready}
-        className={PRIMARY_BUTTON}
-      >
-        {failed ? "카드를 만들지 못했어요" : ready ? "카드 저장" : "카드 만드는 중…"}
-      </button>
-      <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={share} className={SECONDARY_BUTTON}>
-          공유하기
+    <div>
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={save}
+          disabled={!ready}
+          className={`${PRIMARY_BUTTON}${compareUrl ? "" : " col-span-2"}`}
+        >
+          {SAVE_ICON}
+          {failed ? "이미지를 만들지 못했어요" : ready ? "이미지 저장" : "이미지 만드는 중…"}
         </button>
+        {kakao && KAKAO_JS_KEY ? (
+          <KakaoShareButton url={shareUrl} onShared={() => track("share", slug)} onFallback={share} />
+        ) : (
+          <button type="button" onClick={share} className={SECONDARY_BUTTON}>
+            공유하기
+          </button>
+        )}
         <CopyButton text={shareUrl} onCopy={() => track("share", slug)} />
+        {compareUrl && <CopyButton text={compareUrl} label="친구 비교 링크" onCopy={() => track("share", slug)} />}
       </div>
 
-      <p className="text-center text-sm break-all text-text-muted" aria-live="polite">
-        {message || (saved ? "스토리에 올릴 때 링크 스티커로 주소를 붙여 주세요." : "")}
+      <p className="mt-2.5 text-sm leading-normal break-all text-text-muted" aria-live="polite">
+        {message || (saved ? "스토리에 올릴 때 링크 스티커로 주소를 붙여 주세요." : hint)}
       </p>
       {/* 인앱 브라우저는 공유 창이 성공으로 끝나도 저장되지 않을 수 있어 직접 저장할 길을 남긴다. */}
       {saved && ready && (
-        <button type="button" onClick={() => setShowImage(true)} className="min-h-11 text-sm text-text-muted underline">
+        <button type="button" onClick={() => setShowImage(true)} className="mt-1 min-h-11 text-sm font-semibold text-text-muted underline underline-offset-4">
           저장이 안 됐나요? 이미지로 보기
         </button>
       )}
