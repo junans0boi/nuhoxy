@@ -21,7 +21,7 @@ export function SiteHeader() {
 
   return (
     <HeaderFrame>
-      <header className="sticky top-0 z-10 border-b border-border bg-bg/96">
+      <header className="sticky top-0 z-10 border-b border-border bg-bg">
         <div className="mx-auto flex max-w-[1160px] flex-wrap items-center px-5 pt-3.5 lg:h-16 lg:flex-nowrap lg:gap-[18px] lg:px-7 lg:pt-0 min-[1200px]:gap-7 min-[1200px]:px-8">
           <Link
             href="/"
