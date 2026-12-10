@@ -115,7 +115,7 @@ function Result({ choices }: { choices: Choices }) {
   return (
     <>
       <article
-        className="rounded-2xl px-5 py-8 text-center"
+        className="animate-lift rounded-2xl px-5 py-8 text-center"
         style={{ backgroundColor: mixWithWhite(COLOR, RESULT_CARD_MIX) }}
       >
         <p className="text-sm text-text-muted">소수파 밸런스게임</p>

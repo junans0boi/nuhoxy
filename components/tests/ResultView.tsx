@@ -37,7 +37,7 @@ export function ResultView({ slug, testTitle, result, results, friendKey }: Resu
   return (
     <>
       <article
-        className="rounded-2xl px-5 py-8 text-center"
+        className="animate-lift rounded-2xl px-5 py-8 text-center"
         style={{ backgroundColor: mixWithWhite(result.color, RESULT_CARD_MIX) }}
       >
         <p className="text-sm text-text-muted">{testTitle}</p>

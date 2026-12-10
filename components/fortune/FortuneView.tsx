@@ -137,7 +137,7 @@ export function FortuneView() {
   return (
     <>
       <article
-        className="rounded-2xl px-5 py-8"
+        className="animate-lift rounded-2xl px-5 py-8"
         style={{ backgroundColor: mixWithWhite(overall.color, RESULT_CARD_MIX) }}
       >
         <div className="text-center">
