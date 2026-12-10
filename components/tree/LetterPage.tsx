@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { SECONDARY_BUTTON } from "@/components/CopyButton";
+import { SECONDARY_BUTTON } from "@/components/ui";
 import { LetterForm } from "@/components/tree/LetterForm";
 import { ErrorText, Notice, PANEL, TreeShell } from "@/components/tree/ui";
 import { track } from "@/lib/analytics/track";

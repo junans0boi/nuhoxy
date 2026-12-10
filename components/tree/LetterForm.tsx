@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { SECONDARY_BUTTON } from "@/components/CopyButton";
-import { ErrorText, INPUT, PRIMARY_BUTTON } from "@/components/tree/ui";
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui";
+import { ErrorText, INPUT } from "@/components/tree/ui";
 import { errorMessage } from "@/lib/tree/client";
 import { BODY_MAX, charCount, type LetterInput, NICKNAME_MAX, ORNAMENTS } from "@/lib/tree/shared";
 

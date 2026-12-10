@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { CopyButton, SECONDARY_BUTTON } from "@/components/CopyButton";
+import { CopyButton } from "@/components/CopyButton";
+import { SECONDARY_BUTTON } from "@/components/ui";
 import { ShareActions } from "@/components/ShareActions";
 import { track } from "@/lib/analytics/track";
 import { parseLastResult, readLastResult } from "@/lib/tests/last-result";

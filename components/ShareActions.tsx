@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CopyButton, SECONDARY_BUTTON } from "@/components/CopyButton";
+import { CopyButton } from "@/components/CopyButton";
+import { SECONDARY_BUTTON } from "@/components/ui";
 import { track } from "@/lib/analytics/track";
 import type { CardSpec } from "@/lib/card/layout";
 import { renderCard } from "@/lib/card/render";

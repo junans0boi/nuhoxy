@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { CopyButton, SECONDARY_BUTTON } from "@/components/CopyButton";
+import { CopyButton } from "@/components/CopyButton";
+import { SECONDARY_BUTTON } from "@/components/ui";
 import { track } from "@/lib/analytics/track";
 
 const noSubscribe = () => () => {};

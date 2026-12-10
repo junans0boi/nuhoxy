@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
-import { SECONDARY_BUTTON } from "@/components/CopyButton";
+import { SECONDARY_BUTTON } from "@/components/ui";
 import { ShareActions } from "@/components/ShareActions";
 import { track } from "@/lib/analytics/track";
 import { daysInMonth, FORTUNE_YEAR, MAX_BIRTH_YEAR, MIN_BIRTH_YEAR, readFortune, type Fortune } from "@/lib/fortune";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { SECONDARY_BUTTON } from "@/components/CopyButton";
+import { SECONDARY_BUTTON } from "@/components/ui";
 import { ShareActions } from "@/components/ShareActions";
 import { LetterLinkShare, LinkBox } from "@/components/tree/LinkShare";
 import { ErrorText, Notice, PANEL, TreeShell } from "@/components/tree/ui";

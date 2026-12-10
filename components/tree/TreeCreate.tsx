@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { LetterLinkShare, LinkBox } from "@/components/tree/LinkShare";
-import { ErrorText, INPUT, PANEL, PRIMARY_BUTTON } from "@/components/tree/ui";
+import { PRIMARY_BUTTON } from "@/components/ui";
+import { ErrorText, INPUT, PANEL } from "@/components/tree/ui";
 import { track } from "@/lib/analytics/track";
 import { errorMessage, treeFetch } from "@/lib/tree/client";
 import { charCount, NICKNAME_MAX } from "@/lib/tree/shared";

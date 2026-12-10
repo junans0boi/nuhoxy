@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AdSlot } from "@/components/AdSlot";
-import { SECONDARY_BUTTON } from "@/components/CopyButton";
+import { SECONDARY_BUTTON } from "@/components/ui";
 import { ShareActions } from "@/components/ShareActions";
 import { MINORITY_QUESTIONS } from "@/content/minority";
 import { readAnswers, voteToken } from "@/lib/minority/client";

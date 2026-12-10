@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { SECONDARY_BUTTON } from "@/components/ui";
 import { copyText } from "@/lib/share/clipboard";
-
-export const SECONDARY_BUTTON =
-  "min-h-12 w-full rounded-lg border border-border bg-surface px-4 py-3 text-sm font-bold text-text-primary disabled:opacity-50";
 
 /**
  * 글(주로 링크)을 복사하는 버튼. 복사가 막힌 브라우저에서는 직접 고를 수 있게 글을 보여준다.
