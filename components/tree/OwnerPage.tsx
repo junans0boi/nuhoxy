@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { buttonClass, SECONDARY_BUTTON } from "@/components/ui";
 import { ShareActions } from "@/components/ShareActions";
 import { LetterLinkShare, LinkBox } from "@/components/tree/LinkShare";
-import { ErrorText, HINT, LETTER_LIST, LetterRow, Notice, PANEL, PANEL_TITLE, TreeShell, TreeTile } from "@/components/tree/ui";
+import { ErrorText, HINT, LETTER_LIST, LetterRow, Notice, PANEL, PANEL_TITLE, TREE_COLOR, TreeShell, TreeTile } from "@/components/tree/ui";
 import { errorMessage, isRetryable, treeFetch } from "@/lib/tree/client";
 import { type Letter, ornamentEmoji, type OwnerTree } from "@/lib/tree/shared";
 
@@ -215,6 +215,7 @@ export function OwnerPage({ treeId }: { treeId: string }) {
               card={{
                 eyebrow: "내 트리 카드",
                 title: `편지 ${tree.count}통 도착`,
+                color: TREE_COLOR,
                 ornaments: tree.letters.map((letter) => ornamentEmoji(letter.ornament)),
               }}
             />

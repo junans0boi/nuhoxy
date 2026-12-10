@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { EmojiTile } from "@/components/EmojiTile";
@@ -9,21 +8,10 @@ import { mixWithWhite, RESULT_CARD_MIX } from "@/lib/color";
 import { ShareActions } from "@/components/ShareActions";
 import { track } from "@/lib/analytics/track";
 import { daysInMonth, FORTUNE_YEAR, MAX_BIRTH_YEAR, MIN_BIRTH_YEAR, readFortune, type Fortune } from "@/lib/fortune";
-import { SITE_NAME } from "@/lib/site";
 
 /** 홈 목록과 같은 운세 색. 입력 화면의 이모지 칸에만 쓴다. */
 const FORTUNE_COLOR = "#A78BFA";
 
-function BackLink() {
-  return (
-    <Link
-      href="/"
-      className="-ml-1.5 inline-flex min-h-11 items-center rounded-lg px-1.5 text-[15px] font-semibold text-text-muted transition-colors duration-[120ms] hover:text-text-primary"
-    >
-      ← {SITE_NAME}
-    </Link>
-  );
-}
 
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 const YEARS = range(MIN_BIRTH_YEAR, MAX_BIRTH_YEAR).reverse();
@@ -126,7 +114,6 @@ export function FortuneView() {
   if (!fortune) {
     return (
       <div className="mx-auto max-w-[640px] animate-fade px-5 pt-6 pb-12 lg:px-0 lg:pt-10">
-        <BackLink />
         <div className="mt-6">
           <EmojiTile emoji="🔮" color={FORTUNE_COLOR} size={64} />
           <h1 className="mt-5 text-[28px] leading-[1.3] font-extrabold tracking-[-0.02em] lg:text-[34px]">
@@ -162,7 +149,6 @@ export function FortuneView() {
   // 결과 화면과 같은 짜임: PC는 왼쪽 카드, 오른쪽 설명과 공유. 모바일은 한 단
   return (
     <div className="mx-auto max-w-[640px] animate-fade px-5 pt-6 pb-12 lg:max-w-[1040px] lg:px-8 lg:pt-9">
-      <BackLink />
       <div className="mt-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-14">
         <article
           className="animate-lift rounded-[18px] px-6 py-9 text-center lg:sticky lg:top-[100px]"

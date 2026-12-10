@@ -7,7 +7,6 @@ import { MINORITY_QUESTIONS } from "@/content/minority";
 import { isLaunched } from "@/lib/launch";
 import { MIN_VOTES } from "@/lib/minority/report";
 import { pageMetadata } from "@/lib/share/metadata";
-import { SITE_NAME } from "@/lib/site";
 
 /** 홈 목록과 같은 밸런스게임 색. 이모지 칸에만 쓴다. */
 const MINORITY_COLOR = "#9AD600";
@@ -27,12 +26,6 @@ export default function MinorityIntroPage() {
   if (!isLaunched("minority")) notFound();
   return (
     <main className="mx-auto min-h-[80dvh] max-w-[640px] animate-fade px-5 pt-6 pb-12 [word-break:keep-all] lg:px-0 lg:pt-10">
-      <Link
-        href="/"
-        className="-ml-1.5 inline-flex min-h-11 items-center rounded-lg px-1.5 text-[15px] font-semibold text-text-muted transition-colors duration-[120ms] hover:text-text-primary"
-      >
-        ← {SITE_NAME}
-      </Link>
       <div className="mt-6">
         <EmojiTile emoji="⚖️" color={MINORITY_COLOR} size={64} />
         <h1 className="mt-5 text-[28px] leading-[1.3] font-extrabold tracking-[-0.02em] lg:text-[34px]">너 혹시 정상이야?</h1>
