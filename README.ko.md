@@ -158,7 +158,7 @@ flowchart LR
 | 층 | 선택 | 이유 |
 | --- | --- | --- |
 | 프레임워크 | Next.js 16 (App Router), React 19 | 정적 페이지 + API 몇 개를 한 프로세스로 |
-| 스타일 | Tailwind CSS 4, Pretendard, Space Grotesk | 다크 + 라임 토큰은 [`app/globals.css`](app/globals.css) |
+| 스타일 | Tailwind CSS 4, Pretendard | 흰 바탕·검은 글자·회색 선 토큰은 [`app/globals.css`](app/globals.css) |
 | DB | Node 내장 `node:sqlite` | 의존성 0, 파일 1개, 백업 전략은 `cp` |
 | 테스트 | `node --test` + 타입 제거 실행 | Jest도 Vitest도, 돌봐야 할 설정 파일도 없음 |
 | CMS | Notion (선택, 빌드 때) | 폰으로 문구 수정. Notion이 죽어도 저장소 파일로 빌드 |

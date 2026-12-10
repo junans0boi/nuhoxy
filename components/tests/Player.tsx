@@ -57,7 +57,7 @@ export function Player({ slug, questions, keys }: { slug: string; questions: Que
             ← 나가기
           </Link>
         )}
-        <span className="font-grotesk">
+        <span className="font-bold tabular-nums">
           {Math.min(index + 1, questions.length)} / {questions.length}
         </span>
       </div>

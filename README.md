@@ -159,7 +159,7 @@ flowchart LR
 | Layer | Choice | Why |
 | --- | --- | --- |
 | Framework | Next.js 16 (App Router), React 19 | static pages + a few API routes in one process |
-| Styling | Tailwind CSS 4, Pretendard, Space Grotesk | dark + lime tokens in [`app/globals.css`](app/globals.css) |
+| Styling | Tailwind CSS 4, Pretendard | white, ink and gray-line tokens in [`app/globals.css`](app/globals.css) |
 | Database | Node's built-in `node:sqlite` | zero dependencies, one file, `cp` is the backup strategy |
 | Tests | `node --test` with type stripping | no Jest, no Vitest, no config file to babysit |
 | CMS | Notion (optional, build-time) | edit copy from a phone; repo files still win if Notion is down |

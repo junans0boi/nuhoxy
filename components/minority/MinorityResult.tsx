@@ -159,7 +159,7 @@ function Result({ choices }: { choices: Choices }) {
                           {option}
                           {mine && <span className="ml-2 text-xs font-bold text-text-muted">내 선택</span>}
                         </span>
-                        {report.percent && <span className="font-grotesk">{report.percent[side]}%</span>}
+                        {report.percent && <span className="font-bold tabular-nums">{report.percent[side]}%</span>}
                       </span>
                     </li>
                   );

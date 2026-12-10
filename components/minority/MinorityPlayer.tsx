@@ -52,7 +52,7 @@ export function MinorityPlayer() {
             ← 나가기
           </Link>
         )}
-        <span className="font-grotesk">
+        <span className="font-bold tabular-nums">
           {Math.min(index + 1, total)} / {total}
         </span>
       </div>
@@ -78,7 +78,7 @@ export function MinorityPlayer() {
             {question.options.map((option, i) => (
               <li key={`${question.id}-${i}`}>
                 {i === 1 && (
-                  <p className="mb-3 text-center font-grotesk text-sm text-text-muted" aria-hidden>
+                  <p className="mb-3 text-center text-sm font-bold text-text-muted" aria-hidden>
                     VS
                   </p>
                 )}

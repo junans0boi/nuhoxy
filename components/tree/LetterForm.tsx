@@ -12,7 +12,7 @@ function Counter({ length, max, hint }: { length: number; max: number; hint?: st
   return (
     <p className="mt-1 flex justify-between gap-2 text-xs text-text-muted">
       <span>{hint}</span>
-      <span className={`shrink-0 ${length > max ? "text-danger" : ""}`}>
+      <span className={`shrink-0 tabular-nums ${length > max ? "text-danger" : ""}`}>
         {length}/{max}
       </span>
     </p>

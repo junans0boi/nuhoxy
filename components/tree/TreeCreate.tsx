@@ -73,7 +73,7 @@ export function TreeCreate() {
           className={INPUT}
         />
       </label>
-      <p className={`mt-1 text-right text-xs ${length > NICKNAME_MAX ? "text-danger" : "text-text-muted"}`}>
+      <p className={`mt-1 text-right text-xs tabular-nums ${length > NICKNAME_MAX ? "text-danger" : "text-text-muted"}`}>
         {length}/{NICKNAME_MAX}
       </p>
       <button
