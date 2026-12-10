@@ -10,7 +10,15 @@ export interface HubItem {
   color: string;
   /** 목록 맨 앞 */
   season: boolean;
+  /** 분류 뒤에 붙는 짧은 정보. 예: ["12문항", "약 2분"] */
+  meta: string[];
 }
+
+/** 문항 하나에 10초로 잡는다(12문항 → 약 2분, 15문항 → 약 3분). */
+export const testMeta = (questionCount: number): string[] => [
+  `${questionCount}문항`,
+  `약 ${Math.max(1, Math.ceil(questionCount / 6))}분`,
+];
 
 /**
  * 테스트 엔진이 아닌 콘텐츠(예: /fortune, /t/minority)는 화면이 생기면 여기에 넣는다.
@@ -26,6 +34,7 @@ export const EXTRA_ITEMS: readonly (HubItem & { key: string })[] = [
     emoji: "🔮",
     color: "#A78BFA",
     season: true,
+    meta: ["생년월일만", "약 30초"],
   },
   {
     key: "minority",
@@ -36,12 +45,13 @@ export const EXTRA_ITEMS: readonly (HubItem & { key: string })[] = [
     emoji: "⚖️",
     color: "#9AD600",
     season: false,
+    meta: ["10문제", "약 1분"],
   },
 ];
 
 export function toHubItems(tests: readonly Test[], extra: readonly HubItem[] = EXTRA_ITEMS): HubItem[] {
   const items = [
-    ...tests.map(({ slug, title, subtitle, category, emoji, color, season }) => ({
+    ...tests.map(({ slug, title, subtitle, category, emoji, color, season, questions }) => ({
       href: `/t/${slug}`,
       title,
       subtitle,
@@ -49,6 +59,7 @@ export function toHubItems(tests: readonly Test[], extra: readonly HubItem[] = E
       emoji,
       color,
       season,
+      meta: testMeta(questions.length),
     })),
     ...extra,
   ];
