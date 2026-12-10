@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { OVERALL } from "../content/fortune.ts";
 import { LOCAL_TESTS } from "../content/tests/index.ts";
-import { CARD_COLORS } from "../lib/card/layout.ts";
+import { CARD_COLORS, cardBackground } from "../lib/card/layout.ts";
 import { contrastRatio, EMOJI_TILE_MIX, mixWithWhite, RESULT_CARD_MIX } from "../lib/color.ts";
 import { EXTRA_ITEMS } from "../lib/tests/hub.ts";
 
@@ -61,7 +61,14 @@ test("강조색 토큰은 없다", () => {
   assert.doesNotMatch(css, /--accent\b|--color-accent\b/);
 });
 
-// 저장 카드(lib/card)는 아직 어두운 바탕에 결과 색 글자를 쓴다. 카드를 흰 바탕으로 바꾸면 이 검사를 고친다.
-test("결과 색은 지금의 어두운 저장 카드 바탕에서 4.5:1 이상", () => {
-  for (const color of CONTENT_COLORS) assertAtLeast(color, CARD_COLORS.bg, 4.5);
+test("저장 카드 글자색은 화면 토큰과 같다", () => {
+  assert.equal(CARD_COLORS.text, token("text-primary"));
+  assert.equal(CARD_COLORS.muted, token("text-muted"));
+  assert.equal(CARD_COLORS.fallback, token("surface"));
+});
+
+test("저장 카드 글자는 모든 결과 색 22% 바탕과 색 없는 바탕에서 4.5:1 이상", () => {
+  for (const background of [...CONTENT_COLORS, undefined].map(cardBackground)) {
+    for (const text of [CARD_COLORS.text, CARD_COLORS.muted]) assertAtLeast(text, background, 4.5);
+  }
 });
