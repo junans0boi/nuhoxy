@@ -1,51 +1,73 @@
 "use client";
 
 import Link from "next/link";
-import { useOwnResult } from "@/components/result/useOwnResult";
+import { type ResultView, useResultView } from "@/components/result/useResultView";
 import { ShareActions } from "@/components/ShareActions";
 import { buttonClass } from "@/components/ui";
 import type { CardSpec } from "@/lib/card/layout";
+import type { ItemKind } from "@/lib/content/types";
+import { type ScoreRange, scoreLabel } from "@/lib/play/exam";
 import { clearAnswers } from "@/lib/play/store";
+
+interface Props {
+  slug: string;
+  kind: ItemKind;
+  resultKey: string;
+  /** 모의고사면 이 등급의 점수 범위 */
+  exam?: ScoreRange;
+}
 
 /** "2026-12-22" → "12월 22일" */
 const monthAndDay = (date: string) => `${date.split("-").slice(1).map(Number).join("월 ")}일`;
+
+/** 링크로 온 사람에게 이 결과가 누구 것인지 알리는 한마디 */
+function visitorLine(kind: ItemKind, { score, forYou }: ResultView, exam?: ScoreRange): string {
+  if (forYou) return "친구가 내 생일로 봐 준 운세예요. 생일을 넣으면 돈, 일, 연애까지 나와요.";
+  if (kind === "fortune") return "친구가 보낸 운세예요. 내 운세는 어떨까요?";
+  if (!exam) return "친구가 받은 결과예요. 나는 뭐가 나올까요?";
+  return `${score === undefined ? "친구가 받은 결과예요" : `친구는 ${exam.total}문항 중 ${score}개 맞혔어요`}. 나는 몇 개나 맞힐까요?`;
+}
+
+const PlayLink = ({ slug, kind, forYou }: { slug: string; kind: ItemKind; forYou: boolean }) => (
+  <Link href={`/t/${slug}/play`} className={buttonClass("ink")}>
+    {forYou ? "돈, 일, 연애까지 보기" : kind === "fortune" ? "내 운세 보기" : "나도 해 보기"}
+  </Link>
+);
 
 /**
  * 이 기기에서 나온 결과면 공유, 저장, 이유 한 줄, 다시 하기를 보여 준다.
  * 링크로 온 사람에게는 "나도 해 보기"가 먼저다. 서버는 누구인지 모르므로 이쪽으로 그린다.
  */
-export function ResultActions({
-  slug,
-  resultKey,
-  shareText,
-  card,
-}: {
-  slug: string;
-  resultKey: string;
-  shareText: string;
-  card: CardSpec;
-}) {
-  const own = useOwnResult(slug, resultKey);
+export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: Props & { shareText: string; card: CardSpec }) {
+  const view = useResultView(slug, resultKey, exam);
+  const { own, score, forYou } = view;
 
   if (!own) {
     return (
       <>
-        <p className="mb-3 text-center font-bold">친구가 받은 결과예요. 나는 뭐가 나올까요?</p>
-        <Link href={`/t/${slug}/play`} className={buttonClass("ink")}>
-          나도 해 보기
-        </Link>
+        <p className="mb-3 text-center leading-[1.5] font-bold text-balance">{visitorLine(kind, view, exam)}</p>
+        <PlayLink slug={slug} kind={kind} forYou={forYou} />
       </>
     );
   }
 
-  const share = { slug, card, shareUrl: `/t/${slug}/r/${resultKey}`, fileName: `${slug}-${resultKey}` };
+  const path = `/t/${slug}/r/${resultKey}`;
+  const fileName = `${slug}-${resultKey}`;
   if (own.friend) {
-    return <ShareActions {...share} shareText="네 것도 대신 봤는데 이거 나왔어" label="친구에게 보내기" kakaoLabel="카톡으로 보내기" />;
+    // 받는 사람에게는 자기 운세다. 생일이나 돈, 일, 연애가 몇 번째 글인지는 주소에 넣지 않는다.
+    return <ShareActions slug={slug} card={card} shareUrl={`${path}?for=you`} shareText="네 것도 대신 봤는데 이거 나왔어" fileName={fileName} />;
   }
+  const scored = exam && score !== undefined ? { path: `${path}?n=${score}`, label: scoreLabel(exam.total, score) } : null;
   return (
     <>
       {own.savedOn && <p className="mb-3 text-center font-bold">{monthAndDay(own.savedOn)}에 내가 받은 결과예요.</p>}
-      <ShareActions {...share} shareText={shareText} />
+      <ShareActions
+        slug={slug}
+        card={scored ? { ...card, label: `${scored.label}, ${card.label}` } : card}
+        shareUrl={scored?.path ?? path}
+        shareText={scored ? `${scored.label}. ${shareText}` : shareText}
+        fileName={fileName}
+      />
       <p className="mt-1 text-center">
         <Link
           href={`/t/${slug}/play`}
@@ -57,11 +79,22 @@ export function ResultActions({
       </p>
       {own.reason && (
         <section className="mt-4 rounded-[18px] bg-soft px-[18px] py-4 leading-[1.5]">
-          <h2 className="text-sm font-extrabold">이 답이 컸어요</h2>
+          <h2 className="text-sm font-extrabold">이 답 때문에 나왔어요</h2>
           <p className="mt-1 text-muted">{own.reason.question}</p>
           <p className="font-bold">{own.reason.choice}</p>
         </section>
       )}
     </>
+  );
+}
+
+/** 해설을 끝까지 읽은, 링크로 온 사람에게 한 번 더 권한다. */
+export function VisitorLink({ slug, kind, resultKey, exam }: Props) {
+  const { own, forYou } = useResultView(slug, resultKey, exam);
+  if (own) return null;
+  return (
+    <div className="mt-8">
+      <PlayLink slug={slug} kind={kind} forYou={forYou} />
+    </div>
   );
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { kindOf } from "@/kinds/registry";
 import { getItem, getItems } from "@/lib/content/registry";
-import { pageMetadata } from "@/lib/share/metadata";
+import { itemImage, pageMetadata } from "@/lib/share/metadata";
 
 export const dynamicParams = false;
 
@@ -14,10 +14,9 @@ export async function generateMetadata({ params }: PageProps<"/t/[slug]/play">):
   const item = getItem((await params).slug);
   if (!item) return {};
   return {
-    ...pageMetadata({ title: item.title, description: item.shareText }),
+    // 색인하지 않는 화면이라 대표 주소도 적지 않는다. 맞히기는 대표 주소가 있으면 공유할 때 문제 코드가 빠진다.
+    ...pageMetadata({ title: item.title, description: item.shareText, image: itemImage(item) }),
     robots: { index: false },
-    // pick은 주소의 쿼리가 문제다. 대표 주소가 있으면 브라우저의 공유 버튼이 쿼리를 뺀 주소를 보낸다.
-    ...(item.kind !== "pick" && { alternates: { canonical: `/t/${item.slug}` } }),
   };
 }
 

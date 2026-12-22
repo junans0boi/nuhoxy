@@ -34,6 +34,15 @@
       transform: translateY(16px) scale(0.82);
     }
   }
+
+  /* 움직임이 아니라 기다렸다 나타나기. 움직임을 줄인 기기에서도 늦춰야 하므로 animate-late!로 쓴다. */
+  --animate-late: late 1ms 4s backwards;
+
+  @keyframes late {
+    from {
+      visibility: hidden;
+    }
+  }
 }
 
 /* 제목 글꼴. 24px(1.5rem) 이상에서만 쓴다. 굵기는 하나뿐이다. */

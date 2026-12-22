@@ -39,7 +39,7 @@ export function SheetPanel({
   const isNew = role === "owner" && !device.sheets.includes(code);
   const keep = useEffectEvent(() => {
     remember(item.slug, "sheets", code);
-    addSaved(item.slug, resultKey);
+    addSaved({ slug: item.slug, key: resultKey });
   });
   useEffect(() => {
     if (isNew) keep();

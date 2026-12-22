@@ -22,33 +22,35 @@ export function ChoicePlayer({
 }) {
   const { index, total, selected, choose, back } = play;
   const question = questions[index];
-  const heading = useQuestion(play);
+  const { heading, onKeyDown } = useQuestion(play);
 
   return (
     <PlayFrame slug={slug} color={color} index={index} total={total} onBack={back}>
       <Face face={face} className="mx-auto mt-4 w-[clamp(56px,calc(100dvh-530px),170px)]" />
-      <h1
-        ref={heading}
-        tabIndex={-1}
-        className="font-title mt-3 mb-5 flex min-h-[2.4em] items-center justify-center text-center text-[1.75rem]"
-      >
-        {question.text}
-      </h1>
-      <ol className="flex flex-col gap-2.5">
-        {question.choices.map((choice, i) => (
-          // 문항이 바뀌면 버튼을 새로 만들어 앞 문항의 눌린 모양이 남지 않게 한다.
-          <li key={`${index}-${i}`}>
-            <button
-              type="button"
-              aria-pressed={selected === i}
-              onClick={(event) => choose(i, event.timeStamp)}
-              className={`${CHOICE} bg-paper transition-transform duration-100 active:scale-[0.98] aria-pressed:bg-ink aria-pressed:text-paper`}
-            >
-              {choice.text}
-            </button>
-          </li>
-        ))}
-      </ol>
+      <div onKeyDown={onKeyDown}>
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className="font-title mt-3 mb-5 flex min-h-[2.4em] items-center justify-center text-center text-[1.75rem]"
+        >
+          {question.text}
+        </h1>
+        <ol className="flex flex-col gap-2.5">
+          {question.choices.map((choice, i) => (
+            // 문항이 바뀌면 버튼을 새로 만들어 앞 문항의 눌린 모양이 남지 않게 한다.
+            <li key={`${index}-${i}`}>
+              <button
+                type="button"
+                aria-pressed={selected === i}
+                onClick={(event) => choose(i, event.timeStamp)}
+                className={`${CHOICE} bg-paper transition-transform duration-100 active:scale-[0.98] aria-pressed:bg-ink aria-pressed:text-paper`}
+              >
+                {choice.text}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
     </PlayFrame>
   );
 }

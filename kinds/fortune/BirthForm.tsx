@@ -84,7 +84,7 @@ export function BirthForm({
     setReady(null);
     started.current = false;
     saveLines(slug, key, draw, friend);
-    if (!friend) addSaved(slug, key);
+    if (!friend) addSaved({ slug, key });
     track("complete", slug);
     // 이 탭의 결과라는 표시(claimLines)는 결과 화면이 열릴 때 FortuneLines가 한다.
     if (key !== currentKey) return router.push(`/t/${slug}/r/${key}`);
@@ -109,7 +109,7 @@ export function BirthForm({
         onInput={onInput}
         className="mt-2 block min-h-[62px] w-full rounded-[18px] border-2 border-ink bg-paper px-[18px] text-[1.375rem] font-bold tabular-nums placeholder:text-lg placeholder:text-muted"
       />
-      <p id={`${id}-problem`} role="alert" className="mt-2 leading-[1.45] font-bold empty:hidden">
+      <p id={`${id}-problem`} role="alert" className="mt-2 leading-[1.45] font-bold empty:mt-0">
         {problem}
       </p>
       <p id={`${id}-privacy`} className="mt-2 text-sm font-bold">

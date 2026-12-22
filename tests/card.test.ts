@@ -12,10 +12,10 @@ import {
   type TextOp,
   wrapText,
 } from "../lib/card/layout.ts";
-import { cardSpec } from "../lib/card/spec.ts";
+import { cardSpec, stageLabel } from "../lib/card/spec.ts";
 import { COLORS } from "../lib/content/types.ts";
 import { SITE_HOST } from "../lib/site.ts";
-import { examItem, levelItem } from "./fixtures.ts";
+import { examItem, levelItem, typeItem } from "./fixtures.ts";
 
 /** 모든 글자의 너비를 글자 크기와 같게 보는 가짜 측정. 실제보다 넓다. */
 const measure: Measure = (text, size) => [...text].length * size;
@@ -62,7 +62,7 @@ test("콘텐츠 제목, 얼굴, 결과 이름, 한 줄, 주소가 위에서 아�
 
 test("길이 규칙을 꽉 채운 글도 겹치지 않고, 주소까지 스토리 버튼이 덮지 않는 자리에 든다", () => {
   const word = (length: number) => "가나다 ".repeat(20).slice(0, length - 1) + "끝";
-  const { ops } = layoutCard({ ...spec, eyebrow: word(16), title: word(12), say: word(45) }, measure);
+  const { ops } = layoutCard({ ...spec, eyebrow: word(16), label: "15문항 중 14개 맞힘, 5등급 중 1등급", title: word(12), say: word(45) }, measure);
   let above = SAFE_TOP;
   for (const op of ops) {
     const [top, bottom] = op.kind === "face" ? [op.y, op.y + op.size] : [op.y - op.size / 2, op.y + op.size / 2];
@@ -75,8 +75,13 @@ test("길이 규칙을 꽉 채운 글도 겹치지 않고, 주소까지 스토�
   }
 });
 
-test("모의고사 이미지에는 등급이 붙는다", () => {
-  const [level, exam] = [levelItem(), examItem()];
-  assert.equal(cardSpec(level, level.results[0]).eyebrow, "견본 테스트");
-  assert.deepEqual([0, 4].map((i) => cardSpec(exam, exam.results[i]).eyebrow), ["견본 테스트 5등급", "견본 테스트 1등급"]);
+test("단계나 등급은 얼굴과 결과 이름 사이에, 전체가 몇 개인지까지 적는다", () => {
+  const [level, exam, type] = [levelItem(), examItem(), typeItem()];
+  assert.deepEqual([0, 3].map((i) => stageLabel(level, level.results[i])), ["5단계 중 1단계", "5단계 중 4단계"]);
+  assert.deepEqual([0, 4].map((i) => stageLabel(exam, exam.results[i])), ["5등급 중 5등급", "5등급 중 1등급"]);
+  assert.equal(stageLabel(type, type.results[0]), undefined);
+
+  const { ops } = layoutCard(cardSpec(level, level.results[3]), measure);
+  const joined = ops.map((op) => (op.kind === "face" ? "[얼굴]" : op.text)).join(" ");
+  assert.equal(joined, `견본 테스트 [얼굴] 5단계 중 4단계 결과 3 3번이 나왔다 ${SITE_HOST}`);
 });

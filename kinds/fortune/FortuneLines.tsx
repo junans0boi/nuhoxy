@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useSyncExternalStore } from "react";
-import { useOwnResult } from "@/components/result/useOwnResult";
+import { useResultView } from "@/components/result/useResultView";
 import { claimLines, type LineCounts, parseLines, readLines } from "@/lib/fortune/lines";
 import { parseSaved, readSaved } from "@/lib/play/saved";
 import { subscribe } from "@/lib/play/store";
@@ -73,7 +73,7 @@ function showLines() {
 /** 결과 아래의 생일 칸. 이 기기에서 본 사람에게만 나온다. 새 탭으로 열어 돈, 일, 연애가 없으면 내 생일부터 받는다. */
 export function NextBirth({ resultKey, form }: { resultKey: string; form: FortuneFormProps }) {
   const drawn = useLines(form.slug, resultKey, form.lines);
-  const own = useOwnResult(form.slug, resultKey);
+  const { own } = useResultView(form.slug, resultKey);
   if (!drawn && !own) return null;
   return (
     <section className="mt-10">

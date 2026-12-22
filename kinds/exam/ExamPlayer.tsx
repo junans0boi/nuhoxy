@@ -6,7 +6,7 @@ import { PlayFrame } from "@/components/play/PlayFrame";
 import { usePlay } from "@/components/play/usePlay";
 import { CHOICE, useQuestion } from "@/components/play/useQuestion";
 import { buttonClass } from "@/components/ui";
-import { examResult } from "@/lib/content/score";
+import { examResult, examScore } from "@/lib/content/score";
 import type { ColorKey, Face as FaceSpec } from "@/lib/content/types";
 import type { ExamQuestion } from "./questions";
 
@@ -40,7 +40,7 @@ export function ExamPlayer({
     slug,
     counts: questions.map((question) => question.choices.length),
     resultKeys: results.map((result) => result.key),
-    finish: (answers) => ({ key: examResult({ questions, results }, answers) }),
+    finish: (answers) => ({ key: examResult({ questions, results }, answers), score: examScore({ questions }, answers) }),
     stay: true,
   });
   const { index, total, selected, choose, next, back } = play;
@@ -48,7 +48,7 @@ export function ExamPlayer({
   const answered = selected !== undefined;
   const right = selected === answer;
 
-  const heading = useQuestion(play);
+  const { heading, onKeyDown: onNumberKey } = useQuestion(play);
   const verdict = useRef<HTMLDivElement>(null);
 
   /** 방금 고른 문항. 지난 문항으로 돌아왔을 때는 질문부터 읽게 둔다. */
@@ -115,34 +115,36 @@ export function ExamPlayer({
         face={answered ? { ...face, eyes: right ? "happy" : "cross", mouth: right ? "laugh" : "wavy" } : face}
         className="mx-auto mt-4 w-[clamp(56px,calc(100dvh-570px),150px)]"
       />
-      <h1
-        ref={heading}
-        tabIndex={-1}
-        className="font-title mt-3 mb-5 flex min-h-[2.4em] items-center justify-center text-center text-2xl"
-      >
-        {text}
-      </h1>
-      <ol className="flex flex-col gap-2.5">
-        {choices.map((choice, i) => (
-          <li key={`${index}-${i}`}>
-            {answered ? (
-              <div className={`${CHOICE} justify-between ${i === selected ? "bg-ink text-paper" : i === answer ? "bg-paper" : "bg-paper/45"}`}>
-                {choice}
-                {i === answer && <Mark right>정답</Mark>}
-                {i === selected && !right && <Mark right={false}>내 답</Mark>}
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={(event) => pick(i, event.timeStamp)}
-                className={`${CHOICE} bg-paper transition-transform duration-100 active:scale-[0.98]`}
-              >
-                {choice}
-              </button>
-            )}
-          </li>
-        ))}
-      </ol>
+      <div onKeyDown={onNumberKey}>
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className="font-title mt-3 mb-5 flex min-h-[2.4em] items-center justify-center text-center text-2xl"
+        >
+          {text}
+        </h1>
+        <ol className="flex flex-col gap-2.5">
+          {choices.map((choice, i) => (
+            <li key={`${index}-${i}`}>
+              {answered ? (
+                <div className={`${CHOICE} justify-between ${i === selected ? "bg-ink text-paper" : i === answer ? "bg-paper" : "bg-paper/45"}`}>
+                  {choice}
+                  {i === answer && <Mark right>정답</Mark>}
+                  {i === selected && !right && <Mark right={false}>내 답</Mark>}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={(event) => pick(i, event.timeStamp)}
+                  className={`${CHOICE} bg-paper transition-transform duration-100 active:scale-[0.98]`}
+                >
+                  {choice}
+                </button>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
     </PlayFrame>
   );
 }

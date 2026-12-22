@@ -5,11 +5,12 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { Face } from "@/components/Face";
 import { buttonClass, COLUMN, TEXT_BUTTON } from "@/components/ui";
 import { COLORS, type Result } from "@/lib/content/types";
-import { clearSaved, parseSaved, readSaved, removeSaved, restoreSaved, subscribeSaved } from "@/lib/play/saved";
+import { clearSaved, lookUp, parseSaved, readSaved, removeSaved, restoreSaved, subscribeSaved } from "@/lib/play/saved";
+import { scoreLabel } from "@/lib/play/exam";
 import { canKeep } from "@/lib/play/storage";
 
-/** 콘텐츠 slug → 제목과 결과(key → 보여 줄 칸) */
-export type Catalog = Record<string, { title: string; results: Record<string, Pick<Result, "title" | "color" | "face">> }>;
+/** 콘텐츠 slug → 제목과 결과(key → 보여 줄 칸). questions는 맞힌 개수를 적는 모의고사의 문항 수 */
+export type Catalog = Record<string, { title: string; questions?: number; results: Record<string, Pick<Result, "title" | "color" | "face">> }>;
 
 const formatDate = (date: string) => date.split("-").map(Number).join(". ");
 
@@ -21,8 +22,8 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
 
   // 사라진 콘텐츠나 결과는 조용히 빠진다.
   const entries = parseSaved(raw ?? null).flatMap((entry) => {
-    const item = catalog[entry.slug];
-    const result = item?.results[entry.key];
+    const item = lookUp(catalog, entry.slug);
+    const result = item && lookUp(item.results, entry.key);
     return result ? [{ ...entry, item, result }] : [];
   });
 
@@ -64,7 +65,7 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
             </button>
           </div>
           <ul className="mt-3 flex flex-col gap-2.5">
-            {entries.map(({ slug, key, date, item, result }) => (
+            {entries.map(({ slug, key, date, score, item, result }) => (
               // 글자를 크게 키우면 얼굴, 글, 지우기가 차례로 아래로 내려간다.
               <li key={`${slug}/${key}`} className="flex flex-wrap items-stretch rounded-[18px]" style={{ backgroundColor: COLORS[result.color] }}>
                 <Link
@@ -75,6 +76,9 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
                   <span className="min-w-0 flex-1 basis-[7rem]">
                     <span className="block text-sm leading-[1.4] font-bold">{item.title}</span>
                     <span className="font-title block text-2xl">{result.title}</span>
+                    {item.questions && score !== undefined && (
+                      <span className="mt-0.5 block text-sm leading-[1.4] font-bold">{scoreLabel(item.questions, score)}</span>
+                    )}
                     <time dateTime={date} className="mt-0.5 block text-sm leading-[1.4]">
                       {formatDate(date)}
                     </time>

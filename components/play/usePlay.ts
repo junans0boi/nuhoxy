@@ -37,9 +37,12 @@ function subscribeStep(listener: () => void): () => void {
 }
 const readStep = () => Math.max(0, Math.trunc(Number(new URLSearchParams(window.location.search).get("q") ?? 1)) - 1) || 0;
 
-/** 다음 문항으로. 바로 앞 기록이 앞 문항이라는 표시를 같이 남긴다. */
+/** 이 기록 바로 앞에 문항의 기록이 몇 개 이어져 있는가 */
+const stepsBehind = () => (window.history.state as { playSteps?: number } | null)?.playSteps ?? 0;
+
+/** 다음 문항으로. 앞에 문항이 몇 개 쌓였는지 같이 남긴다. */
 function pushStep(index: number) {
-  window.history.pushState({ playStep: true }, "", `?q=${index + 1}`);
+  window.history.pushState({ playSteps: stepsBehind() + 1 }, "", `?q=${index + 1}`);
   window.dispatchEvent(new Event(STEP_EVENT));
 }
 
@@ -50,9 +53,29 @@ function replaceStep(index: number) {
 }
 
 function goBack(index: number) {
-  if ((window.history.state as { playStep?: boolean } | null)?.playStep) window.history.back();
+  if (stepsBehind() > 0) window.history.back();
   // 풀던 자리로 바로 들어온 경우에는 앞 문항의 기록이 없다.
   else if (index > 0) replaceStep(index - 1);
+}
+
+/**
+ * 문항마다 쌓인 기록을 첫 문항까지 되감은 뒤 replace로 결과를 그 자리에 넣는다.
+ * 그래야 결과에서 뒤로 가기 한 번에 소개 화면(문항으로 바로 들어왔으면 그 앞)이 나온다.
+ */
+function rewind(replace: () => void) {
+  const steps = stepsBehind();
+  if (steps === 0) return replace();
+  const done = () => {
+    window.removeEventListener("popstate", onPop);
+    window.clearTimeout(giveUp);
+    replace();
+  };
+  // Next도 같은 신호로 되감은 주소를 읽는다. 그보다 늦게 옮겨야 결과로 가는 이동이 덮이지 않는다.
+  const onPop = () => window.setTimeout(done);
+  // 되감지 못하는 브라우저에서도 결과는 나와야 한다.
+  const giveUp = window.setTimeout(done, 1000);
+  window.addEventListener("popstate", onPop);
+  window.history.go(-steps);
 }
 
 export interface PlayState {
@@ -97,7 +120,9 @@ export function usePlay({
   const answers = parseAnswers(raw, counts);
   const total = counts.length;
   // 아직 안 푼 문항을 건너뛴 주소로 들어오면 풀던 자리로 보낸다.
-  const index = Math.min(step, answers.length, total - 1);
+  // 결과로 가려고 기록을 되감는 동안에는 마지막 문항을 그대로 보여 준다.
+  const [leaving, setLeaving] = useState(false);
+  const index = leaving ? total - 1 : Math.min(step, answers.length, total - 1);
 
   const [pending, setPending] = useState<{ index: number; choice: number } | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -132,11 +157,12 @@ export function usePlay({
     if (readOutcome(slug) === null) track("complete", slug);
     const outcome = finish(all);
     saveOutcome(slug, outcome);
-    router.push(resultPath(outcome.key));
+    setLeaving(true);
+    rewind(() => router.replace(resultPath(outcome.key)));
   }
 
   function choose(choice: number, timeStamp: number) {
-    if (choice >= counts[index] || timeStamp < lockedUntil.current) return;
+    if (leaving || choice >= counts[index] || timeStamp < lockedUntil.current) return;
     if (stay && answers[index] !== undefined) return;
     lockedUntil.current = timeStamp + (stay ? 0 : SELECT_DELAY) + TAP_LOCK;
     if (!started) {
@@ -162,7 +188,7 @@ export function usePlay({
     selected: pending?.index === index ? pending.choice : answers[index],
     choose,
     next: (timeStamp) => {
-      if (answers[index] === undefined || timeStamp < lockedUntil.current) return;
+      if (leaving || answers[index] === undefined || timeStamp < lockedUntil.current) return;
       lockedUntil.current = timeStamp + TAP_LOCK;
       goNext(answers);
     },

@@ -25,7 +25,7 @@ export async function renderCard(spec: CardSpec): Promise<HTMLCanvasElement> {
   // 한글 글꼴은 글자 묶음별로 나뉘어 있어 쓸 글자를 알려 주고 미리 받는다. 못 받으면 기기 글꼴로 그린다.
   await Promise.all([
     document.fonts.load(font(100, "title"), spec.title),
-    document.fonts.load(font(100, "body"), spec.eyebrow + spec.say + "abcdefghijklmnopqrstuvwxyz0123456789.-"),
+    document.fonts.load(font(100, "body"), spec.eyebrow + (spec.label ?? "") + spec.say + "abcdefghijklmnopqrstuvwxyz0123456789.-"),
   ]).catch(() => {});
 
   const { background, ink, ops } = layoutCard(spec, (text, size, role) => {

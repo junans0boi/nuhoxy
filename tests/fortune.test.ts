@@ -130,3 +130,8 @@ test("생일을 넣어 본 총운으로 돌아가면 그때의 내 것이나 친
   claimLines("g", "mine");
   assert.deepEqual(current(), { key: "mine", friend: true }, "친구도 같은 총운이 나왔다");
 });
+
+test("전각 숫자와 구분 기호가 섞인 생일도 읽는다", () => {
+  assert.equal(birthDigits("２００３０５１４"), "20030514");
+  assert.equal(birthDigits("２００３．05．１４"), "20030514");
+});
