@@ -1,0 +1,86 @@
+/** 링크의 코드와 이 기기의 기록으로 어떤 화면을 보여 줄지 정한다. 화면 없이 테스트할 수 있게 순수 함수로 둔다. */
+import { stageFor } from "../content/score.ts";
+import { countHits, decodeQuiz, decodeSheet, encodeQuiz, encodeSheet, type Quiz, QUESTIONS, SALTS, type Sheet, type Side } from "./code.ts";
+import type { Device } from "./device.ts";
+
+/** 맞힐 문제 하나 */
+export interface Challenge {
+  quiz: Quiz;
+  /** 문제 코드 */
+  code: string;
+  /** 이미 아는 내 답. 있으면 다시 묻지 않는다. */
+  mine?: Quiz;
+  /** 상대가 앞서 mine을 맞힌 개수 */
+  back?: number;
+  /** 문제를 낸 사람의 기기를 친구가 받아 들고 맞히는 중. 이 기기에 남기지 않는다. */
+  here: boolean;
+}
+
+export type PlayView =
+  /** 내 답 고르기 */
+  | { name: "pick" }
+  /** 코드가 깨졌거나 버전이 다르다 */
+  | { name: "broken" }
+  /** 내가 낸 문제다. 친구에게 보내는 화면 */
+  | { name: "send"; quiz: Quiz; code: string }
+  /** 친구 문제. done은 이 기기에서 이미 만든 채점표 코드 */
+  | { name: "guess"; challenge: Challenge; done?: string };
+
+type Params = Pick<URLSearchParams, "get">;
+
+/** /play의 쿼리 → 화면 */
+export function playView(params: Params, device: Device, version: number): PlayView {
+  const [p, s] = [params.get("p"), params.get("s")];
+  if (p === null && s === null) return { name: "pick" };
+
+  // ?s=는 받은 채점표에 담긴 친구의 답을 이어서 맞히는 길이다.
+  const sheet = s === null ? null : decodeSheet(s, version);
+  const quiz = s === null ? decodeQuiz(p, version) : sheet?.mine;
+  if (!quiz) return { name: "broken" };
+
+  const code = encodeQuiz(quiz, version);
+  const here = params.get("here") !== null;
+  if (!here && device.quizzes.includes(code)) return { name: "send", quiz, code };
+
+  const challenge: Challenge = { quiz, code, here };
+  const latest = decodeQuiz(device.quizzes[0], version);
+  if (!here && latest) challenge.mine = latest;
+  if (sheet && (!latest || device.quizzes.includes(encodeQuiz(sheet.quiz, version)))) {
+    // 채점표의 주인. 단체방의 다른 사람이면 자기 답만 쓰고 점수는 잇지 않는다.
+    challenge.mine = sheet.quiz;
+    challenge.back = countHits(sheet);
+  }
+  const done = here ? undefined : device.sheets.find((old) => {
+    const seen = decodeSheet(old, version);
+    return seen && encodeQuiz(seen.quiz, version) === code;
+  });
+  return { name: "guess", challenge, ...(done && { done }) };
+}
+
+/** 이 기기에서 맞힌 채점표면 guesser(보내 줄 사람), 아니면 owner(받은 사람) */
+export const sheetRole = (code: string, device: Device): "guesser" | "owner" => (device.sheets.includes(code) ? "guesser" : "owner");
+
+/** 새로 고른 답으로 문제를 만든다. 방금 낸 문제와 답이 같으면 링크도 그대로다. */
+export function makeQuiz(picks: readonly Side[], device: Device, version: number, random = Math.random): Quiz {
+  const latest = decodeQuiz(device.quizzes[0], version);
+  if (latest?.picks.join() === picks.join()) return latest;
+  return { picks, salt: Math.floor(random() * SALTS) };
+}
+
+export const makeSheet = ({ quiz, mine, back }: Challenge, guesses: readonly Side[], added?: Quiz): Sheet => {
+  const own = added ?? mine;
+  return { quiz, guesses, ...(own && { mine: own }), ...(own && back !== undefined && { back }) };
+};
+
+/** 채점표 주소. 결과 화면이라 대화방 미리보기에 결과 이름이 나온다. */
+export function sheetPath(slug: string, results: readonly { key: string; min: number }[], sheet: Sheet, version: number): string {
+  return `/t/${slug}/r/${stageFor(results, countHits(sheet)).key}?s=${encodeSheet(sheet, version)}`;
+}
+
+/** 채점표를 보낼 때 링크와 같이 가는 말 */
+export function sheetMessage(sheet: Sheet): string {
+  const hits = countHits(sheet);
+  if (sheet.back !== undefined) return `너는 ${sheet.back}개, 나는 ${hits}개 맞혔어. 채점표 봐`;
+  const score = hits === QUESTIONS ? "나 5개 다 맞혔어" : hits === 0 ? "나 하나도 못 맞혔어" : `나 5개 중에 ${hits}개 맞혔어`;
+  return sheet.mine ? `${score}. 이번엔 네가 내 답 맞혀 봐` : `${score}. 채점표 봐`;
+}
