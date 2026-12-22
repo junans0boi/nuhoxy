@@ -1,0 +1,39 @@
+/** 집계를 사람이 읽을 표로 바꾼다. scripts/stats.ts가 쓴다. */
+import type { EventName } from "./events.ts";
+
+interface Count {
+  event: string;
+  count: number;
+}
+
+const COLUMNS: Record<EventName, string> = {
+  pageview: "방문",
+  start: "시작",
+  complete: "완료",
+  save: "저장",
+  share: "공유",
+  friend_visit: "친구 방문",
+  friend_start: "친구 시작",
+};
+
+const percent = (part: number, whole: number): string => (whole === 0 ? "-" : `${Math.round((part / whole) * 100)}%`);
+
+/** 이벤트별 합과 비율 한 줄 */
+function line(rows: readonly Count[]): Record<string, string | number> {
+  const sum = (event: EventName) => rows.reduce((total, row) => (row.event === event ? total + row.count : total), 0);
+  const counts = Object.fromEntries(Object.entries(COLUMNS).map(([event, name]) => [name, sum(event as EventName)]));
+  return {
+    ...counts,
+    "완료÷시작": percent(sum("complete"), sum("start")),
+    "저장+공유÷완료": percent(sum("save") + sum("share"), sum("complete")),
+    "친구 시작÷완료": percent(sum("friend_start"), sum("complete")),
+  };
+}
+
+/** 이름이 같은 행을 묶는다. 시작이 많은 것부터, 끝에 합계 */
+export function summarize<T extends Count>(rows: readonly T[], nameOf: (row: T) => string): Record<string, Record<string, string | number>> {
+  const groups = Map.groupBy(rows, nameOf);
+  const lines = [...groups].map(([name, group]) => [name, line(group)] as const);
+  lines.sort(([, a], [, b]) => Number(b["시작"]) - Number(a["시작"]) || Number(b["방문"]) - Number(a["방문"]));
+  return Object.fromEntries([...lines, ["합계", line(rows)]]);
+}

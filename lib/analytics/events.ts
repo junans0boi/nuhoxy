@@ -1,6 +1,7 @@
 /** 방문 측정의 값 목록과 분류. 브라우저와 서버가 함께 쓴다. */
 
-export const EVENTS = ["pageview", "start", "complete", "save", "share"] as const;
+/** friend_visit, friend_start의 뜻은 visit.ts에 있다. */
+export const EVENTS = ["pageview", "start", "complete", "save", "share", "friend_visit", "friend_start"] as const;
 export const SOURCES = ["instagram", "kakao", "search", "direct", "other"] as const;
 
 export type EventName = (typeof EVENTS)[number];
@@ -13,7 +14,7 @@ export interface Hit {
   source: Source;
 }
 
-const SLUG = /^[a-z][a-z0-9-]{0,31}$/;
+export const SLUG = /^[a-z][a-z0-9-]{0,31}$/;
 const PAGES = ["saved", "about", "privacy", "terms", "contact"];
 
 /** 주소에서 콘텐츠 이름만 남긴다. */
