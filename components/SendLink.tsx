@@ -7,6 +7,9 @@ import { track } from "@/lib/analytics/track";
 import { copyText } from "@/lib/share/clipboard";
 import { sendLink } from "@/lib/share/send";
 
+/** 렌더 때마다 새로 만들지 않아 칸이 처음 나타날 때 한 번만 불린다. */
+const selectAll = (input: HTMLInputElement | null) => input?.select();
+
 /**
  * 링크를 보내는 큰 버튼과 링크 복사. 카카오 키가 있으면 큰 버튼이 카카오톡 공유가 된다.
  * 보낼 주소가 바뀌면 key로 새로 만들어 앞의 "복사했어요"가 남지 않게 한다.
@@ -67,7 +70,8 @@ export function SendLink({
           링크 복사
         </button>
       </div>
-      <p aria-live="polite" className="mt-2.5 text-center leading-[1.45] font-bold text-balance empty:hidden">
+      {/* 비어 있어도 접근성 트리에 있어야 글이 들어올 때 읽힌다. 자리는 차지하지 않는다. */}
+      <p aria-live="polite" className="mt-2.5 text-center leading-[1.45] font-bold text-balance empty:mt-0">
         {state === "copied" && "복사했어요. 친구와의 대화방에 붙여 넣어 주세요."}
         {state === "manual" && "아래 주소를 길게 눌러 복사해 주세요."}
       </p>
@@ -77,7 +81,7 @@ export function SendLink({
           aria-label="보낼 주소"
           value={url}
           // 나타나자마자 골라 둔다. 다시 눌러도 전체가 골라진다.
-          ref={(input) => input?.select()}
+          ref={selectAll}
           onFocus={(event) => event.target.select()}
           className="mt-2 min-h-12 w-full rounded-[14px] border border-muted bg-paper px-3.5 text-base text-ink"
         />

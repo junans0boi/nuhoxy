@@ -1,14 +1,13 @@
 import { ResultScreen } from "@/components/result/ResultScreen";
-import { examGrade } from "@/lib/content/score";
 import type { ExamItem } from "@/lib/content/types";
+import { scoreRange } from "@/lib/play/exam";
 import { examQuestions } from "./questions";
-import { MissedQuestions, ScoreLabel } from "./Solved";
+import { MissedQuestions } from "./MissedQuestions";
 
 export function Result({ item, result }: { item: ExamItem; result: ExamItem["results"][number] }) {
-  const solved = { slug: item.slug, resultKey: result.key, questions: examQuestions(item) };
   return (
-    <ResultScreen item={item} result={result} label={<ScoreLabel {...solved} grade={examGrade(item.results, result.key)} />}>
-      <MissedQuestions {...solved} />
+    <ResultScreen item={item} result={result}>
+      <MissedQuestions slug={item.slug} resultKey={result.key} exam={scoreRange(item, result.key)} questions={examQuestions(item)} />
     </ResultScreen>
   );
 }

@@ -7,8 +7,8 @@ import { kstDate } from "../time.ts";
 export const BIRTH_LENGTH = 8;
 const FIRST_YEAR = 1900;
 
-/** 붙여 넣은 "2003.05.14"에서도 숫자만 남긴다. */
-export const birthDigits = (text: string): string => text.replace(/\D/g, "").slice(0, BIRTH_LENGTH);
+/** 붙여 넣은 "2003.05.14"에서도 숫자만 남긴다. 전각 숫자(２００３)도 읽는다. */
+export const birthDigits = (text: string): string => text.normalize("NFKC").replace(/\D/g, "").slice(0, BIRTH_LENGTH);
 
 const lastDay = (year: number, month: number): number => new Date(Date.UTC(year, month, 0)).getUTCDate();
 

@@ -6,6 +6,8 @@ import { SITE_HOST } from "../site.ts";
 export interface CardSpec {
   /** 콘텐츠 제목 */
   eyebrow: string;
+  /** 결과 이름 위의 짧은 글. 예: "5단계 중 4단계" */
+  label?: string;
   /** 결과 이름. 가장 크게 보인다. */
   title: string;
   /** 결과의 한 줄 */
@@ -120,12 +122,14 @@ export function layoutCard(spec: CardSpec, measure: Measure): CardLayout {
     return { lines, size, font, gap, lineHeight: size * leading, height: lines.length * size * leading };
   };
   const eyebrow = text(spec.eyebrow, 48, 1.3, "body", 0);
-  const title = text(spec.title, 136, 1.15, "title", 40);
+  // 단계나 등급은 결과 화면처럼 얼굴과 결과 이름 사이에 놓는다.
+  const label = spec.label ? [text(spec.label, 44, 1.3, "body", 32)] : [];
+  const title = text(spec.title, 136, 1.15, "title", label.length > 0 ? 12 : 40);
   const say = text(spec.say, 62, 1.4, "body", 32);
   const faceGap = 48;
 
   const available = CONTENT_BOTTOM - SAFE_TOP;
-  const textHeight = [eyebrow, title, say].reduce((sum, block) => sum + block.gap + block.height, faceGap);
+  const textHeight = [eyebrow, ...label, title, say].reduce((sum, block) => sum + block.gap + block.height, faceGap);
   const faceSize = Math.min(MAX_FACE, available - textHeight);
   let y = SAFE_TOP + (available - textHeight - faceSize) / 2;
 
@@ -142,6 +146,7 @@ export function layoutCard(spec: CardSpec, measure: Measure): CardLayout {
   y += faceGap;
   ops.push({ kind: "face", face: spec.face, x: center - faceSize / 2, y, size: faceSize });
   y += faceSize;
+  label.forEach(place);
   place(title);
   place(say);
   ops.push({ kind: "text", text: SITE_HOST, x: center, ...HOST, font: "body" });

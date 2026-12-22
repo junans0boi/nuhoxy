@@ -2,12 +2,16 @@ import { examGrade } from "../content/score.ts";
 import type { Item, Result } from "../content/types.ts";
 import type { CardSpec } from "./layout.ts";
 
-/** 저장 이미지와 미리보기에 적는 콘텐츠 제목. 모의고사는 등급까지 적는다. 정답이나 맞힌 문항은 적지 않는다. */
-export const titleWithGrade = (item: Item, result: Pick<Result, "key">): string =>
-  item.kind === "exam" ? `${item.title} ${examGrade(item.results, result.key)}등급` : item.title;
+/** 결과 이름 위의 짧은 글. 전체가 몇 단계인지까지 적어 9등급제로 읽히지 않게 한다. 단계가 없는 형식은 undefined */
+export function stageLabel(item: Item, { key }: Pick<Result, "key">): string | undefined {
+  const { kind, results } = item;
+  if (kind === "level") return `${results.length}단계 중 ${results.findIndex((result) => result.key === key) + 1}단계`;
+  if (kind === "exam") return `${results.length}등급 중 ${examGrade(results, key)}등급`;
+}
 
 export const cardSpec = (item: Item, result: Result): CardSpec => ({
-  eyebrow: titleWithGrade(item, result),
+  eyebrow: item.title,
+  label: stageLabel(item, result),
   title: result.title,
   say: result.say,
   color: result.color,
