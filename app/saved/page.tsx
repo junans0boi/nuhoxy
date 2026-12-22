@@ -17,6 +17,7 @@ export default function SavedPage() {
       {
         title: item.title,
         ...(item.kind === "exam" && { questions: item.questions.length }),
+        ...(item.kind === "pick" && { pick: true }),
         results: Object.fromEntries(item.results.map(({ key, title, color, face }) => [key, { title, color, face }])),
       },
     ]),

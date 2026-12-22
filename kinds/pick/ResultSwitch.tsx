@@ -3,42 +3,57 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { buttonClass } from "@/components/ui";
+import type { CardSpec } from "@/lib/card/layout";
 import { countHits, decodeSheet } from "@/lib/pick/code";
 import { sheetFor, sheetPath, sheetRole } from "@/lib/pick/flow";
 import { stageFor } from "@/lib/content/score";
 import { SheetPanel } from "./SheetPanel";
 import { type PickData, type Stages, useDevice } from "./state";
 
+/** 지금 보여 줄 채점표. code가 있는데 sheet가 null이면 깨진 링크다. */
+function useSheet(item: Pick<PickData, "slug" | "version">, results: Stages, resultKey: string) {
+  const device = useDevice(item.slug);
+  const params = useSearchParams();
+  const code = params.get("s") ?? sheetFor(resultKey, results, device, item.version) ?? null;
+  const found = decodeSheet(code, item.version);
+  // 주소의 결과와 코드의 점수가 다르면 어느 쪽도 믿지 않는다.
+  const sheet = found && stageFor(results, countHits(found)).key === resultKey ? found : null;
+  const role = sheet && sheetRole(sheet, device, item.version);
+  // 같은 폰으로 맞힌 직후에는 폰이 아직 친구 손에 있다.
+  return { code, sheet, role, handover: role === "owner" && params.get("here") !== null };
+}
+
+/** 결과 이름 위의 맞힌 개수. 두 사람이 서로 맞히므로 누구의 점수인지 적는다. */
+export function HitLine({ item, results, resultKey, text }: { item: Pick<PickData, "slug" | "version">; results: Stages; resultKey: string; text: string }) {
+  const { role, handover } = useSheet(item, results, resultKey);
+  const who = handover || role === null || role === "stranger" ? "" : role === "owner" ? "친구가 " : "내가 ";
+  return who + text;
+}
+
 /** 채점표 링크이거나 보관함에서 연 내 결과면 버튼과 채점표를 붙인다. 광고는 채점표가 없을 때만 둔다. */
 export function ResultSwitch({
   item,
   results,
   resultKey,
+  card,
   ad,
   children,
 }: {
   item: PickData;
   results: Stages;
   resultKey: string;
+  card: CardSpec;
   ad: React.ReactNode;
   /** 결과 글 */
   children: React.ReactNode;
 }) {
-  const device = useDevice(item.slug);
-  const params = useSearchParams();
-  const linked = params.get("s");
-  const code = linked ?? sheetFor(resultKey, results, device, item.version) ?? null;
-  const sheet = decodeSheet(code, item.version);
+  const { code, sheet, handover } = useSheet(item, results, resultKey);
 
-  // 주소의 결과와 코드의 점수가 다르면 어느 쪽도 믿지 않는다.
-  if (code && sheet && stageFor(results, countHits(sheet)).key === resultKey) {
-    // 같은 폰으로 맞힌 직후에는 폰이 아직 친구 손에 있다.
-    if (params.get("here") !== null && sheetRole(sheet, device, item.version) === "owner") {
-      return <Handover path={sheetPath(item.slug, results, sheet, item.version)} />;
-    }
+  if (code && sheet) {
+    if (handover) return <Handover path={sheetPath(item.slug, results, sheet, item.version)} />;
     return (
       <>
-        <SheetPanel key={code} item={item} results={results} resultKey={resultKey} sheet={sheet} code={code} />
+        <SheetPanel key={code} item={item} results={results} resultKey={resultKey} sheet={sheet} code={code} card={card} />
         {children}
       </>
     );

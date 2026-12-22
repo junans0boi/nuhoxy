@@ -1,5 +1,5 @@
 /**
- * 보관함: 이 기기에서 나온 결과의 목록(localStorage). 결과 key와 날짜, 모의고사면 맞힌 개수만 남긴다.
+ * 보관함: 이 기기에서 나온 결과의 목록(localStorage). 결과 key와 날짜, 모의고사면 맞힌 개수, 맞히기면 누가 맞혔는지만 남긴다.
  * 고른 답, 생년월일, 이유는 넣지 않는다.
  */
 import { kstDate } from "../time.ts";
@@ -14,6 +14,8 @@ export interface SavedResult {
   date: string;
   /** 모의고사에서 맞힌 개수 */
   score?: number;
+  /** 친구 맞히기에서 친구가 내 답을 맞힌 결과 */
+  byFriend?: boolean;
 }
 
 /** 실제로 있는 날짜인가. "2026-99-99"나 "2026-02-30"은 아니다. */
@@ -36,9 +38,9 @@ export function parseSaved(raw: string | null): SavedResult[] {
   const value = parse(raw);
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry: Partial<SavedResult> | null) => {
-    const { slug, key, date, score } = entry ?? {};
+    const { slug, key, date, score, byFriend } = entry ?? {};
     if (typeof slug !== "string" || typeof key !== "string" || !isDate(date)) return [];
-    return [{ slug, key, date, ...(Number.isInteger(score) && { score }) }];
+    return [{ slug, key, date, ...(Number.isInteger(score) && { score }), ...(byFriend === true && { byFriend }) }];
   });
 }
 
@@ -46,8 +48,8 @@ const without = (slug: string, key: string) =>
   parseSaved(readSaved()).filter((entry) => entry.slug !== slug || entry.key !== key);
 
 /** 맨 앞에 더한다. 같은 결과가 또 나오면 날짜와 맞힌 개수가 새로워진다. */
-export const addSaved = ({ slug, key, score }: Omit<SavedResult, "date">, now?: Date): void =>
-  write("localStorage", KEY, JSON.stringify([{ slug, key, date: kstDate(now), score }, ...without(slug, key)]));
+export const addSaved = ({ slug, key, score, byFriend }: Omit<SavedResult, "date">, now?: Date): void =>
+  write("localStorage", KEY, JSON.stringify([{ slug, key, date: kstDate(now), score, byFriend }, ...without(slug, key)]));
 
 export const removeSaved = (slug: string, key: string): void =>
   write("localStorage", KEY, JSON.stringify(without(slug, key)));

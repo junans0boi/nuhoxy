@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { SendLink } from "@/components/SendLink";
+import { ShareActions } from "@/components/ShareActions";
 import { buttonClass } from "@/components/ui";
+import type { CardSpec } from "@/lib/card/layout";
 import { countHits, encodeQuiz, encodeSheet, QUESTIONS, type Sheet, type Side } from "@/lib/pick/code";
 import { readDevice, remember, restoreDevice } from "@/lib/pick/device";
 import { makeQuiz, makeSheet, type Role, sheetMessage, sheetPath, sheetRole } from "@/lib/pick/flow";
@@ -20,12 +22,14 @@ export function SheetPanel({
   resultKey,
   sheet,
   code,
+  card,
 }: {
   item: PickData;
   results: Stages;
   resultKey: string;
   sheet: Sheet;
   code: string;
+  card: CardSpec;
 }) {
   const device = useDevice(item.slug);
   const role = sheetRole(sheet, device, item.version);
@@ -39,7 +43,7 @@ export function SheetPanel({
   const isNew = role === "owner" && !device.sheets.includes(code);
   const keep = useEffectEvent(() => {
     remember(item.slug, "sheets", code);
-    addSaved({ slug: item.slug, key: resultKey });
+    addSaved({ slug: item.slug, key: resultKey, byFriend: true });
   });
   useEffect(() => {
     if (isNew) keep();
@@ -77,7 +81,17 @@ export function SheetPanel({
       {sheet.back !== undefined && <Duel mine={guesser ? hits : sheet.back} friend={guesser ? sheet.back : hits} />}
       {guesser ? (
         <>
-          <SendLink key={code} slug={item.slug} path={sheetPath(item.slug, results, sheet, item.version)} text={sheetMessage(sheet)} label="채점표 보내 주기" />
+          <ShareActions
+            key={code}
+            slug={item.slug}
+            card={{ ...card, label: `친구 답 ${QUESTIONS}개 중 ${hits}개 맞힘` }}
+            shareUrl={sheetPath(item.slug, results, sheet, item.version)}
+            shareText={sheetMessage(sheet)}
+            label="채점표 보내 주기"
+            fileName={`${item.slug}-${resultKey}`}
+            // 스토리에 채점표 링크를 걸면 친구가 고른 답까지 모두에게 보인다.
+            storyHint={false}
+          />
           {sheet.mine ? (
             sheet.back === undefined && (
               <p className="mt-3 text-center leading-[1.5] text-balance text-muted">내 답도 같이 담았어요. 친구가 바로 이어서 맞힐 수 있어요.</p>

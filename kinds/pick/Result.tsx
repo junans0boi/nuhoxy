@@ -6,8 +6,9 @@ import { MoreItems } from "@/components/ItemBoard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { COLUMN } from "@/components/ui";
+import { cardSpec } from "@/lib/card/spec";
 import { COLORS, type PickItem } from "@/lib/content/types";
-import { ResultSwitch } from "./ResultSwitch";
+import { HitLine, ResultSwitch } from "./ResultSwitch";
 
 /**
  * 맞힌 개수의 결과. ?s=가 있으면 그 채점표를, 없으면 결과 소개만 보여 준다.
@@ -15,6 +16,8 @@ import { ResultSwitch } from "./ResultSwitch";
  */
 export function Result({ item, result }: { item: PickItem; result: PickItem["results"][number] }) {
   const { slug, shareText, color, face, version, questions } = item;
+  const stages = item.results.map(({ key, min }) => ({ key, min }));
+  const hits = `${questions.length}개 중 ${result.min}개 정답`;
   return (
     <div style={{ backgroundColor: COLORS[result.color] }}>
       <SiteHeader>
@@ -26,7 +29,9 @@ export function Result({ item, result }: { item: PickItem; result: PickItem["res
         <div className={`${COLUMN} pb-9 text-center`}>
           <Face face={result.face} className="mx-auto w-[min(200px,52vw)] animate-pop" />
           <p className="mt-2 font-extrabold">
-            {questions.length}개 중 {result.min}개 정답
+            <Suspense fallback={hits}>
+              <HitLine item={{ slug, version }} results={stages} resultKey={result.key} text={hits} />
+            </Suspense>
           </p>
           <h1 className="font-title mt-1 text-[2.5rem]">{result.title}</h1>
           <p className="mt-2 text-lg leading-[1.45] font-bold text-balance">{result.say}</p>
@@ -36,8 +41,9 @@ export function Result({ item, result }: { item: PickItem; result: PickItem["res
             <Suspense>
               <ResultSwitch
                 item={{ slug, shareText, color, face, version, questions }}
-                results={item.results.map(({ key, min }) => ({ key, min }))}
+                results={stages}
                 resultKey={result.key}
+                card={cardSpec(item, result)}
                 ad={<AdSlot />}
               >
                 <p className="mt-8 rounded-[18px] px-[18px] py-4 leading-[1.5] font-bold" style={{ backgroundColor: COLORS[result.color] }}>
