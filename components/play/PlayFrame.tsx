@@ -12,6 +12,7 @@ export function PlayFrame({
   index,
   total,
   onBack,
+  footer,
   children,
 }: {
   slug: string;
@@ -20,11 +21,13 @@ export function PlayFrame({
   index: number;
   total: number;
   onBack: () => void;
+  /** 화면 아래에 붙어 있는 흰 종이. 글이 길어도 늘 보인다. */
+  footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <main className="min-h-dvh pb-8" style={{ backgroundColor: COLORS[color] }}>
-      <div className={COLUMN}>
+    <main className="flex min-h-dvh flex-col" style={{ backgroundColor: COLORS[color] }}>
+      <div className={`${COLUMN} flex-1 ${footer ? "pb-5" : "pb-8"}`}>
         <div className="grid min-h-[52px] grid-cols-[1fr_auto_1fr] items-center gap-2">
           <button type="button" onClick={onBack} disabled={index === 0} className={`${TEXT_BUTTON} -ml-1 justify-self-start`}>
             이전
@@ -51,6 +54,11 @@ export function PlayFrame({
         </div>
         {children}
       </div>
+      {footer && (
+        <div className="sticky bottom-0 rounded-t-[26px] bg-paper pt-5 pb-4">
+          <div className={COLUMN}>{footer}</div>
+        </div>
+      )}
     </main>
   );
 }
