@@ -1,19 +1,7 @@
-"use client";
+import { guardedItems } from "@/components/AdSlot";
+import { PageViews } from "@/components/PageViews";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { track } from "@/lib/analytics/track";
-
-/** 주소가 바뀔 때마다 pageview 한 번 */
+/** 방문 측정. 레이아웃에 하나만 둔다. */
 export function PageViewTracker() {
-  const pathname = usePathname();
-  const sent = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (sent.current === pathname) return;
-    sent.current = pathname;
-    track("pageview");
-  }, [pathname]);
-
-  return null;
+  return <PageViews items={guardedItems()} />;
 }
