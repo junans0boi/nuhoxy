@@ -12,8 +12,10 @@ import {
   type TextOp,
   wrapText,
 } from "../lib/card/layout.ts";
+import { cardSpec } from "../lib/card/spec.ts";
 import { COLORS } from "../lib/content/types.ts";
 import { SITE_HOST } from "../lib/site.ts";
+import { examItem, levelItem } from "./fixtures.ts";
 
 /** 모든 글자의 너비를 글자 크기와 같게 보는 가짜 측정. 실제보다 넓다. */
 const measure: Measure = (text, size) => [...text].length * size;
@@ -71,4 +73,10 @@ test("길이 규칙을 꽉 채운 글도 겹치지 않고, 주소까지 스토�
     assert.equal(op.x, CARD_WIDTH / 2);
     assert.ok(measure(op.text, op.size, op.font) <= MAX_TEXT_WIDTH, op.text);
   }
+});
+
+test("모의고사 이미지에는 등급이 붙는다", () => {
+  const [level, exam] = [levelItem(), examItem()];
+  assert.equal(cardSpec(level, level.results[0]).eyebrow, "견본 테스트");
+  assert.deepEqual([0, 4].map((i) => cardSpec(exam, exam.results[i]).eyebrow), ["견본 테스트 5등급", "견본 테스트 1등급"]);
 });

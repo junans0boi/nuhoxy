@@ -6,6 +6,7 @@ import { ResultActions } from "@/components/result/ResultActions";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { COLUMN } from "@/components/ui";
+import { cardSpec } from "@/lib/card/spec";
 import { COLORS, type Item, type Result } from "@/lib/content/types";
 
 /**
@@ -16,7 +17,6 @@ export function ResultScreen({
   item,
   result,
   label,
-  grade,
   highlights,
   children,
 }: {
@@ -24,8 +24,6 @@ export function ResultScreen({
   result: Result;
   /** 결과 이름 위의 짧은 글. 예: "5단계 중 3단계" */
   label?: React.ReactNode;
-  /** 저장 이미지의 콘텐츠 제목 뒤에 붙는 등급. 예: "2등급" */
-  grade?: string;
   /** "자랑할 점" 바로 아래에 넣는 짧은 결과. 예: 운세의 돈, 일, 연애 */
   highlights?: React.ReactNode;
   /** 해설 아래, 광고 위에 넣는 긴 내용. 예: 틀린 문항 다시 보기 */
@@ -47,12 +45,7 @@ export function ResultScreen({
         </div>
         <div className="rounded-t-[26px] bg-paper pt-6 pb-12">
           <div className={COLUMN}>
-            <ResultActions
-              slug={item.slug}
-              resultKey={result.key}
-              shareText={item.shareText}
-              card={{ eyebrow: grade ? `${item.title} ${grade}` : item.title, title: result.title, say: result.say, color: result.color, face: result.face }}
-            />
+            <ResultActions slug={item.slug} resultKey={result.key} shareText={item.shareText} card={cardSpec(item, result)} />
             <p className="mt-8 rounded-[18px] px-[18px] py-4 leading-[1.5] font-bold" style={{ backgroundColor: COLORS[result.color] }}>
               <span className="block text-sm font-extrabold">자랑할 점</span>
               {result.brag}

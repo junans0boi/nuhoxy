@@ -5,6 +5,7 @@
  * 빌드 중 외부 요청이 없어야 하므로 ogText가 Pretendard에 있는 글자만 남긴다.
  */
 import { balanceText } from "../card/layout.ts";
+import { titleWithGrade } from "../card/spec.ts";
 import type { ColorKey, Face, Item, Result } from "../content/types.ts";
 import { SITE_DESCRIPTION } from "../site.ts";
 
@@ -34,7 +35,7 @@ export const itemCard = (item: Item): OgCard => ({ title: item.title, line: item
 
 export const resultCard = (item: Item, result: Result): OgCard => ({
   title: result.title,
-  line: item.title,
+  line: titleWithGrade(item, result),
   color: result.color,
   face: result.face,
 });
