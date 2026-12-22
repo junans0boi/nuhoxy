@@ -19,7 +19,7 @@ export function StartButtons({ slug, version }: { slug: string; version: number 
     <div className="flex flex-col gap-2.5">
       {resume && (
         <Link href={`${play}?${resume}`} className={buttonClass("ink")}>
-          친구 문제 이어서 맞히기
+          {device.quizzes.includes(new URLSearchParams(resume).get("p") ?? "") ? "옆 친구가 이어서 맞히기" : "친구 문제 이어서 맞히기"}
         </Link>
       )}
       <Link href={play} className={buttonClass(resume ? "white" : "ink")}>

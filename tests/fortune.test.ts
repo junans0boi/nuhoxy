@@ -3,7 +3,7 @@ import { test } from "node:test";
 import fortune2027 from "../content/items/fortune-2027.ts";
 import { birthDigits, birthLabel, birthProblem } from "../lib/fortune/birth.ts";
 import { drawFortune, type FortuneCounts } from "../lib/fortune/draw.ts";
-import { claimLines, parseLines, readLines, saveLines } from "../lib/fortune/lines.ts";
+import { claimLines, parseLines, readLines, saveLines, showMine } from "../lib/fortune/lines.ts";
 import { parseOutcome, readOutcome } from "../lib/play/store.ts";
 
 const TODAY = "2026-12-22";
@@ -134,4 +134,22 @@ test("생일을 넣어 본 총운으로 돌아가면 그때의 내 것이나 친
 test("전각 숫자와 구분 기호가 섞인 생일도 읽는다", () => {
   assert.equal(birthDigits("２００３０５１４"), "20030514");
   assert.equal(birthDigits("２００３．05．１４"), "20030514");
+});
+
+test("총운이 같은 친구의 운세를 봐도 내 돈, 일, 연애로 돌아갈 수 있다", () => {
+  const [mine, friend] = [{ total: 1, money: 2, work: 3, love: 4 }, { total: 1, money: 5, work: 6, love: 7 }];
+  saveLines("same", "a", mine);
+  saveLines("same", "a", friend, true);
+  claimLines("same", "a");
+  assert.equal(parseLines(readLines("same", "a"), COUNTS)?.money, 5);
+  showMine("same", "a");
+  assert.deepEqual(parseLines(readLines("same", "a"), COUNTS), { money: 2, work: 3, love: 4, friend: false });
+  assert.deepEqual(parseOutcome(readOutcome("same")), { key: "a" });
+
+  // 내 것은 다른 탭에서 봐서 총운만 안다.
+  saveLines("same", "b", friend, true);
+  claimLines("same", "b");
+  showMine("same", "b");
+  assert.equal(parseLines(readLines("same", "b"), COUNTS), null);
+  assert.deepEqual(parseOutcome(readOutcome("same")), { key: "b" });
 });

@@ -45,8 +45,10 @@ export function playView(params: Params, device: Device, version: number): PlayV
   if (!quiz) return { name: "broken" };
 
   const code = encodeQuiz(quiz, version);
-  const here = params.get("here") !== null;
-  if (!here && device.quizzes.includes(code)) return { name: "send", quiz, code };
+  // 이 기기에서 낸 문제가 아니면 폰을 건네받은 것이 아니라 그 화면의 주소를 받은 친구다.
+  const own = device.quizzes.includes(code);
+  const here = own && params.get("here") !== null;
+  if (own && !here) return { name: "send", quiz, code };
 
   const challenge: Challenge = { quiz, code, here };
   const latest = decodeQuiz(device.quizzes[0], version);

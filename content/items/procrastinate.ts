@@ -45,7 +45,7 @@ export default {
       text: "씻어야 하는데 침대에 누워 버렸다.",
       choices: [
         { text: "누운 채로 씻는 순서를 짜 본다", points: 2 },
-        { text: "정각에 일어나려다 2분 지나서 다음 정각", points: 3 },
+        { text: "2분 지났으니 다음 정각에 일어나기로 한다", points: 3 },
         { text: "이 노래만 끝나면 벌떡 일어난다", points: 1 },
         { text: "나는 씻기 전에는 침대에 안 눕는다", points: 0 },
       ],

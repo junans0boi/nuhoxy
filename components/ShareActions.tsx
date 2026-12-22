@@ -33,7 +33,9 @@ export function ShareActions({
   card,
   shareUrl,
   shareText,
+  label = "친구에게 보내기",
   fileName,
+  storyHint = true,
 }: {
   /** 측정에 쓸 콘텐츠 이름 */
   slug: string;
@@ -41,8 +43,11 @@ export function ShareActions({
   /** 공유하고 복사할 주소. "/t/dopamine"처럼 쓴다. */
   shareUrl: string;
   shareText: string;
+  label?: string;
   /** 저장 파일 이름(확장자 제외) */
   fileName: string;
+  /** 저장한 뒤 스토리에 링크를 거는 법을 알려 준다. */
+  storyHint?: boolean;
 }) {
   const key = JSON.stringify(card);
   const [prepared, setPrepared] = useState<Prepared | null>(null);
@@ -101,7 +106,7 @@ export function ShareActions({
         slug={slug}
         path={shareUrl}
         text={shareText}
-        label="친구에게 보내기"
+        label={label}
         beside={
           <button type="button" onClick={save} disabled={!ready && !failed} className={buttonClass("soft")}>
             {ready ? "이미지 저장" : failed ? "이미지 다시 만들기" : "만드는 중…"}
@@ -109,7 +114,7 @@ export function ShareActions({
         }
       />
       <p className="mt-2.5 text-center text-sm leading-normal text-balance text-muted empty:mt-0" aria-live="polite">
-        {tried === "saved" && "스토리에 올릴 때는 ‘링크 복사’를 누른 다음 링크 스티커에 붙여 넣어 주세요."}
+        {storyHint && tried === "saved" && "스토리에 올릴 때는 ‘링크 복사’를 누른 다음 링크 스티커에 붙여 넣어 주세요."}
       </p>
       {/* 인앱 브라우저는 공유 창이 성공으로 끝나도 저장되지 않을 수 있어 직접 저장할 길을 남긴다. */}
       {tried && ready && (

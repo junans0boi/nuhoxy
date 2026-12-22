@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { useResultView } from "@/components/result/useResultView";
-import { claimLines, type LineCounts, parseLines, readLines } from "@/lib/fortune/lines";
+import { claimLines, type LineCounts, parseLines, readLines, showMine } from "@/lib/fortune/lines";
 import { parseSaved, readSaved } from "@/lib/play/saved";
 import { subscribe } from "@/lib/play/store";
 import { BirthForm, type FortuneFormProps } from "./BirthForm";
@@ -43,6 +43,20 @@ export function FortuneLines({
       {drawn.friend && (
         <p className="mt-5 mb-3 text-center font-bold text-balance">
           {alsoMine ? "친구도 총운이 나랑 똑같이 나왔어요. 나머지는 이래요." : "친구 생일로 본 운세예요."}
+        </p>
+      )}
+      {alsoMine && (
+        <p className="mb-2 text-center">
+          <button
+            type="button"
+            onClick={() => {
+              showMine(slug, resultKey);
+              showLines();
+            }}
+            className="inline-flex min-h-11 items-center px-2 font-bold underline underline-offset-4"
+          >
+            내 운세로 돌아가기
+          </button>
         </p>
       )}
       <dl className="flex flex-col gap-2.5">

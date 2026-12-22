@@ -53,6 +53,7 @@ test("내가 낸 문제는 보내기 화면, 이 기기를 건네받은 친구�
   assert.equal(view(`p=${code(a)}`, device).name, "send");
   const here = guessing(`p=${code(a)}&here`, device);
   assert.equal(here.here, true);
+  assert.equal(guessing(`p=${code(a)}&here`, EMPTY).here, false, "그 화면의 주소를 받은 친구는 자기 폰으로 맞힌다");
   assert.equal(here.mine, undefined, "기기 주인의 답을 친구 답으로 쓰지 않는다");
 });
 

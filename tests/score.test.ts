@@ -16,6 +16,17 @@ test("level: 점수를 더해 단계를 고른다", () => {
   assert.deepEqual([0, 1, 2, 3].map((choice) => levelResult(item, all(choice))), ["r0", "r1", "r3", "r4"]);
 });
 
+test("level: 가운데 단계의 이유는 극단이 아니라 내 평균에 가까운 답이다", () => {
+  const item = levelItem();
+  const total = item.results[2].min;
+  const answers = all(0);
+  // 0점과 3점으로 가운데 점수를 만들고 2점 하나를 섞는다.
+  answers[9] = 2;
+  for (let i = 0; levelPoints(item, answers) < total; i++) answers[i] = 3;
+  assert.equal(levelResult(item, answers), item.results[2].key);
+  assert.deepEqual(levelReason(item, answers), { question: "10번째 장면", choice: "보기 2" });
+});
+
 test("level: 이유는 결과 쪽으로 가장 멀리 간 답이다", () => {
   const item = levelItem();
   const high = all(2);

@@ -31,11 +31,12 @@ sqlite3 data/metrics.db ".backup '/Users/junzzang/BACKUP/nuhoxy-data/metrics-$(d
 
 ## 처음 한 번: 이전 버전에서 넘어오기 [안 해 봄]
 
-이전 버전을 끄고 바꾸므로 몇 분 멈춘다.
+이전 버전을 끄고 바꾸므로 몇 분 멈춘다. 설치나 빌드가 실패하면 고치거나 아래 "실패하면"을 할 때까지 사이트가 꺼져 있으니, 사람이 적은 시간에 한다.
 
 ```bash
 cd /Users/junzzang/BACKUP/workspace/nuhoxy
 pm2 list; node -v; git status --short
+git rev-parse HEAD                # 지금 도는 이전 버전. 적어 둔다
 mkdir -p /Users/junzzang/BACKUP/nuhoxy-data
 [ -f data/nuhoxy.db ] && sqlite3 data/nuhoxy.db ".backup '/Users/junzzang/BACKUP/nuhoxy-data/nuhoxy-v1.db'"
 cp .env.local /Users/junzzang/BACKUP/nuhoxy-data/env-v1
@@ -50,6 +51,17 @@ lsof -nP -iTCP:3013 -sTCP:LISTEN  # 100.68.188.49:3013이어야 한다. *:3013�
 
 그다음 아래의 Caddy 설정을 적용한다.
 
+실패하면 이전 버전으로 돌아간다. 이전 버전에는 `release.sh`가 없어 손으로 켠다.
+
+```bash
+pm2 delete nuhoxy                 # 등록된 것이 없다고 나와도 괜찮다
+git checkout <적어 둔 커밋>
+cp /Users/junzzang/BACKUP/nuhoxy-data/env-v1 .env.local
+npm ci && npm run build && pm2 start deploy/ecosystem.config.cjs && pm2 save
+```
+
+다시 시도할 때는 `git checkout main`부터 한다. 새 버전은 이전 버전의 데이터 파일을 건드리지 않으므로 편지는 그대로다.
+
 ### 이전 버전의 데이터 정리
 
 `data/nuhoxy.db`에는 이용자가 쓴 편지와 IP 해시가 남아 있을 수 있다. 새 버전은 이 파일을 열지도 지우지도 않는다. 먼저 백업하고, 무엇이 있는지 본 뒤 사람이 정리한다. [해 봄: 이전 버전의 표를 만든 시험용 파일로]
@@ -59,17 +71,25 @@ sqlite3 data/nuhoxy.db .tables
 sqlite3 data/nuhoxy.db "SELECT count(*), min(created_at), max(created_at) FROM tree_letters"
 ```
 
-IP 해시만 먼저 지우려면(편지는 남는다):
+이전 안내서대로 만든 백업(`nuhoxy-날짜.db`)에도 같은 내용이 들어 있다. 어디에 몇 개 있는지 먼저 본다.
+
+```bash
+ls -l data/nuhoxy.db* /Users/junzzang/BACKUP/nuhoxy-data/nuhoxy-*.db
+```
+
+IP 해시만 먼저 지우려면(편지는 남는다) 원본과 위에 나온 백업마다 파일 이름을 바꿔 한 번씩 한다:
 
 ```bash
 sqlite3 data/nuhoxy.db "DROP TABLE IF EXISTS rate_limits; UPDATE tree_letters SET ip_hash = ''; VACUUM;"
 ```
 
-이전 버전은 편지를 2027-01-31에 지운다고 안내했는데, 이제 저절로 지워지지 않는다. 그날까지 파일과 백업을 함께 지운다. 되돌릴 수 없다.
+이전 버전은 편지를 2027-01-31에 지운다고 안내했는데, 이제 저절로 지워지지 않는다. 그날까지 파일과 백업을 함께 지운다. 되돌릴 수 없다. `-i`가 하나씩 물어보니 이름을 보고 답한다. 방문 집계 백업은 `metrics-`로 시작해 여기에 걸리지 않는다.
 
 ```bash
-rm data/nuhoxy.db data/nuhoxy.db-wal data/nuhoxy.db-shm /Users/junzzang/BACKUP/nuhoxy-data/nuhoxy-v1.db
+rm -i data/nuhoxy.db* /Users/junzzang/BACKUP/nuhoxy-data/nuhoxy-*.db
 ```
+
+Time Machine이나 다른 곳에 복사한 것이 있으면 그것도 지운다.
 
 ## 배포
 
@@ -80,7 +100,9 @@ npm ci                 # package-lock.json이 바뀌었을 때만
 deploy/release.sh      # [해 봄]
 ```
 
-`release.sh`는 콘텐츠 검사와 빌드를 하고, 성공했을 때만 결과를 `.next-live`로 옮겨 서버를 다시 켠다. 새 버전이 30초 안에 열리지 않으면 돌던 버전을 다시 켠다. 빌드하는 동안에도 서버는 계속 돈다.
+`release.sh`는 콘텐츠 검사와 빌드를 하고, 성공했을 때만 결과를 `.next-live`로 옮겨 서버를 다시 켠다. 새 버전이 30초 안에 열리지 않으면 돌던 버전을 다시 켠다. 빌드하는 동안에도 서버는 계속 돈다. 기다리는 중에 끊겼으면 `deploy/release.sh`를 다시 돌린다. 잘 돌던 버전을 먼저 켜고 시작한다.
+
+`npm ci`는 도는 서버가 쓰는 `node_modules`를 지우고 새로 깐다. 실패한 채로 두면 서버가 다시 켜질 때 열리지 않을 수 있으니, 성공할 때까지 다시 하고 바로 배포한다.
 
 ## 확인
 
@@ -97,6 +119,10 @@ npm run stats                                                           # 들어
 ```bash
 deploy/release.sh --back      # [해 봄] 바로 앞 빌드로. 다시 하면 돌아온다
 ```
+
+되돌린 뒤에는 예약 공개가 멈춘다. 멈추지 않으면 공개일 18:05에 방금 되돌린 코드가 다시 나간다. `deploy/release.sh`로 새로 배포하거나 `--back`을 한 번 더 하면 풀린다. 새 버전이 열리지 않아 저절로 되돌아간 때도 멈추고, 이때는 새로 배포해야만 풀린다.
+
+`--back`은 빌드만 바꾸고 `node_modules`는 그대로 둔다. `package-lock.json`이 바뀐 배포를 되돌릴 때는 아래처럼 커밋으로 간다.
 
 앞 빌드가 없거나 더 예전으로 가려면 `git checkout <커밋> && npm ci && deploy/release.sh`. 고친 뒤에는 `git checkout main`으로 돌아온다. 집계 파일은 그대로 둔다.
 
@@ -120,8 +146,17 @@ launchctl bootout gui/$(id -u)/kr.nuhoxy.release         # 끄기
 
 ## Caddy (OCI에서) [안 해 봄. Caddy로 문법 검사를 하지 못했다]
 
+먼저 M1에서 파일을 보낸다. `<OCI>`는 평소 접속하는 이름이다.
+
 ```bash
-sudo cp nuhoxy.kro.kr.caddy /etc/caddy/sites/      # Caddyfile에 import /etc/caddy/sites/*.caddy가 있어야 한다
+scp deploy/nuhoxy.kro.kr.caddy deploy/log-filter.caddy <OCI>:~/
+```
+
+OCI에서 지금 설정을 백업하고 바꾼다. `validate`가 실패하면 다시 읽히지 말고 백업을 되돌린다.
+
+```bash
+sudo cp -a /etc/caddy ~/caddy-$(date +%F)
+sudo cp ~/nuhoxy.kro.kr.caddy /etc/caddy/sites/      # Caddyfile에 import /etc/caddy/sites/*.caddy가 있어야 한다
 sudo vim /etc/caddy/Caddyfile                      # log-filter.caddy의 내용을 맨 위 전역 옵션 { } 안에 넣는다
 sudo caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl reload caddy

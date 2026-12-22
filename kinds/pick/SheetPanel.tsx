@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { SendLink } from "@/components/SendLink";
+import { ShareActions } from "@/components/ShareActions";
 import { buttonClass } from "@/components/ui";
+import type { CardSpec } from "@/lib/card/layout";
 import { countHits, encodeQuiz, encodeSheet, QUESTIONS, type Sheet, type Side } from "@/lib/pick/code";
 import { readDevice, remember, restoreDevice } from "@/lib/pick/device";
 import { makeQuiz, makeSheet, type Role, sheetMessage, sheetPath, sheetRole } from "@/lib/pick/flow";
@@ -20,12 +22,17 @@ export function SheetPanel({
   resultKey,
   sheet,
   code,
+  card,
+  onMove,
 }: {
   item: PickData;
   results: Stages;
   resultKey: string;
   sheet: Sheet;
   code: string;
+  card: CardSpec;
+  /** 누른 버튼이 사라지고 화면이 바뀌기 직전에 부른다. */
+  onMove: () => void;
 }) {
   const device = useDevice(item.slug);
   const role = sheetRole(sheet, device, item.version);
@@ -39,7 +46,7 @@ export function SheetPanel({
   const isNew = role === "owner" && !device.sheets.includes(code);
   const keep = useEffectEvent(() => {
     remember(item.slug, "sheets", code);
-    addSaved({ slug: item.slug, key: resultKey });
+    addSaved({ slug: item.slug, key: resultKey, byFriend: true });
   });
   useEffect(() => {
     if (isNew) keep();
@@ -59,6 +66,7 @@ export function SheetPanel({
           <button
             type="button"
             onClick={() => {
+              onMove();
               setBefore({ device: readDevice(item.slug), saved: readSaved() });
               remember(item.slug, "quizzes", encodeQuiz(sheet.quiz, item.version));
             }}
@@ -77,13 +85,23 @@ export function SheetPanel({
       {sheet.back !== undefined && <Duel mine={guesser ? hits : sheet.back} friend={guesser ? sheet.back : hits} />}
       {guesser ? (
         <>
-          <SendLink key={code} slug={item.slug} path={sheetPath(item.slug, results, sheet, item.version)} text={sheetMessage(sheet)} label="채점표 보내 주기" />
+          <ShareActions
+            key={code}
+            slug={item.slug}
+            card={{ ...card, label: `친구 답 ${QUESTIONS}개 중 ${hits}개 맞힘` }}
+            shareUrl={sheetPath(item.slug, results, sheet, item.version)}
+            shareText={sheetMessage(sheet)}
+            label="채점표 보내 주기"
+            fileName={`${item.slug}-${resultKey}`}
+            // 스토리에 채점표 링크를 걸면 친구가 고른 답까지 모두에게 보인다.
+            storyHint={false}
+          />
           {sheet.mine ? (
             sheet.back === undefined && (
               <p className="mt-3 text-center leading-[1.5] text-balance text-muted">내 답도 같이 담았어요. 친구가 바로 이어서 맞힐 수 있어요.</p>
             )
           ) : (
-            <AddMine item={item} results={results} sheet={sheet} />
+            <AddMine item={item} results={results} sheet={sheet} onMove={onMove} />
           )}
         </>
       ) : sheet.back !== undefined ? (
@@ -109,6 +127,7 @@ export function SheetPanel({
           <button
             type="button"
             onClick={() => {
+              onMove();
               restoreDevice(item.slug, before.device);
               restoreSaved(before.saved);
               setBefore(null);
@@ -186,7 +205,7 @@ function Marks({ item, sheet, role }: { item: PickData; sheet: Sheet; role: Role
 }
 
 /** 맞히면서 자기 답을 건너뛴 사람이 채점표에서 한 번에 넣는 자리. 안 넣어도 보낼 수 있다. */
-function AddMine({ item, results, sheet }: { item: PickData; results: Stages; sheet: Sheet }) {
+function AddMine({ item, results, sheet, onMove }: { item: PickData; results: Stages; sheet: Sheet; onMove: () => void }) {
   const router = useRouter();
   const device = useDevice(item.slug);
   const [open, setOpen] = useState(false);
@@ -196,6 +215,7 @@ function AddMine({ item, results, sheet }: { item: PickData; results: Stages; sh
     const next = Array.from({ length: QUESTIONS }, (_, i) => (i === index ? side : picks[i]));
     setPicks(next);
     if (next.includes(undefined)) return;
+    onMove();
     const mine = makeQuiz(next as Side[], device, item.version);
     const added = makeSheet({ quiz: sheet.quiz, code: "", here: false }, sheet.guesses, mine);
     remember(item.slug, "quizzes", encodeQuiz(mine, item.version));

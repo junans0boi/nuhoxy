@@ -33,16 +33,18 @@ export const levelResult = (item: LevelScoring, answers: Answers): string =>
   stageFor(item.results, levelPoints(item, answers)).key;
 
 /**
- * 보기들의 평균에서 결과 쪽으로 가장 멀리 간 답.
- * 전체 점수가 평균보다 높으면 점수를 가장 많이 올린 답, 낮으면 가장 많이 내린 답이다.
+ * 결과를 가장 잘 보여 주는 답. 위쪽 단계면 보기들의 평균보다 점수를 가장 많이 올린 답, 아래쪽이면 가장 많이 내린 답이다.
+ * 가운데 단계는 어느 쪽으로도 치우치지 않은 결과라, 내 평균 점수에 가장 가까운 답을 고른다.
  */
 export function levelReason(item: LevelScoring, answers: Answers): Reason {
-  const gaps = item.questions.map(({ choices }, i) => {
+  const total = levelPoints(item, answers);
+  const side = Math.sign(item.results.indexOf(stageFor(item.results, total)) - (item.results.length - 1) / 2);
+  const mine = total / item.questions.length;
+  const pulls = item.questions.map(({ choices }, i) => {
     const average = choices.reduce((sum, choice) => sum + choice.points, 0) / choices.length;
-    return (choices[answers[i]]?.points ?? average) - average;
+    const points = choices[answers[i]]?.points ?? average;
+    return side === 0 ? -Math.abs(points - mine) : (points - average) * side;
   });
-  const direction = gaps.reduce((sum, gap) => sum + gap, 0) < 0 ? -1 : 1;
-  const pulls = gaps.map((gap) => gap * direction);
   return reasonAt(item.questions, answers, pulls.indexOf(Math.max(...pulls)));
 }
 

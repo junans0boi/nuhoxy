@@ -90,7 +90,7 @@ export default {
       text: "새벽 1시, 드디어 불을 껐다",
       choices: [
         { text: "옛날 예능 그 장면이 보고 싶다", points: 2 },
-        { text: "하나만 더가 벌써 여섯 번째다", points: 3 },
+        { text: "‘하나만 더’가 벌써 여섯 번째다", points: 3 },
         { text: "내일 입을 옷을 머리로 골라 본다", points: 1 },
         { text: "베개에 닿은 뒤로 기억이 없다", points: 0 },
       ],

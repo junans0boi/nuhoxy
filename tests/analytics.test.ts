@@ -88,5 +88,12 @@ test("내 결과와 내가 만든 문제, 채점표는 친구 링크가 아니�
   assert.ok(!isOwn(link, { ...none, saved: '[{"slug":"other","key":"abc","date":"2026-12-22"}]' }));
   assert.ok(isOwn(link, { ...none, device: '{"quizzes":["abc"],"sheets":[]}' }));
   assert.ok(isOwn(link, { ...none, device: '{"quizzes":[],"sheets":["abc"]}' }));
+  // 등급은 같고 맞힌 개수가 다르면 친구의 모의고사 결과다.
+  const exam = { slug: "exam", mark: "abc", score: 7 };
+  const saved = (score: string) => ({ ...none, saved: `[{"slug":"exam","key":"abc","date":"2026-12-22"${score}}]` });
+  assert.ok(isOwn(exam, saved(',"score":7')));
+  assert.ok(!isOwn(exam, saved(',"score":10')));
+  assert.ok(!isOwn(exam, saved("")));
+  assert.deepEqual(parseSharedLink("/t/exam/r/abc", "?n=7"), exam);
   assert.ok(!isOwn(link, { outcome: "깨짐", saved: "깨짐", device: "깨짐" }));
 });

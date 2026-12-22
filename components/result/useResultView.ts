@@ -30,7 +30,7 @@ export function useResultView(slug: string, key: string, exam?: ScoreRange): Res
   const found = ownResult(slug, key, outcome, saved);
   const linked = exam && parseScore(n, exam);
   const mine = exam && fitScore(found?.score, exam);
-  // 등급이 같아도 링크의 개수가 내 개수와 다르면 친구가 보낸 것이다.
-  const own = linked !== undefined && mine !== undefined && linked !== mine ? null : found;
-  return { own, score: own ? (mine ?? linked) : linked, forYou: !own && to === "you" };
+  // 등급이 같아도 링크의 개수가 내 개수와 다르면 친구가 보낸 것이다. 방문을 세는 isOwn과 같은 규칙이다.
+  const own = linked !== undefined && linked !== mine ? null : found;
+  return { own, score: own ? mine : linked, forYou: !own && to === "you" };
 }
