@@ -18,8 +18,10 @@ export const LAUNCH_ORDER: readonly string[] = [
   "groupchat",
   "noonchi",
   "kid-2000s",
+  "bought-or-not",
   "homebody",
   "procrastinate",
+  "order-for-me",
   "dopamine",
   "godlife",
 ];
