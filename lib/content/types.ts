@@ -1,0 +1,124 @@
+/**
+ * 콘텐츠 하나 = content/items/<slug>.ts 파일 하나 (docs/spec.md 2·5절).
+ * 파일은 `export default { ... } satisfies Item;` 으로 끝난다.
+ */
+
+/** 화면을 채우는 색. 색 위 글자는 항상 ink다. 값은 globals.css 토큰과 같다. */
+export const COLORS = {
+  red: "#FF7A70",
+  blue: "#74AAFF",
+  yellow: "#FFDC3D",
+  green: "#5FCF80",
+  pink: "#FFA3D1",
+  purple: "#B79BFF",
+  orange: "#FFA94A",
+  sky: "#8FE1F5",
+} as const;
+export type ColorKey = keyof typeof COLORS;
+
+export type FaceShape = "egg" | "bread" | "blob" | "drop" | "cloud" | "block" | "ghost" | "star";
+export type FaceEyes = "dot" | "wide" | "side" | "sleepy" | "happy" | "shut" | "cross" | "glare";
+export type FaceMouth = "flat" | "smile" | "smirk" | "oh" | "wavy" | "frown" | "laugh" | "teeth";
+export type FaceExtra =
+  | "blush" | "sweat" | "zzz" | "phone" | "coffee" | "crown"
+  | "tear" | "brow" | "band" | "glasses" | "sprout";
+
+export interface Face {
+  shape: FaceShape;
+  /** 몸 색. 놓이는 바탕과 다른 색을 고른다. */
+  color: ColorKey | "white";
+  eyes: FaceEyes;
+  mouth: FaceMouth;
+  /** 최대 2개 */
+  extras?: FaceExtra[];
+}
+
+export interface Result {
+  /** 주소에 쓴다. 소문자·숫자·하이픈. 공개한 뒤에는 바꾸지 않는다. */
+  key: string;
+  /** 결과 이름. 12자 안쪽. "나 이거 나옴"으로 말할 수 있어야 한다. */
+  title: string;
+  /** 저장 이미지에도 들어가는 한 줄. 45자 안쪽 */
+  say: string;
+  /** 자랑할 만한 한 줄. 45자 안쪽 */
+  brag: string;
+  /** 결과 아래 읽을거리. 문단 배열, 합쳐서 200자 이상 */
+  body: string[];
+  /** 결과 화면 바탕 */
+  color: ColorKey;
+  face: Face;
+}
+
+interface Base {
+  /** /t/[slug]. 공개한 뒤에는 바꾸지 않는다. */
+  slug: string;
+  /** 홈 칸에 들어간다. 16자 안쪽 */
+  title: string;
+  /** 소개 화면의 한 줄. 40자 안쪽 */
+  tagline: string;
+  /** 소개 화면 아래 읽을거리. 문단 배열, 합쳐서 200자 이상. 결과 body와 겹치지 않는다. */
+  about: string[];
+  /** 링크 미리보기와 공유 글에 쓰는 한 줄 */
+  shareText: string;
+  color: ColorKey;
+  face: Face;
+  /** 공개 시각(KST, 시간대 포함 ISO). 비우면 바로 공개 */
+  publishAt?: string;
+  /** 사람이 읽고 승인한 날짜(YYYY-MM-DD). 없으면 운영 목록에 나오지 않는다. 초안은 비워 둔다. */
+  review?: string;
+}
+
+export interface LevelItem extends Base {
+  kind: "level";
+  questions: { text: string; choices: { text: string; points: number }[] }[];
+  /** 낮은 점수부터 5단계. min은 그 단계가 시작하는 점수이고 첫 단계는 0이다. */
+  results: (Result & { min: number })[];
+}
+
+export interface TypeItem extends Base {
+  kind: "type";
+  questions: { text: string; choices: { text: string; weights: Record<string, number> }[] }[];
+  /** 순서가 동점 처리 순서다. */
+  results: Result[];
+}
+
+export interface ExamItem extends Base {
+  kind: "exam";
+  questions: {
+    text: string;
+    choices: string[];
+    /** 정답 번호(0부터) */
+    answer: number;
+    /** 해설 한두 문장 */
+    note: string;
+    /** 사실을 확인한 주소. 화면에는 나오지 않는다. */
+    source: string;
+  }[];
+  /** 낮은 점수부터 5등급. min은 맞힌 개수 */
+  results: (Result & { min: number })[];
+}
+
+export interface PickItem extends Base {
+  kind: "pick";
+  /**
+   * 둘 중 하나 5문항. 공개한 뒤에는 순서와 뜻을 바꾸지 않는다(링크 코드가 순서에 기댄다).
+   * 바꿔야 하면 version을 올린다.
+   */
+  version: number;
+  questions: { text: string; a: string; b: string }[];
+  /** 맞힌 개수 0~5에 하나씩, 6개 */
+  results: (Result & { min: number })[];
+}
+
+export interface FortuneItem extends Base {
+  kind: "fortune";
+  year: number;
+  /** 총운. 12개 */
+  results: Result[];
+  money: string[];
+  work: string[];
+  love: string[];
+}
+
+export type Item = LevelItem | TypeItem | ExamItem | PickItem | FortuneItem;
+export type ItemKind = Item["kind"];
