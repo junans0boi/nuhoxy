@@ -6,7 +6,8 @@ import { buttonClass } from "@/components/ui";
 import { track } from "@/lib/analytics/track";
 import { BIRTH_LENGTH, birthDigits, birthLabel, birthProblem } from "@/lib/fortune/birth";
 import { drawFortune } from "@/lib/fortune/draw";
-import { type LineCounts, saveLines } from "@/lib/fortune/lines";
+import { claimLines, type LineCounts, saveLines } from "@/lib/fortune/lines";
+import { addSaved } from "@/lib/play/saved";
 
 export interface FortuneFormProps {
   slug: string;
@@ -27,12 +28,15 @@ export function BirthForm({
   year,
   resultKeys,
   lines,
-  label = "생년월일 8자리",
+  friend = false,
   currentKey,
+  onSame,
 }: FortuneFormProps & {
-  label?: string;
-  /** 지금 보고 있는 총운. 같은 총운이 또 나오면 화면이 그대로라 말로 알려 준다. */
+  /** 친구 생일을 넣는 칸. 나온 결과를 내 보관함에 넣지 않는다. */
+  friend?: boolean;
+  /** 지금 보고 있는 총운. 같은 총운이 또 나오면 화면을 옮기지 않고 onSame을 부른다. */
   currentKey?: string;
+  onSame?: () => void;
 }) {
   const router = useRouter();
   const id = useId();
@@ -40,7 +44,6 @@ export function BirthForm({
   const started = useRef(false);
   const [ready, setReady] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [notice, setNotice] = useState("");
 
   function start() {
     if (started.current) return;
@@ -57,7 +60,6 @@ export function BirthForm({
     if (digits !== field.value) field.value = digits;
     if (digits) start();
     setProblem(null);
-    setNotice("");
     setReady(digits.length === BIRTH_LENGTH && birthProblem(digits) === null ? digits : null);
   }
 
@@ -81,17 +83,19 @@ export function BirthForm({
     field.value = "";
     setReady(null);
     started.current = false;
-    // 방금 나온 결과라는 표시(saveOutcome)는 결과 화면이 열릴 때 FortuneLines가 한다.
-    saveLines(slug, key, draw);
+    saveLines(slug, key, draw, friend);
+    if (!friend) addSaved(slug, key);
     track("complete", slug);
-    if (key === currentKey) setNotice("총운이 똑같이 나왔어요. 돈, 일, 연애는 바로 위에서 바뀌었어요.");
-    else router.push(`/t/${slug}/r/${key}`);
+    // 이 탭의 결과라는 표시(claimLines)는 결과 화면이 열릴 때 FortuneLines가 한다.
+    if (key !== currentKey) return router.push(`/t/${slug}/r/${key}`);
+    claimLines(slug, key);
+    onSame?.();
   }
 
   return (
     <form onSubmit={onSubmit} noValidate autoComplete="off" className="text-left">
       <label htmlFor={id} className="block font-extrabold">
-        {label}
+        {friend ? "친구 생년월일 8자리" : "생년월일 8자리"}
       </label>
       <input
         ref={input}
@@ -114,9 +118,6 @@ export function BirthForm({
       <button type="submit" className={`${buttonClass("ink")} mt-3`}>
         {ready ? `${birthLabel(ready)} 운세 보기` : `${year}년 운세 보기`}
       </button>
-      <p aria-live="polite" className="mt-3 leading-[1.45] font-bold empty:hidden">
-        {notice}
-      </p>
     </form>
   );
 }

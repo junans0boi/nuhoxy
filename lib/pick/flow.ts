@@ -60,6 +60,13 @@ export function playView(params: Params, device: Device, version: number): PlayV
 /** 이 기기에서 맞힌 채점표면 guesser(보내 줄 사람), 아니면 owner(받은 사람) */
 export const sheetRole = (code: string, device: Device): "guesser" | "owner" => (device.sheets.includes(code) ? "guesser" : "owner");
 
+/** 이 기기에서 맞힌 채점표 가운데 이 결과가 나온 가장 새것. 보관함에서 결과를 열 때 쓴다. */
+export const sheetFor = (resultKey: string, results: readonly { key: string; min: number }[], device: Device, version: number): string | undefined =>
+  device.sheets.find((code) => {
+    const sheet = decodeSheet(code, version);
+    return sheet && stageFor(results, countHits(sheet)).key === resultKey;
+  });
+
 /** 새로 고른 답으로 문제를 만든다. 방금 낸 문제와 답이 같으면 링크도 그대로다. */
 export function makeQuiz(picks: readonly Side[], device: Device, version: number, random = Math.random): Quiz {
   const latest = decodeQuiz(device.quizzes[0], version);

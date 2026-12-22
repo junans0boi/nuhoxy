@@ -3,7 +3,8 @@ import { test } from "node:test";
 import fortune2027 from "../content/items/fortune-2027.ts";
 import { birthDigits, birthLabel, birthProblem } from "../lib/fortune/birth.ts";
 import { drawFortune, type FortuneCounts } from "../lib/fortune/draw.ts";
-import { parseLines, readLines, saveLines } from "../lib/fortune/lines.ts";
+import { claimLines, parseLines, readLines, saveLines } from "../lib/fortune/lines.ts";
+import { parseOutcome, readOutcome } from "../lib/play/store.ts";
 
 const TODAY = "2026-12-22";
 const { year, results, money, work, love } = fortune2027;
@@ -108,8 +109,24 @@ test("돈, 일, 연애 번호는 총운마다 따로 남고, 맞지 않으면 �
   assert.equal(readLines("f", "a"), null);
   saveLines("f", "a", { total: 0, money: 3, work: 0, love: 12 });
   saveLines("f", "b", { total: 1, money: 1, work: 1, love: 1 });
-  assert.equal(readLines("f", "a"), "[3,0,12]", "번호 말고는 남기지 않는다");
-  assert.deepEqual(parseLines(readLines("f", "a"), COUNTS), { money: 3, work: 0, love: 12 });
+  assert.equal(readLines("f", "a"), "[3,0,12,0]", "번호 말고는 남기지 않는다");
+  assert.deepEqual(parseLines(readLines("f", "a"), COUNTS), { money: 3, work: 0, love: 12, friend: false });
   assert.equal(parseLines(readLines("f", "a"), { ...COUNTS, love: 12 }), null, "줄이 줄었다");
-  for (const broken of [null, "{", "[1,2]", '["1",2,3]']) assert.equal(parseLines(broken, COUNTS), null);
+  for (const broken of [null, "{", "[1,2]", "[1,2,3]", '["1",2,3]']) assert.equal(parseLines(broken, COUNTS), null);
+});
+
+test("생일을 넣어 본 총운으로 돌아가면 그때의 내 것이나 친구 것으로 표시한다", () => {
+  const draw = { total: 0, money: 0, work: 0, love: 0 };
+  const current = () => parseOutcome(readOutcome("g"));
+  claimLines("g", "linked");
+  assert.equal(current(), null, "링크로 온 결과");
+  saveLines("g", "mine", draw);
+  saveLines("g", "theirs", draw, true);
+  claimLines("g", "theirs");
+  assert.deepEqual(current(), { key: "theirs", friend: true });
+  claimLines("g", "mine");
+  assert.deepEqual(current(), { key: "mine" });
+  saveLines("g", "mine", draw, true);
+  claimLines("g", "mine");
+  assert.deepEqual(current(), { key: "mine", friend: true }, "친구도 같은 총운이 나왔다");
 });

@@ -7,7 +7,6 @@ import { buttonClass, COLUMN, TEXT_BUTTON } from "@/components/ui";
 import { COLORS, type Result } from "@/lib/content/types";
 import { clearSaved, parseSaved, readSaved, removeSaved, restoreSaved, subscribeSaved } from "@/lib/play/saved";
 import { canKeep } from "@/lib/play/storage";
-import { reopenOutcome } from "@/lib/play/store";
 
 /** 콘텐츠 slug → 제목과 결과(key → 보여 줄 칸) */
 export type Catalog = Record<string, { title: string; results: Record<string, Pick<Result, "title" | "color" | "face">> }>;
@@ -70,7 +69,6 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
               <li key={`${slug}/${key}`} className="flex flex-wrap items-stretch rounded-[18px]" style={{ backgroundColor: COLORS[result.color] }}>
                 <Link
                   href={`/t/${slug}/r/${key}`}
-                  onClick={() => reopenOutcome(slug, key)}
                   className="flex min-w-0 flex-1 basis-[13rem] flex-wrap items-center gap-x-3 rounded-[18px] py-3 pl-3 focus-visible:-outline-offset-4!"
                 >
                   <Face face={result.face} className="w-[84px]" />

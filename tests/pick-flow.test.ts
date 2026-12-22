@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { countHits, decodeSheet, encodeQuiz, encodeSheet, type Quiz, type Side } from "../lib/pick/code.ts";
 import { type Device, parseDevice, readDevice, remember, subscribeDevice } from "../lib/pick/device.ts";
-import { type Challenge, makeQuiz, makeSheet, playView, sheetMessage, sheetPath, sheetRole } from "../lib/pick/flow.ts";
+import { type Challenge, makeQuiz, makeSheet, playView, sheetFor, sheetMessage, sheetPath, sheetRole } from "../lib/pick/flow.ts";
 import { pickItem } from "./fixtures.ts";
 
 const V = 1;
@@ -101,4 +101,15 @@ test("기기 기록은 새것부터 20개까지 두고 깨진 값은 버린다",
   assert.equal(calls, 27);
   unsubscribe();
   for (const raw of [null, "{", "3", '{"quizzes":"a","sheets":[1]}']) assert.deepEqual(parseDevice(raw), EMPTY);
+});
+
+test("보관함에서 연 결과에는 그 점수가 나온 가장 새 채점표를 붙인다", () => {
+  const { results } = pickItem();
+  const sheet = (guesses: number[]) => encodeSheet({ quiz: a, guesses: guesses as Side[] }, V);
+  const [all, newer, older] = [sheet([0, 1, 0, 1, 1]), sheet([1, 1, 0, 1, 1]), sheet([0, 0, 0, 1, 1])];
+  const device = { quizzes: [], sheets: ["깨진 코드", newer, all, older] };
+  assert.equal(sheetFor("r4", results, device, V), newer);
+  assert.equal(sheetFor("r5", results, device, V), all);
+  assert.equal(sheetFor("r0", results, device, V), undefined);
+  assert.equal(sheetFor("r5", results, device, V + 1), undefined, "문항이 바뀐 뒤");
 });
