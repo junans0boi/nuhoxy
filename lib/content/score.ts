@@ -2,11 +2,15 @@
  * 점수 계산. 브라우저, 콘텐츠 검사, 테스트가 함께 쓴다. 같은 답이면 늘 같은 결과다.
  * answers[i]는 i번째 문항에서 고른 보기 번호(0부터)다.
  */
-import type { ExamItem, LevelItem, TypeItem } from "./types.ts";
+import type { LevelItem, TypeItem } from "./types.ts";
 
 type Answers = readonly number[];
 /** 브라우저에는 결과 글을 뺀 나머지만 보내므로 필요한 칸만 받는다. */
 export type LevelScoring = Pick<LevelItem, "questions"> & { results: readonly { key: string; min: number }[] };
+export interface ExamScoring {
+  questions: readonly { answer: number }[];
+  results: readonly { key: string; min: number }[];
+}
 export type TypeScoring = Pick<TypeItem, "questions"> & { results: readonly { key: string }[] };
 
 /** 결과를 가른 답 하나. 결과 화면의 "이 답 때문에" 한 줄에 쓴다. */
@@ -58,8 +62,15 @@ export function typeReason(item: TypeScoring, answers: Answers): Reason {
 }
 
 /** 맞힌 개수 */
-export const examScore = ({ questions }: Pick<ExamItem, "questions">, answers: Answers): number =>
+export const examScore = ({ questions }: Pick<ExamScoring, "questions">, answers: Answers): number =>
   questions.filter((question, i) => question.answer === answers[i]).length;
+
+/** 맞힌 개수가 속한 등급 */
+export const examResult = (item: ExamScoring, answers: Answers): string => stageFor(item.results, examScore(item, answers)).key;
+
+/** 등급 숫자. results는 낮은 점수부터 놓여 있고, 시험 등급은 1이 가장 높다. */
+export const examGrade = (results: readonly { key: string }[], key: string): number =>
+  results.length - results.findIndex((result) => result.key === key);
 
 function reasonAt(
   questions: readonly { text: string; choices: readonly { text: string }[] }[],

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { examScore, levelPoints, levelReason, levelResult, stageFor, typeReason, typeResult } from "../lib/content/score.ts";
+import { examGrade, examResult, examScore, levelPoints, levelReason, levelResult, stageFor, typeReason, typeResult } from "../lib/content/score.ts";
 import { examItem, levelItem, typeItem } from "./fixtures.ts";
 
 const all = (choice: number, length = 10) => Array<number>(length).fill(choice);
@@ -40,4 +40,12 @@ test("exam: 맞힌 개수", () => {
   assert.equal(examScore(item, item.questions.map((question) => question.answer)), 12);
   assert.equal(examScore(item, all(0, 12)), 3);
   assert.equal(examScore(item, []), 0);
+});
+
+test("exam: 맞힌 개수가 등급이 되고, 1등급이 가장 높다", () => {
+  const item = examItem();
+  /** 앞에서부터 count개만 맞힌 답 */
+  const correct = (count: number) => item.questions.map(({ answer }, i) => (i < count ? answer : (answer + 1) % 4));
+  assert.deepEqual([0, 2, 3, 8, 9, 11, 12].map((count) => examResult(item, correct(count))), ["r0", "r0", "r1", "r2", "r3", "r3", "r4"]);
+  assert.deepEqual(["r0", "r2", "r4"].map((key) => examGrade(item.results, key)), [5, 3, 1]);
 });
