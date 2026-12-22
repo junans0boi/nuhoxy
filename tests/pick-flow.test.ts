@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { countHits, decodeSheet, encodeQuiz, encodeSheet, type Quiz, type Side } from "../lib/pick/code.ts";
-import { type Device, parseDevice, readDevice, remember, subscribeDevice } from "../lib/pick/device.ts";
-import { type Challenge, makeQuiz, makeSheet, playView, sheetFor, sheetMessage, sheetPath, sheetRole } from "../lib/pick/flow.ts";
+import { type Device, parseDevice, readDevice, remember, restoreDevice, subscribeDevice } from "../lib/pick/device.ts";
+import { type Challenge, lastQuiz, makeQuiz, makeSheet, playView, resumable, sheetFor, sheetMessage, sheetPath, sheetRole, stepOf } from "../lib/pick/flow.ts";
 import { pickItem } from "./fixtures.ts";
 
 const V = 1;
@@ -25,8 +25,8 @@ test("두 사람이 한 바퀴 돌고 서로의 점수까지 본다", () => {
   const firstPath = sheetPath(slug, results, first, V);
   assert.match(firstPath, /^\/t\/sample\/r\/r4\?s=[2-9a-z]{11}$/);
   const s1 = firstPath.split("s=")[1];
-  // 가가 받아서 이어 맞힌다. 저장소가 비었어도 채점표만으로 이어진다.
-  for (const device of [EMPTY, { quizzes: [code(a)], sheets: [] }]) {
+  // 가가 받아서 이어 맞힌다. 그 사이 문제를 새로 냈어도 채점표의 답으로 이어진다.
+  for (const device of [{ quizzes: [code(a)], sheets: [] }, { quizzes: [code({ picks: b.picks, salt: 3 }), code(a)], sheets: [s1] }]) {
     const challenge = guessing(`s=${s1}`, device);
     assert.deepEqual(challenge.quiz, b);
     assert.deepEqual(challenge.mine, a);
@@ -61,8 +61,6 @@ test("이미 고른 내 답은 다시 묻지 않고, 이미 맞힌 문제는 채
   assert.deepEqual(guessing(`p=${code(a)}`, { quizzes: [code(b)], sheets: [] }).mine, b);
   const found = view(`p=${code(a)}`, { quizzes: [], sheets: ["깨진 값", sheet] });
   assert.equal(found.name === "guess" && found.done, sheet);
-  assert.equal(sheetRole(sheet, { quizzes: [], sheets: [sheet] }), "guesser");
-  assert.equal(sheetRole(sheet, EMPTY), "owner");
 });
 
 test("단체방의 다른 사람이 채점표를 이어 받으면 자기 답만 쓰고 점수를 잇지 않는다", () => {
@@ -70,6 +68,36 @@ test("단체방의 다른 사람이 채점표를 이어 받으면 자기 답만 
   const challenge = guessing(`s=${encodeSheet({ quiz: a, guesses: b.picks, mine: b }, V)}`, { quizzes: [code(c)], sheets: [] });
   assert.deepEqual(challenge.mine, c);
   assert.equal(challenge.back, undefined);
+});
+
+test("채점표를 연 사람이 누구인지 이 기기의 기록으로 가린다", () => {
+  const sheet = { quiz: a, guesses: b.picks };
+  const sent = encodeSheet(sheet, V);
+  assert.equal(sheetRole(sheet, { quizzes: [], sheets: [sent] }, V), "guesser");
+  assert.equal(sheetRole(sheet, { quizzes: [code(a)], sheets: [] }, V), "owner");
+  assert.equal(sheetRole(sheet, { quizzes: [code(a)], sheets: [sent] }, V), "owner", "받은 채점표도 기기에 남는다");
+  assert.equal(sheetRole(sheet, EMPTY, V), "stranger");
+  assert.equal(sheetRole(sheet, { quizzes: [code(b)], sheets: [] }, V), "stranger", "다른 문제만 낸 사람");
+  // 기록이 없는 사람이 이어 맞히는 주소를 열면 문제 낸 사람의 답을 자기 답으로 쓰지 않는다.
+  const challenge = guessing(`s=${encodeSheet({ ...sheet, mine: b }, V)}`);
+  assert.deepEqual([challenge.mine, challenge.back], [undefined, undefined]);
+});
+
+test("맞히다 만 친구 문제만 이어 하고, 풀리는 문제만 다시 보낸다", () => {
+  const p = `p=${code(a)}`;
+  assert.equal(resumable(p, EMPTY, V), p);
+  assert.equal(resumable(`${p}&here=1`, { quizzes: [code(a)], sheets: [] }, V), `${p}&here=1`);
+  assert.equal(resumable(p, { quizzes: [code(a)], sheets: [] }, V), null, "내 문제");
+  assert.equal(resumable(p, { quizzes: [], sheets: [encodeSheet({ quiz: a, guesses: b.picks }, V)] }, V), null, "이미 맞혔다");
+  for (const query of [null, "", "p=abc"]) assert.equal(resumable(query, EMPTY, V), null);
+  assert.equal(lastQuiz({ quizzes: [encodeQuiz(b, V + 1), code(a)], sheets: [] }, V), code(a));
+  assert.equal(lastQuiz(EMPTY, V), undefined);
+});
+
+test("문항 번호는 정수가 아니거나 범위를 벗어나도 쓸 수 있는 값이 된다", () => {
+  const step = (query: string) => stepOf(new URLSearchParams(query));
+  assert.equal(step(""), null);
+  assert.deepEqual(["q=1", "q=3", "q=1.5", "q=2.9", "q=0", "q=-4", "q=", "q=abc", "q=NaN"].map(step), [0, 2, 0, 1, 0, 0, 0, 0, 0]);
 });
 
 test("같은 답으로 다시 내면 링크가 그대로고, 다르면 새 무늬를 쓴다", () => {
@@ -99,6 +127,8 @@ test("기기 기록은 새것부터 20개까지 두고 깨진 값은 버린다",
   assert.deepEqual(device.quizzes.slice(0, 3), ["c20", "c24", "c23"]);
   assert.deepEqual(device.sheets, ["s1"]);
   assert.equal(calls, 27);
+  restoreDevice("x", null);
+  assert.deepEqual(parseDevice(readDevice("x")), EMPTY);
   unsubscribe();
   for (const raw of [null, "{", "3", '{"quizzes":"a","sheets":[1]}']) assert.deepEqual(parseDevice(raw), EMPTY);
 });
