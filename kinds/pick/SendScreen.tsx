@@ -8,7 +8,7 @@ import { COLUMN } from "@/components/ui";
 import { COLORS } from "@/lib/content/types";
 import type { Quiz } from "@/lib/pick/code";
 import { clearAnswers } from "@/lib/play/store";
-import { SendLink } from "./SendLink";
+import { SendLink } from "@/components/SendLink";
 import type { PickData } from "./state";
 
 const LINK = "inline-flex min-h-11 items-center font-bold underline underline-offset-4";

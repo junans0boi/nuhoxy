@@ -39,12 +39,15 @@ function ready(): KakaoSdk | null {
  */
 export function KakaoShareButton({
   url,
+  label,
   onShared,
   onFallback,
   className = buttonClass("kakao"),
 }: {
   /** 공유할 주소. "/t/dopamine"처럼 써도 된다. 카카오 앱 설정에 등록한 도메인이어야 한다. */
   url: string;
+  /** 버튼에 적는 말 */
+  label: string;
   onShared?: () => void;
   onFallback: () => void;
   className?: string;
@@ -75,7 +78,7 @@ export function KakaoShareButton({
         }}
       />
       <button type="button" onClick={share} className={className}>
-        카톡으로 친구 시키기
+        {label}
       </button>
     </>
   );

@@ -6,7 +6,7 @@
  */
 import { balanceText } from "../card/layout.ts";
 import type { ColorKey, Face, Item, Result } from "../content/types.ts";
-import { SITE_DESCRIPTION, SITE_NAME } from "../site.ts";
+import { SITE_DESCRIPTION } from "../site.ts";
 
 export interface OgCard {
   title: string;

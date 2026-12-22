@@ -7,7 +7,7 @@ import { buttonClass } from "@/components/ui";
 import { countHits, encodeQuiz, encodeSheet, QUESTIONS, type Sheet, type Side } from "@/lib/pick/code";
 import { remember } from "@/lib/pick/device";
 import { makeQuiz, makeSheet, sheetMessage, sheetPath, sheetRole } from "@/lib/pick/flow";
-import { SendLink } from "./SendLink";
+import { SendLink } from "@/components/SendLink";
 import { type PickData, type Stages, useDevice } from "./state";
 
 /** 채점표. 맞힌 사람에게는 보내 주기가, 받은 사람에게는 이어서 맞히기가 가장 큰 버튼이다. */
