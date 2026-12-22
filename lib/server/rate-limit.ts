@@ -1,52 +1,54 @@
-/** KST 하루 단위 요청 제한. */
+/**
+ * 요청 제한. 서버 프로세스의 메모리에서만 세고 IP나 그 해시를 어디에도 저장하지 않는다.
+ * 서버 프로세스가 하나라는 전제다(deploy/ecosystem.config.cjs). 여럿이면 저마다 따로 센다.
+ */
+import { isIPv6 } from "node:net";
 import { kstDate } from "../time.ts";
-import { type Db, ensureSchema, getDb } from "./db.ts";
 import { ApiError } from "./http.ts";
-import { clientIpHash } from "./identity.ts";
 
-const DDL = `
-  CREATE TABLE IF NOT EXISTS rate_limits (
-    day TEXT NOT NULL,
-    scope TEXT NOT NULL,
-    key TEXT NOT NULL,
-    count INTEGER NOT NULL,
-    PRIMARY KEY (day, scope, key)
-  ) WITHOUT ROWID;
-`;
+/** 기억할 주소의 최대 개수. 넘으면 먼저 온 것부터 잊는다. */
+const MAX_KEYS = 20_000;
 
-export interface DailyLimit {
-  /** 기능 이름. 예: "track" */
-  scope: string;
-  /** 제한 대상. 보통 IP 해시 (원문 IP를 넣지 않는다) */
-  key: string;
-  limit: number;
-  now?: Date;
+/**
+ * IPv6 이용자는 보통 /64 대역 전체를 받아 주소를 마음대로 바꿀 수 있으므로 앞 64비트만 쓴다.
+ * IPv4(::ffff: 표기 포함)는 그대로 둔다.
+ */
+function limitUnit(ip: string): string {
+  if (!isIPv6(ip)) return ip;
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (mapped) return mapped[1];
+  const [head, tail] = ip.split("%")[0].split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const zeros = tail === undefined ? [] : Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0");
+  const prefix = [...left, ...zeros, ...right].slice(0, 4).map((group) => parseInt(group, 16).toString(16));
+  return `${prefix.join(":")}::/64`;
 }
 
-/** 오늘 몫을 하나 쓴다. 남은 몫이 없으면 false. 지난 날짜의 기록은 지운다. */
-export function consumeDaily(db: Db, { scope, key, limit, now }: DailyLimit): boolean {
-  if (limit <= 0) return false;
-  ensureSchema(db, "rate-limit", DDL);
-  const day = kstDate(now);
-  db.prepare("DELETE FROM rate_limits WHERE day < ?").run(day);
-  const row = db
-    .prepare(
-      `INSERT INTO rate_limits (day, scope, key, count) VALUES (?, ?, ?, 1)
-       ON CONFLICT (day, scope, key) DO UPDATE SET count = count + 1 WHERE count < ?
-       RETURNING count`,
-    )
-    .get(day, scope, key, limit);
-  return row !== undefined;
+/** Caddy가 덮어쓰는 X-Real-IP만 믿는다. 없으면 모두 같은 "unknown"으로 묶인다. */
+export function clientIp(request: Request): string {
+  const ip = request.headers.get("x-real-ip")?.trim();
+  return ip ? limitUnit(ip) : "unknown";
 }
 
-/** 요청 IP의 오늘 몫을 쓰고, 넘으면 429를 던진다. 입력 검증 뒤에 부른다. */
-export function enforceIpLimit(
-  request: Request,
-  scope: string,
-  limit: number,
-  { db = getDb(), now }: { db?: Db; now?: Date } = {},
-): void {
-  if (!consumeDaily(db, { scope, key: clientIpHash(request), limit, now })) {
-    throw new ApiError(429, "rate_limited", "오늘 가능한 횟수를 모두 썼어요. 내일 다시 시도해 주세요.");
-  }
+/**
+ * IP마다 하루(KST) limit번까지 받는 문을 만든다. 넘으면 429를 던진다. 입력 검증 뒤에 부른다.
+ * 날짜가 바뀐 뒤의 첫 요청에서 앞날의 기록을 모두 지운다.
+ */
+export function dailyIpLimit(limit: number, maxKeys = MAX_KEYS): (request: Request, now?: Date) => void {
+  const counts = new Map<string, number>();
+  let day = "";
+
+  return (request, now) => {
+    const today = kstDate(now);
+    if (today !== day) {
+      counts.clear();
+      day = today;
+    }
+    const ip = clientIp(request);
+    const used = counts.get(ip) ?? 0;
+    if (used >= limit) throw new ApiError(429, "rate_limited", "오늘 가능한 횟수를 모두 썼어요. 내일 다시 시도해 주세요.");
+    if (used === 0 && counts.size >= maxKeys) counts.delete(counts.keys().next().value!);
+    counts.set(ip, used + 1);
+  };
 }
