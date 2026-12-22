@@ -76,6 +76,8 @@ if ! npm run build; then
   say "빌드에 실패했습니다. 지금 버전이 계속 돕니다."
   exit 1
 fi
+# 바꾸는 도중에 꺼진 적이 있으면 돌던 버전을 제자리로 옮긴다.
+if [ ! -d "$LIVE" ] && [ -d "$OLD" ]; then mv "$OLD" "$LIVE"; fi
 rm -rf "$NEW"
 rsync -a --exclude /cache --exclude /dev .next/ "$NEW/"
 
