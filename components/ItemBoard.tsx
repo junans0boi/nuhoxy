@@ -4,27 +4,11 @@ import { getItems } from "@/lib/content/registry";
 import { COLORS, type Item } from "@/lib/content/types";
 import { boardSizes, homeOrder, spreadColors, type TileSize } from "@/lib/home/board";
 
-/** 좁은 칸의 제목 아래 한마디. 어떤 형식인지 알려 준다. 넓은 칸에는 자리가 있어 콘텐츠의 한 줄 소개를 쓴다. */
-function hint(item: Item): string {
-  switch (item.kind) {
-    case "level":
-      return "나는 몇 단계?";
-    case "type":
-      return `유형 ${item.results.length}가지`;
-    case "exam":
-      return `${item.questions.length}문제 시험`;
-    case "pick":
-      return "친구랑 둘이";
-    case "fortune":
-      return "생일만 넣으면 끝";
-  }
-}
-
 const SPAN: Record<TileSize, string> = {
   one: "",
-  wide: "col-span-2",
-  big: "col-span-2 lg:row-span-2",
-  full: "col-span-2 lg:col-span-4",
+  wide: "@min-[19rem]:col-span-2",
+  big: "@min-[19rem]:col-span-2 lg:row-span-2",
+  full: "@min-[19rem]:max-lg:col-span-2 lg:col-span-4",
 };
 
 const WIDE_FACE = "-mb-8 w-[150px] lg:-mb-10 lg:w-[208px]";
@@ -47,7 +31,7 @@ function Tile({ item, size, lead }: { item: Item; size: TileSize; lead: boolean 
         <span>
           <span className={`font-title block ${lead ? "text-[2rem] lg:text-[3rem]" : "text-2xl lg:text-[1.75rem]"}`}>{item.title}</span>
           <span className={`mt-1 block leading-[1.4] font-bold ${lead ? "lg:text-lg" : "text-[0.9375rem]"}`}>
-            {size === "one" ? hint(item) : item.tagline}
+            {item.tagline}
           </span>
         </span>
         <Face face={item.face} className={`max-w-full self-end ${FACE[size]}`} />
@@ -58,11 +42,14 @@ function Tile({ item, size, lead }: { item: Item; size: TileSize; lead: boolean 
 
 function Board({ items, sizes, lead = false }: { items: readonly Item[]; sizes: readonly TileSize[]; lead?: boolean }) {
   return (
-    <ul className="grid grid-cols-2 lg:grid-cols-4">
-      {items.map((item, i) => (
-        <Tile key={item.slug} item={item} size={sizes[i]} lead={lead && i === 0} />
-      ))}
-    </ul>
+    // 글자를 크게 키워 두 칸이 좁아지면 한 줄에 하나씩 놓는다. 좁은 칸에서는 "2026"이 중간에 끊긴다.
+    <div className="@container">
+      <ul className="grid @min-[19rem]:max-lg:grid-cols-2 lg:grid-cols-4">
+        {items.map((item, i) => (
+          <Tile key={item.slug} item={item} size={sizes[i]} lead={lead && i === 0} />
+        ))}
+      </ul>
+    </div>
   );
 }
 

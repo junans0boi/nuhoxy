@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { kindOf } from "@/kinds/registry";
 import { getItem, getItems } from "@/lib/content/registry";
-import { pageMetadata } from "@/lib/share/metadata";
+import { pageMetadata, resultImage } from "@/lib/share/metadata";
 
 export const dynamicParams = false;
 
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/t/[slug]/r/[key]"
   if (!found) return {};
   const { item, result } = found;
   return {
-    ...pageMetadata({ title: `${result.title}, ${item.title}`, description: result.say }),
+    ...pageMetadata({ title: `${result.title}, ${item.title}`, description: result.say, image: resultImage(item, result) }),
     robots: { index: false },
   };
 }
