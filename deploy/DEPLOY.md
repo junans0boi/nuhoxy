@@ -60,7 +60,18 @@ cp /Users/junzzang/BACKUP/nuhoxy-data/env-v1 .env.local
 npm ci && npm run build && pm2 start deploy/ecosystem.config.cjs && pm2 save
 ```
 
-다시 시도할 때는 `git checkout main`부터 한다. 새 버전은 이전 버전의 데이터 파일을 건드리지 않으므로 편지는 그대로다.
+다시 시도할 때는 이전 버전이 돌고 있고 `.env.local`도 옛것이므로 다시 바꾼다.
+
+```bash
+git checkout main
+pm2 delete nuhoxy
+git pull --ff-only origin main
+npm ci
+vim .env.local
+deploy/release.sh && pm2 save
+```
+
+새 버전은 이전 버전의 데이터 파일을 건드리지 않으므로 편지는 그대로다.
 
 ### 이전 버전의 데이터 정리
 
@@ -100,7 +111,7 @@ npm ci                 # package-lock.json이 바뀌었을 때만
 deploy/release.sh      # [해 봄]
 ```
 
-`release.sh`는 콘텐츠 검사와 빌드를 하고, 성공했을 때만 결과를 `.next-live`로 옮겨 서버를 다시 켠다. 새 버전이 30초 안에 열리지 않으면 돌던 버전을 다시 켠다. 빌드하는 동안에도 서버는 계속 돈다. 기다리는 중에 끊겼으면 `deploy/release.sh`를 다시 돌린다. 잘 돌던 버전을 먼저 켜고 시작한다.
+`release.sh`는 콘텐츠 검사와 빌드를 하고, 성공했을 때만 결과를 `.next-live`로 옮겨 서버를 다시 켠다. 새 버전이 30초 안에 열리지 않으면 돌던 버전을 다시 켠다. 빌드하는 동안에도 서버는 계속 돈다. 중간에 끊겼으면 같은 명령을 다시 돌린다. 앞의 일을 마저 끝내고 시작한다. 그대로 두면 다음 예약이 돌 때 마저 끝낸다.
 
 `npm ci`는 도는 서버가 쓰는 `node_modules`를 지우고 새로 깐다. 실패한 채로 두면 서버가 다시 켜질 때 열리지 않을 수 있으니, 성공할 때까지 다시 하고 바로 배포한다.
 

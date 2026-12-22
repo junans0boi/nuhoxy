@@ -79,23 +79,57 @@ test("새 버전이 열리지 않으면 돌던 버전으로 돌아가고 사람�
   assert.deepEqual(state(), { live: "v3", previous: "v2", old: null, hold: false });
 });
 
-test("새 버전을 기다리다 끊겨도 잘 돌던 버전을 잃지 않는다", { skip: missing }, () => {
-  const interrupted = () => {
-    rmSync(at(".next-hold"), { force: true });
-    put(".next-live", "broken");
-    put(".next-old", "v2");
-    put(".next-previous", "v1");
-  };
-  interrupted();
-  assert.equal(release("", "broken-again"), 1);
-  assert.equal(state().live, "v2");
-  interrupted();
-  assert.equal(release("", "v3"), 0);
-  assert.deepEqual(state(), { live: "v3", previous: "v2", old: null, hold: false });
-  for (const option of ["--back", "--if-due"]) {
-    interrupted();
-    assert.equal(release(option), 1);
-    assert.deepEqual(state(), { live: "v2", previous: "v1", old: null, hold: true });
+/** 폴더를 n번째로 옮긴 직후나 n번째로 기다리는 중에 스크립트를 죽인다. 끝까지 갔으면 false */
+function killAt(command: "mv" | "sleep", n: number, option: string, build: string): boolean {
+  rmSync(at("count"), { force: true });
+  const real = command === "mv" ? '/bin/mv "$@"' : ":";
+  writeFileSync(at(`bin/${command}`), `#!/bin/bash\n${real}\necho >> count\nif [ "$(wc -l < count)" -eq ${n} ]; then kill -9 $PPID; fi\n`);
+  chmodSync(at(`bin/${command}`), 0o755);
+  const killed = release(option, build) === null;
+  writeFileSync(at(`bin/${command}`), command === "mv" ? '#!/bin/bash\nexec /bin/mv "$@"\n' : "#!/bin/bash\n");
+  return killed;
+}
+
+const start = () => {
+  for (const dir of [".next-live", ".next-previous", ".next-old", ".next-swap", ".next-new"]) rmSync(at(dir), { recursive: true, force: true });
+  rmSync(at(".next-hold"), { force: true });
+  put(".next-live", "v2");
+  put(".next-previous", "v1");
+};
+const POINTS = [["mv", 1], ["mv", 2], ["mv", 3], ["sleep", 1]] as const;
+
+test("되돌리기가 어디서 끊겨도, 예약은 되돌린 코드를 내보내지 않고 다시 하면 앞 버전이 돈다", { skip: missing }, () => {
+  for (const [command, n] of POINTS) {
+    start();
+    assert.ok(killAt(command, n, "--back", "x"), `${command} ${n}`);
+    release("--if-due", "v2-again");
+    assert.notEqual(state().live, "v2-again", `${command} ${n}`);
+
+    start();
+    killAt(command, n, "--back", "x");
+    // 이미 다 바뀐 뒤에 끊겼으면 다시 할 필요가 없다.
+    if (existsSync(at(".next-swap"))) release("--back");
+    assert.deepEqual([state().live, state().previous, state().hold], ["v1", "v2", true], `${command} ${n}`);
+  }
+});
+
+test("배포가 어디서 끊겨도 잘 돌던 버전이 남고 다음 실행이 마저 끝낸다", { skip: missing }, () => {
+  for (const [command, n] of POINTS) {
+    start();
+    assert.ok(killAt(command, n, "", "v3"), `${command} ${n}`);
+    assert.ok(Object.values(state()).includes("v2"), `${command} ${n}: v2가 사라졌다`);
+    assert.equal(release("--if-due", "x", false), 0);
+    assert.ok(["v2", "v3"].includes(state().live ?? ""), `${command} ${n}`);
+    assert.deepEqual([state().old, state().hold], [null, false], `${command} ${n}`);
+    if (command === "sleep") assert.equal(state().live, "v3", "잘 열린 새 버전을 옛 버전으로 돌리지 않는다");
+
+    // 새 버전이 열리지 않는 것이었으면 돌던 버전으로 돌아가고 예약이 멈춘다.
+    start();
+    killAt(command, n, "", "broken");
+    release("--if-due", "x", false);
+    assert.equal(state().live, "v2", `${command} ${n}`);
+    assert.equal(release("", "v4"), 0);
+    assert.deepEqual([state().live, state().old, state().hold], ["v4", null, false], `${command} ${n}`);
   }
 });
 

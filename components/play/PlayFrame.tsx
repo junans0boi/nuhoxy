@@ -35,7 +35,7 @@ export function PlayFrame({
   const ready = useSyncExternalStore(subscribeNever, () => true, () => false);
   return (
     <main className="relative flex min-h-dvh flex-col" style={{ backgroundColor: COLORS[color] }}>
-      {!ready && <LateNotice />}
+      {!ready && <LateNotice className="absolute inset-x-0 top-[30dvh]" />}
       <div className={`${COLUMN} flex-1 ${footer ? "pb-5" : "pb-8"} ${ready ? "" : "invisible"}`}>
         <div className="grid min-h-[52px] grid-cols-[1fr_auto_1fr] items-center gap-2">
           <button type="button" onClick={onBack} disabled={index === 0} className={`${TEXT_BUTTON} -ml-1 justify-self-start whitespace-nowrap`}>

@@ -98,12 +98,12 @@ export function TwoChoices({
 /** 쿼리를 읽기 전의 첫 그림. 문항 화면과 얼굴 자리가 같다. */
 export function Waiting({ title, color, face }: { title: string; color: ColorKey; face: FaceSpec }) {
   return (
-    <main className="relative min-h-dvh pt-[59px] pb-8" style={{ backgroundColor: COLORS[color] }}>
+    <main className="min-h-dvh pt-[59px] pb-8" style={{ backgroundColor: COLORS[color] }}>
       <div className={COLUMN}>
         <Face face={face} className={FACE} />
         <h1 className="font-title mt-3 text-center text-[1.75rem]">{title}</h1>
       </div>
-      <LateNotice />
+      <LateNotice className="mt-6" />
     </main>
   );
 }

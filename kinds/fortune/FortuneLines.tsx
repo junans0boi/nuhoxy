@@ -8,6 +8,7 @@ import { subscribe } from "@/lib/play/store";
 import { BirthForm, type FortuneFormProps } from "./BirthForm";
 
 const LINES_ID = "fortune-lines";
+const NEXT_ID = "fortune-next";
 
 const useLines = (slug: string, resultKey: string, counts: LineCounts) =>
   parseLines(useSyncExternalStore(subscribe, () => readLines(slug, resultKey), () => null), counts);
@@ -75,10 +76,10 @@ export function FortuneLines({
   );
 }
 
-/** 총운이 똑같이 나오면 화면이 그대로다. 바뀐 돈, 일, 연애로 데려간다. */
+/** 총운이 똑같이 나오면 화면이 그대로다. 바뀐 돈, 일, 연애로 데려간다. 이 탭에 내 것이 없으면 생일 칸으로 간다. */
 function showLines() {
   window.requestAnimationFrame(() => {
-    const lines = document.getElementById(LINES_ID);
+    const lines = document.getElementById(LINES_ID) ?? document.getElementById(NEXT_ID);
     lines?.scrollIntoView({ block: "center" });
     lines?.focus({ preventScroll: true });
   });
@@ -90,7 +91,7 @@ export function NextBirth({ resultKey, form }: { resultKey: string; form: Fortun
   const { own } = useResultView(form.slug, resultKey);
   if (!drawn && !own) return null;
   return (
-    <section className="mt-10">
+    <section id={NEXT_ID} tabIndex={-1} className="mt-10 outline-none">
       <h2 className="font-title mb-4 text-2xl">{!drawn ? "돈, 일, 연애도 보기" : drawn.friend ? "다른 친구도 봐 주기" : "친구 생일도 넣어 보기"}</h2>
       <BirthForm {...form} friend={drawn !== null} currentKey={resultKey} onSame={showLines} />
     </section>
