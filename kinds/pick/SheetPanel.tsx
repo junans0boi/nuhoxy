@@ -2,20 +2,75 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
+import { SendLink } from "@/components/SendLink";
 import { buttonClass } from "@/components/ui";
 import { countHits, encodeQuiz, encodeSheet, QUESTIONS, type Sheet, type Side } from "@/lib/pick/code";
-import { remember } from "@/lib/pick/device";
-import { makeQuiz, makeSheet, sheetMessage, sheetPath, sheetRole } from "@/lib/pick/flow";
-import { SendLink } from "@/components/SendLink";
+import { readDevice, remember, restoreDevice } from "@/lib/pick/device";
+import { makeQuiz, makeSheet, type Role, sheetMessage, sheetPath, sheetRole } from "@/lib/pick/flow";
+import { addSaved, readSaved, restoreSaved } from "@/lib/play/saved";
 import { type PickData, type Stages, useDevice } from "./state";
 
-/** 채점표. 맞힌 사람에게는 보내 주기가, 받은 사람에게는 이어서 맞히기가 가장 큰 버튼이다. */
-export function SheetPanel({ item, results, sheet, code }: { item: PickData; results: Stages; sheet: Sheet; code: string }) {
+const LINK = "inline-flex min-h-11 items-center font-bold underline underline-offset-4";
+
+/** 채점표. 맞힌 사람에게는 보내 주기가, 받은 사람에게는 이어서 맞히기가, 모르는 사람에게는 문제 내기가 가장 큰 버튼이다. */
+export function SheetPanel({
+  item,
+  results,
+  resultKey,
+  sheet,
+  code,
+}: {
+  item: PickData;
+  results: Stages;
+  resultKey: string;
+  sheet: Sheet;
+  code: string;
+}) {
   const device = useDevice(item.slug);
-  const guesser = sheetRole(code, device) === "guesser";
+  const role = sheetRole(sheet, device, item.version);
+  const guesser = role === "guesser";
   const play = `/t/${item.slug}/play`;
   const hits = countHits(sheet);
+  /** "내가 낸 문제예요"를 누르기 전의 기록. 잘못 눌렀을 때 되돌린다. */
+  const [before, setBefore] = useState<{ device: string | null; saved: string | null } | null>(null);
+
+  // 받은 채점표를 처음 열면 보관함에 남긴다.
+  const isNew = role === "owner" && !device.sheets.includes(code);
+  const keep = useEffectEvent(() => {
+    remember(item.slug, "sheets", code);
+    addSaved(item.slug, resultKey);
+  });
+  useEffect(() => {
+    if (isNew) keep();
+  }, [isNew]);
+
+  if (role === "stranger") {
+    return (
+      <>
+        <p className="mb-3 text-center text-lg leading-[1.45] font-bold text-balance">
+          친구는 내 답을 몇 개나 맞힐까요?
+        </p>
+        <Link href={play} className={buttonClass("ink")}>
+          나도 문제 내기
+        </Link>
+        <div className="mt-6 text-center">
+          <p className="mb-2 leading-[1.45] font-bold text-balance">친구가 내 답을 맞히고 보내 준 채점표인가요?</p>
+          <button
+            type="button"
+            onClick={() => {
+              setBefore({ device: readDevice(item.slug), saved: readSaved() });
+              remember(item.slug, "quizzes", encodeQuiz(sheet.quiz, item.version));
+            }}
+            className={buttonClass("soft")}
+          >
+            내가 낸 문제예요
+          </button>
+        </div>
+        <Marks item={item} sheet={sheet} role={role} />
+      </>
+    );
+  }
 
   return (
     <>
@@ -49,10 +104,31 @@ export function SheetPanel({ item, results, sheet, code }: { item: PickData; res
           )}
         </>
       )}
-      <Marks item={item} sheet={sheet} guesser={guesser} />
+      {before && (
+        <p className="mt-2 text-center">
+          <button
+            type="button"
+            onClick={() => {
+              restoreDevice(item.slug, before.device);
+              restoreSaved(before.saved);
+              setBefore(null);
+            }}
+            className={LINK}
+          >
+            내가 낸 문제가 아니에요
+          </button>
+        </p>
+      )}
+      <Marks item={item} sheet={sheet} role={role} />
     </>
   );
 }
+
+const LABELS: Record<Role, [answer: string, guess: string]> = {
+  guesser: ["친구 답", "내 추측"],
+  owner: ["내 답", "친구 추측"],
+  stranger: ["문제 낸 사람", "맞힌 사람"],
+};
 
 /** 서로 한 번씩 맞힌 점수 */
 function Duel({ mine, friend }: { mine: number; friend: number }) {
@@ -77,8 +153,8 @@ function Duel({ mine, friend }: { mine: number; friend: number }) {
 }
 
 /** 문항별 채점 */
-function Marks({ item, sheet, guesser }: { item: PickData; sheet: Sheet; guesser: boolean }) {
-  const [answerer, guessLabel] = guesser ? ["친구 답", "내 추측"] : ["내 답", "친구 추측"];
+function Marks({ item, sheet, role }: { item: PickData; sheet: Sheet; role: Role }) {
+  const [answerer, guessLabel] = LABELS[role];
   return (
     <section className="mt-8">
       <h2 className="font-title text-2xl">채점표</h2>
