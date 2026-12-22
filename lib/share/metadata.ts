@@ -1,12 +1,12 @@
-/** 페이지 메타데이터(A8). 주소는 상대 경로로 쓰고 metadataBase(NEXT_PUBLIC_SITE_URL)가 붙는다. */
+/** 페이지 메타데이터. 주소는 상대 경로로 쓰고 metadataBase(NEXT_PUBLIC_SITE_URL)가 붙는다. */
 import type { Metadata } from "next";
 import { SITE_NAME } from "../site.ts";
 
 export interface PageMeta {
-  /** 이름만. 문서 제목에는 "| 너혹시"가 자동으로 붙는다. 비우면 사이트 이름 */
+  /** 이름만. 문서 제목에는 "| 사이트 이름"이 자동으로 붙는다. 비우면 사이트 이름 */
   title?: string;
   description: string;
-  /** 이 페이지의 대표 주소. 색인하지 않는 개인 주소는 비운다. */
+  /** 이 페이지의 대표 주소. 색인하지 않는 화면은 비운다. */
   path?: string;
   /** 세그먼트에 opengraph-image 파일이 없을 때 쓸 미리보기 이미지 주소 */
   image?: string;

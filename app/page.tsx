@@ -1,24 +1,23 @@
 import type { Metadata } from "next";
-import { HubList } from "@/components/hub/HubList";
-import { isLaunched } from "@/lib/launch";
+import { ItemBoard } from "@/components/ItemBoard";
+import { SiteFrame } from "@/components/SiteFrame";
+import { getItems } from "@/lib/content/registry";
 import { pageMetadata } from "@/lib/share/metadata";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
-import { getTests } from "@/lib/tests/catalog";
-import { EXTRA_ITEMS, toHomeItems } from "@/lib/tests/hub";
 
 export const metadata: Metadata = pageMetadata({ description: SITE_DESCRIPTION, path: "/" });
 
 export default function HomePage() {
-  const items = toHomeItems(
-    getTests(),
-    EXTRA_ITEMS.filter((item) => isLaunched(item.key)),
-  );
-
+  const items = getItems();
   return (
-    <main className="min-h-[80dvh] [word-break:keep-all]">
-      {/* 로고가 머리막대에 있으므로 제목은 화면 읽기 프로그램에만 */}
-      <h1 className="sr-only">{SITE_NAME} 테스트 모음</h1>
-      <HubList items={items} />
-    </main>
+    <SiteFrame>
+      {/* 이름이 머리막대에 있으므로 제목은 화면 읽기 프로그램에만 */}
+      <h1 className="sr-only">{SITE_NAME} 테스트 목록</h1>
+      {items.length > 0 ? (
+        <ItemBoard items={items} wideFirst />
+      ) : (
+        <p className="px-[18px] py-24 text-center font-bold">곧 첫 테스트가 올라와요.</p>
+      )}
+    </SiteFrame>
   );
 }

@@ -1,73 +1,69 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { EmojiTile } from "@/components/EmojiTile";
-import { Disclaimer } from "@/components/tests/Disclaimer";
-import { IntroStart, StartButton } from "@/components/tests/IntroStart";
+import { AdSlot } from "@/components/AdSlot";
+import { Face } from "@/components/Face";
+import { MoreItems } from "@/components/ItemBoard";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
+import { buttonClass, COLUMN } from "@/components/ui";
+import { kindOf } from "@/kinds/registry";
+import { getItem, getItems } from "@/lib/content/registry";
+import { COLORS } from "@/lib/content/types";
 import { pageMetadata } from "@/lib/share/metadata";
-import { getTest, getTests } from "@/lib/tests/catalog";
-import { testMeta } from "@/lib/tests/hub";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getTests().map((test) => ({ slug: test.slug }));
+  return getItems().map((item) => ({ slug: item.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/t/[slug]">): Promise<Metadata> {
-  const test = getTest((await params).slug);
-  if (!test) return {};
-  return pageMetadata({ title: test.title, description: test.intro, path: `/t/${test.slug}` });
+  const item = getItem((await params).slug);
+  if (!item) return {};
+  return pageMetadata({ title: item.title, description: item.shareText, path: `/t/${item.slug}` });
 }
 
-/** 테스트 소개(홈 상세 패널과 같은 구성). 친구 비교 링크(?f=)도 여기로 온다. */
-export default async function TestIntroPage({ params }: PageProps<"/t/[slug]">) {
-  const test = getTest((await params).slug);
-  if (!test) notFound();
-  const results = test.results.map(({ key, title, emoji, color }) => ({ key, title, emoji, color }));
-  const [count, time] = testMeta(test.questions.length);
-  const facts = [
-    ["문항", count.replace("문항", "개")],
-    ["시간", time],
-    ["결과", `${test.results.length}가지`],
-  ];
+/** 소개와 시작. 아래에 읽을거리 */
+export default async function IntroPage({ params }: PageProps<"/t/[slug]">) {
+  const item = getItem((await params).slug);
+  const kind = item && kindOf(item);
+  if (!kind) notFound();
 
   return (
-    <main className="mx-auto flex max-w-[560px] flex-col gap-3.5 px-5 pt-6 pb-16 [word-break:keep-all] lg:pt-12 lg:pb-[72px]">
-      <div className="flex items-center gap-3.5">
-        <EmojiTile emoji={test.emoji} color={test.color} size={60} />
-        <span className="text-sm font-semibold text-text-muted">{test.category}</span>
-      </div>
-      <div>
-        <h1 className="text-2xl leading-[1.35] font-extrabold tracking-[-0.02em] lg:text-[28px]">{test.title}</h1>
-        <p className="mt-1 text-[15px] leading-normal text-text-muted">{test.subtitle}</p>
-      </div>
-      <p className="leading-[1.7]">{test.intro}</p>
-      <dl className="grid grid-cols-3 rounded-xl bg-surface">
-        {facts.map(([term, value]) => (
-          <div key={term} className="px-3 py-2.5">
-            <dt className="text-[13px] leading-[1.4] text-text-muted">{term}</dt>
-            <dd className="text-[15px] leading-[1.4] font-bold tabular-nums">{value}</dd>
+    <div style={{ backgroundColor: COLORS[item.color] }}>
+      <SiteHeader />
+      <main>
+        <div className={`${COLUMN} pb-9 text-center`}>
+          <Face face={item.face} className="mx-auto w-[min(226px,58vw)]" />
+          <h1 className="font-title mt-3 text-[2.5rem]">{item.title}</h1>
+          <p className="mt-2 text-lg leading-[1.45] font-bold text-balance">{item.tagline}</p>
+          <ul className="mt-3 mb-5 flex justify-center gap-4 font-bold">
+            {kind.facts(item).map((fact) => (
+              <li key={fact}>{fact}</li>
+            ))}
+          </ul>
+          {kind.Start ? (
+            <kind.Start item={item} />
+          ) : (
+            <Link href={`/t/${item.slug}/play`} className={buttonClass("ink")}>
+              시작하기
+            </Link>
+          )}
+        </div>
+        <div className="rounded-t-[26px] bg-paper pt-8 pb-12">
+          <div className={COLUMN}>
+            <div className="flex flex-col gap-4 text-[1.0625rem] leading-[1.7]">
+              {item.about.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+            <AdSlot />
           </div>
-        ))}
-      </dl>
-      <h2 className="mt-1 text-sm leading-[1.4] font-bold text-text-muted">나올 수 있는 유형</h2>
-      <ul className="-mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1.5">
-        {results.map((result) => (
-          <li key={result.key} className="flex items-center gap-2 text-sm leading-[1.4] font-semibold">
-            <span aria-hidden="true" className="text-lg leading-none">
-              {result.emoji}
-            </span>
-            {result.title}
-          </li>
-        ))}
-      </ul>
-      <div className="mt-2">
-        <Suspense fallback={<StartButton slug={test.slug} />}>
-          <IntroStart slug={test.slug} results={results} />
-        </Suspense>
-      </div>
-      <Disclaimer />
-    </main>
+          <MoreItems except={item.slug} />
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

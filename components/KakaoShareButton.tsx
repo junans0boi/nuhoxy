@@ -1,9 +1,9 @@
 "use client";
 
 import Script from "next/script";
-import { KAKAO_BUTTON } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
 
-/** 카카오 JavaScript 키(D26). 비어 있으면 카카오 버튼과 SDK를 쓰지 않는다. 빌드 때 고정된다. */
+/** 카카오 JavaScript 키. 비어 있으면 카카오 버튼과 SDK를 쓰지 않는다. 빌드 때 고정된다. */
 export const KAKAO_JS_KEY = process.env.NEXT_PUBLIC_KAKAO_JS_KEY ?? "";
 
 /** 카카오 JS SDK. 버전을 올리면 integrity 값도 함께 바꾼다(`openssl dgst -sha384 -binary | openssl base64 -A`). */
@@ -41,9 +41,9 @@ export function KakaoShareButton({
   url,
   onShared,
   onFallback,
-  className = KAKAO_BUTTON,
+  className = buttonClass("kakao"),
 }: {
-  /** 공유할 주소. "/r/love/x"처럼 써도 된다. 카카오 앱 설정에 등록한 도메인이어야 한다. */
+  /** 공유할 주소. "/t/dopamine"처럼 써도 된다. 카카오 앱 설정에 등록한 도메인이어야 한다. */
   url: string;
   onShared?: () => void;
   onFallback: () => void;
@@ -75,7 +75,7 @@ export function KakaoShareButton({
         }}
       />
       <button type="button" onClick={share} className={className}>
-        카카오톡 공유
+        카톡으로 친구 시키기
       </button>
     </>
   );
