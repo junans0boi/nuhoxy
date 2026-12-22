@@ -3,7 +3,8 @@ export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || "너혹시";
 
 export const SITE_DESCRIPTION = "로그인 없이 1분이면 끝나는 가벼운 테스트 모음";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://nuhoxy.com").replace(/\/+$/, "");
+/** 기본값은 지금 운영하는 주소다. 아직 사지 않은 도메인을 쓰지 않는다. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://nuhoxy.kro.kr").replace(/\/+$/, "");
 
 /** 화면과 저장 이미지에 적는 짧은 주소 */
 export const SITE_HOST = SITE_URL.replace(/^https?:\/\//, "");
