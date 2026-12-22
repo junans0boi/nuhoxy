@@ -62,7 +62,7 @@ export default {
     {
       text: "집에 휴지가 딱 한 칸 남았다.",
       choices: [
-        { text: "마침 들어오는 사람에게 부탁한다", points: 2 },
+        { text: "나가기 싫어서 휴지도 배달시킨다", points: 2 },
         { text: "그럴 리 없다. 서른 개 쌓아 뒀다", points: 3 },
         { text: "내일 나갈 때 사기로 하고 버틴다", points: 1 },
         { text: "잘됐다. 사러 나간 김에 놀다 온다", points: 0 },
