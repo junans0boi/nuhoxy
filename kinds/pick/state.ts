@@ -18,16 +18,34 @@ const TAP_LOCK = 300;
 export const useDevice = (slug: string): Device =>
   parseDevice(useSyncExternalStore(subscribeDevice, () => readDevice(slug), () => null));
 
+const subscribeNever = () => () => {};
+/** 브라우저의 기록을 읽을 수 있게 됐는가. 서버가 그린 첫 그림에서는 false다. */
+export const useReady = (): boolean => useSyncExternalStore(subscribeNever, () => true, () => false);
+
 /** 이 탭에서 고르던 답 */
 export const useProgress = (key: string, choices: number): number[] =>
   parseAnswers(useSyncExternalStore(subscribe, () => readAnswers(key), () => null), Array<number>(QUESTIONS).fill(choices));
 
-/** 다음 문항으로. 문항마다 방문 기록이 쌓여 휴대폰의 뒤로 가기가 앞 문항으로 돌아간다. 나머지 쿼리는 둔다. */
-export function pushStep(index: number): void {
+/** 지금 주소에서 문항 번호만 바꾼 쿼리 */
+function stepQuery(index: number): string {
   const params = new URLSearchParams(window.location.search);
   params.set("q", String(index + 1));
-  window.history.pushState(null, "", `?${params}`);
+  return `?${params}`;
+}
+
+/**
+ * 다음 문항으로. 문항마다 방문 기록이 쌓여 휴대폰의 뒤로 가기가 앞 문항으로 돌아간다.
+ * 바로 앞 기록이 앞 문항이라는 표시를 같이 남긴다.
+ */
+export function pushStep(index: number): void {
+  window.history.pushState({ playStep: true }, "", stepQuery(index));
   window.scrollTo(0, 0);
+}
+
+/** 앞 문항으로. 풀던 자리로 바로 들어왔으면 앞 문항의 기록이 없어 문항 번호만 바꾼다. */
+export function goBack(index: number): void {
+  if ((window.history.state as { playStep?: boolean } | null)?.playStep) window.history.back();
+  else if (index > 0) window.history.replaceState(null, "", stepQuery(index - 1));
 }
 
 /**
