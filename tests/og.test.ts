@@ -1,19 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { LOCAL_TESTS } from "../content/tests/index.ts";
-import {
-  FORTUNE_CARD,
-  HOME_CARD,
-  MINORITY_CARD,
-  type OgCard,
-  ogText,
-  resultCard,
-  testCard,
-  TREE_CARD,
-} from "../lib/og/cards.ts";
-import { emojiFileName } from "../lib/og/emoji.ts";
-import { SITE_HOST, SITE_NAME } from "../lib/site.ts";
+import { itemFiles, readItem } from "../lib/content/files.ts";
+import { HOME_CARD, itemCard, type OgCard, ogText, resultCard } from "../lib/og/cards.ts";
+import { SITE_NAME } from "../lib/site.ts";
 
 /** OTF의 cmap 표에서 글꼴에 있는 코드 포인트를 읽는다(format 4, 12). */
 function fontCodePoints(file: string): Set<number> {
@@ -45,44 +35,22 @@ function fontCodePoints(file: string): Set<number> {
   return points;
 }
 
-const cards: OgCard[] = [
-  HOME_CARD,
-  TREE_CARD,
-  FORTUNE_CARD,
-  MINORITY_CARD,
-  ...LOCAL_TESTS.map(testCard),
-  ...LOCAL_TESTS.flatMap((item) => item.results.map((result) => resultCard(item, result))),
-];
+const items = await Promise.all(itemFiles().map(readItem));
+const cards: OgCard[] = [HOME_CARD, ...items.flatMap((item) => [itemCard(item), ...item.results.map((result) => resultCard(item, result))])];
 
+// 제목 글꼴에 없는 글자는 Pretendard로 그린다. 거기에도 없으면 생성기가 외부에서 글꼴을 받는다.
 test("OG 이미지의 모든 글자가 로컬 글꼴에 있다(외부 글꼴 요청 없음)", () => {
-  for (const weight of ["SemiBold", "Bold", "ExtraBold"]) {
-    const points = fontCodePoints(`node_modules/pretendard/dist/public/static/Pretendard-${weight}.otf`);
-    assert.ok(points.has("가".codePointAt(0)!));
-    for (const card of cards) {
-      for (const text of [card.eyebrow, card.title, card.line, SITE_NAME, SITE_HOST]) {
-        for (const char of ogText(text)) {
-          assert.ok(points.has(char.codePointAt(0)!), `${weight}에 없는 글자 ${JSON.stringify(char)}: ${text}`);
-        }
-      }
-    }
+  const points = fontCodePoints("node_modules/pretendard/dist/public/static/Pretendard-ExtraBold.otf");
+  assert.ok(points.has("가".codePointAt(0)!));
+  for (const text of [SITE_NAME, ...cards.flatMap((card) => [card.title, card.line])]) {
+    for (const char of ogText(text)) assert.ok(points.has(char.codePointAt(0)!), `없는 글자 ${JSON.stringify(char)}: ${text}`);
   }
 });
 
-test("글자를 걸러 내도 로컬 콘텐츠의 문구는 그대로다", () => {
-  for (const card of cards) {
-    for (const text of [card.eyebrow, card.title, card.line]) {
-      assert.equal(ogText(text), text.normalize("NFC").trim(), text);
-    }
-  }
+test("글자를 걸러 내도 콘텐츠의 글은 그대로다", () => {
+  for (const text of cards.flatMap((card) => [card.title, card.line])) assert.equal(ogText(text), text.normalize("NFC").trim());
 });
 
 test("이모지와 지원하지 않는 글자는 뺀다", () => {
   assert.equal(ogText("연애 💘 유형 👩‍👩‍👧 テスト\n끝"), "연애 유형 끝");
-});
-
-test("이모지 그림 파일 이름은 Twemoji 규칙을 따른다", () => {
-  assert.equal(emojiFileName("⚡"), "26a1.svg");
-  assert.equal(emojiFileName("⚖️"), "2696.svg", "ZWJ가 없으면 FE0F를 뺀다");
-  assert.equal(emojiFileName("🗂️"), "1f5c2.svg");
-  assert.equal(emojiFileName("👩‍❤️‍👨"), "1f469-200d-2764-fe0f-200d-1f468.svg", "ZWJ 묶음은 FE0F를 둔다");
 });

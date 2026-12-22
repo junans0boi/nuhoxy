@@ -1,4 +1,4 @@
-/** KST 하루 단위 요청 제한 (D18, D23). */
+/** KST 하루 단위 요청 제한. */
 import { kstDate } from "../time.ts";
 import { type Db, ensureSchema, getDb } from "./db.ts";
 import { ApiError } from "./http.ts";
@@ -15,7 +15,7 @@ const DDL = `
 `;
 
 export interface DailyLimit {
-  /** 기능 이름. 예: "tree:create" */
+  /** 기능 이름. 예: "track" */
   scope: string;
   /** 제한 대상. 보통 IP 해시 (원문 IP를 넣지 않는다) */
   key: string;
@@ -39,10 +39,7 @@ export function consumeDaily(db: Db, { scope, key, limit, now }: DailyLimit): bo
   return row !== undefined;
 }
 
-/**
- * 요청 IP의 오늘 몫을 쓰고, 넘으면 429를 던진다.
- * 입력 검증 뒤에 부르고, 저장과 함께 transaction() 안에서 부르면 저장 실패 때 몫이 돌아온다.
- */
+/** 요청 IP의 오늘 몫을 쓰고, 넘으면 429를 던진다. 입력 검증 뒤에 부른다. */
 export function enforceIpLimit(
   request: Request,
   scope: string,

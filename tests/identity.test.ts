@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clientIp, clientIpHash, hashIp, newToken, sha256, tokenMatches } from "../lib/server/identity.ts";
+import { clientIp, clientIpHash, hashIp } from "../lib/server/identity.ts";
 
 const request = (headers: Record<string, string>) => new Request("http://localhost/", { headers });
 
@@ -34,12 +34,4 @@ test("운영에서 비밀값이 없으면 실패한다", () => {
   env.NODE_ENV = "production";
   assert.throws(() => hashIp("203.0.113.7"));
   env.NODE_ENV = before;
-});
-
-test("토큰 확인", () => {
-  const token = newToken();
-  assert.equal(token.length, 43);
-  assert.ok(tokenMatches(token, sha256(token)));
-  assert.ok(!tokenMatches(newToken(), sha256(token)));
-  assert.ok(!tokenMatches(undefined, sha256(token)));
 });

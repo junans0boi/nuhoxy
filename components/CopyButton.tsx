@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FIELD, SECONDARY_BUTTON } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
 import { copyText } from "@/lib/share/clipboard";
 
 /**
@@ -10,7 +10,7 @@ import { copyText } from "@/lib/share/clipboard";
 export function CopyButton({
   text,
   label = "링크 복사",
-  className = SECONDARY_BUTTON,
+  className = buttonClass("soft"),
   onCopy,
 }: {
   /** 복사할 글. "/"로 시작하면 현재 사이트 주소를 붙인다. */
@@ -39,13 +39,13 @@ export function CopyButton({
         <span aria-live="polite">{state === "copied" ? "복사했어요" : label}</span>
       </button>
       {state === "manual" && (
-        <label className="mt-2 block text-xs text-text-muted">
+        <label className="mt-2 block text-sm text-muted">
           길게 눌러 복사해 주세요
           <input
             readOnly
             value={value}
             onFocus={(event) => event.target.select()}
-            className={`mt-1 ${FIELD}`}
+            className="mt-1 min-h-12 w-full rounded-[14px] border border-muted bg-paper px-3.5 text-base text-ink"
           />
         </label>
       )}

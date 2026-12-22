@@ -5,7 +5,7 @@ import { OPERATOR, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "소개",
-  description: "너혹시와 운영자 소개",
+  description: "사이트와 운영자 소개",
   path: "/about",
   image: "/opengraph-image",
 });
@@ -14,11 +14,10 @@ export default function AboutPage() {
   return (
     <PolicyPage title="소개">
       <p>
-        {SITE_NAME}(Nuhoxy)는 가볍게 해 보고 친구에게 보여 주는 테스트와 시즌 콘텐츠를 모은 사이트입니다. 로그인
-        없이 이용합니다.
+        여기는 가볍게 해 보고 친구에게 보내는 테스트를 모은 사이트, {SITE_NAME}입니다. 로그인도 앱 설치도 없습니다.
       </p>
       <p>
-        테스트와 운세 결과는 재미를 위한 것이며 의학적·심리학적 진단이나 예측이 아닙니다. 문항과 결과 문구는 직접
+        테스트 결과는 재미를 위한 것이며 의학적·심리학적 진단이 아닙니다. 문항과 결과 문구는 직접
         작성합니다.
       </p>
 

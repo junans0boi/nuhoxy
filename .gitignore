@@ -34,9 +34,6 @@ yarn-error.log*
 .env*
 !.env.example
 
-# Notion 캐시(빌드 전에 생성)
-/.notion-cache.json
-
 # SQLite data (DATA_DIR)
 /data/
 

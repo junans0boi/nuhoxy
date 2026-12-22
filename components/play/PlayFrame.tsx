@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { COLUMN, TEXT_BUTTON } from "@/components/ui";
+import { COLORS, type ColorKey } from "@/lib/content/types";
+
+/**
+ * 문항 화면의 틀: 콘텐츠 색 바탕, 이전·몇 번째·나가기, 칸으로 나뉜 진행 막대.
+ * 사이트 머리막대, 푸터, 광고가 없다.
+ */
+export function PlayFrame({
+  slug,
+  color,
+  index,
+  total,
+  onBack,
+  children,
+}: {
+  slug: string;
+  color: ColorKey;
+  /** 지금 문항(0부터) */
+  index: number;
+  total: number;
+  onBack: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <main className="min-h-dvh pb-8" style={{ backgroundColor: COLORS[color] }}>
+      <div className={COLUMN}>
+        <div className="grid min-h-[52px] grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <button type="button" onClick={onBack} disabled={index === 0} className={`${TEXT_BUTTON} -ml-1 justify-self-start`}>
+            이전
+          </button>
+          <span aria-hidden="true" className="font-extrabold tabular-nums">
+            {index + 1} / {total}
+          </span>
+          <Link href={`/t/${slug}`} className={`${TEXT_BUTTON} -mr-1 justify-self-end`}>
+            나가기
+          </Link>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="진행"
+          aria-valuemin={1}
+          aria-valuemax={total}
+          aria-valuenow={index + 1}
+          aria-valuetext={`${total}문항 중 ${index + 1}번째`}
+          className="flex gap-1"
+        >
+          {Array.from({ length: total }, (_, i) => (
+            <span key={i} className={`h-[7px] flex-1 rounded-full ${i <= index ? "bg-ink" : "bg-ink/15"}`} />
+          ))}
+        </div>
+        {children}
+      </div>
+    </main>
+  );
+}
