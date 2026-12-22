@@ -21,7 +21,7 @@ export function ResultScreen({
   item: Item;
   result: Result;
   /** 결과 이름 위의 짧은 글. 예: "5단계 중 3단계" */
-  label?: string;
+  label?: React.ReactNode;
   /** 해설 아래, 광고 위에 넣는 형식별 내용(채점표, 해설 등) */
   children?: React.ReactNode;
 }) {
