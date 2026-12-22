@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AdSlot } from "@/components/AdSlot";
-import { Disclaimer } from "@/components/tests/Disclaimer";
 import { ResultView, ResultViewWithFriend } from "@/components/tests/ResultView";
 import { pageMetadata } from "@/lib/share/metadata";
+import { isLaunched } from "@/lib/launch";
 import { getTest, getTests } from "@/lib/tests/catalog";
+import { EXTRA_ITEMS, testMeta, toHubItems } from "@/lib/tests/hub";
 
 export const dynamicParams = false;
 
@@ -40,21 +39,20 @@ export default async function ResultPage({ params }: PageProps<"/r/[slug]/[resul
     slug: test.slug,
     testTitle: test.title,
     result,
-    results: test.results.map(({ key, title, emoji }) => ({ key, title, emoji })),
+    results: test.results.map(({ key, title, emoji, color }) => ({ key, title, emoji, color })),
+    others: toHubItems(
+      getTests(),
+      EXTRA_ITEMS.filter((item) => isLaunched(item.key)),
+    ).filter((item) => item.href !== `/t/${test.slug}`),
+    meta: testMeta(test.questions.length),
   };
 
+  // 내 결과인지(방금 끝냈는지)는 브라우저만 안다. 서버는 친구 결과 모양으로 그린다.
   return (
-    <main className="mx-auto min-h-[80dvh] max-w-md px-5 py-6 [word-break:keep-all]">
+    <main className="min-h-[80dvh]">
       <Suspense key={`${test.slug}/${result.key}`} fallback={<ResultView {...props} />}>
         <ResultViewWithFriend {...props} />
       </Suspense>
-      <div className="mt-6">
-        <Disclaimer />
-      </div>
-      <AdSlot />
-      <Link href="/" className="mt-6 flex min-h-12 items-center justify-center text-sm text-text-muted underline">
-        다른 테스트 보러 가기
-      </Link>
     </main>
   );
 }
