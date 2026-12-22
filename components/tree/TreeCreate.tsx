@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { LetterLinkShare, LinkBox } from "@/components/tree/LinkShare";
 import { PRIMARY_BUTTON } from "@/components/ui";
-import { ErrorText, INPUT, PANEL } from "@/components/tree/ui";
+import { ErrorText, HINT, INPUT, PANEL, PANEL_TITLE } from "@/components/tree/ui";
 import { track } from "@/lib/analytics/track";
 import { errorMessage, treeFetch } from "@/lib/tree/client";
 import { charCount, NICKNAME_MAX } from "@/lib/tree/shared";
@@ -35,12 +35,13 @@ export function TreeCreate() {
   if (created) {
     const ownPath = `/tree/${created.id}/own#k=${created.key}`;
     return (
-      <div className="mt-8 flex flex-col gap-4">
-        <h2 className="text-2xl font-extrabold">트리가 생겼어요 🎄</h2>
+      <div className="mt-10 flex flex-col gap-3 border-t border-border pt-8">
+        <h2 className="mb-1 text-2xl leading-[1.35] font-extrabold tracking-[-0.02em]">트리가 생겼어요 🎄</h2>
 
-        <section className={`${PANEL} border-danger!`}>
-          <h3 className="font-extrabold">1. 내 비공개 링크부터 보관하세요</h3>
-          <p className="mt-2 mb-3 text-sm text-text-muted">
+        {/* 잃어버리면 되찾을 수 없으므로 검은 선으로 가장 먼저 눈에 띄게 한다. */}
+        <section className={`${PANEL} border-text-primary!`}>
+          <h3 className={PANEL_TITLE}>1. 내 비공개 링크부터 보관하세요</h3>
+          <p className={`${HINT} mt-1.5 mb-4`}>
             편지는 이 링크로만 열 수 있어요. 잃어버리면 되찾을 수 없어요. 메모장이나 나와의 채팅에 붙여 두고,
             다른 사람에게는 보내지 마세요.
           </p>
@@ -48,13 +49,13 @@ export function TreeCreate() {
         </section>
 
         <section className={PANEL}>
-          <h3 className="font-extrabold">2. 친구에게 편지 링크를 보내세요</h3>
-          <p className="mt-2 mb-3 text-sm text-text-muted">카톡이나 스토리 링크 스티커에 붙여 주세요.</p>
+          <h3 className={PANEL_TITLE}>2. 친구에게 편지 링크를 보내세요</h3>
+          <p className={`${HINT} mt-1.5 mb-4`}>카톡이나 스토리 링크 스티커에 붙여 주세요.</p>
           <LetterLinkShare treeId={created.id} />
         </section>
 
         {/* 광고 스크립트가 남지 않도록 문서를 새로 여는 링크를 쓴다. */}
-        <a href={ownPath} className={PRIMARY_BUTTON}>
+        <a href={ownPath} className={`${PRIMARY_BUTTON} mt-3`}>
           내 트리 열기
         </a>
       </div>
@@ -62,7 +63,7 @@ export function TreeCreate() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-8">
+    <form onSubmit={submit} className="mt-10 border-t border-border pt-8">
       <label className="block font-bold">
         내 닉네임
         <input
@@ -73,7 +74,7 @@ export function TreeCreate() {
           className={INPUT}
         />
       </label>
-      <p className={`mt-1 text-right text-xs tabular-nums ${length > NICKNAME_MAX ? "text-danger" : "text-text-muted"}`}>
+      <p className={`mt-1.5 text-right text-[13px] tabular-nums ${length > NICKNAME_MAX ? "font-bold text-danger" : "text-text-muted"}`}>
         {length}/{NICKNAME_MAX}
       </p>
       <button

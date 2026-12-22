@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { EmojiTile } from "@/components/EmojiTile";
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui";
 import { ErrorText, INPUT } from "@/components/tree/ui";
 import { errorMessage } from "@/lib/tree/client";
@@ -10,9 +11,9 @@ const EMPTY: LetterInput = { nickname: "", body: "", ornament: "star" };
 
 function Counter({ length, max, hint }: { length: number; max: number; hint?: string }) {
   return (
-    <p className="mt-1 flex justify-between gap-2 text-xs text-text-muted">
+    <p className="mt-1.5 flex justify-between gap-2 text-[13px] leading-[1.5] text-text-muted">
       <span>{hint}</span>
-      <span className={`shrink-0 tabular-nums ${length > max ? "text-danger" : ""}`}>
+      <span className={`shrink-0 tabular-nums ${length > max ? "font-bold text-danger" : ""}`}>
         {length}/{max}
       </span>
     </p>
@@ -54,7 +55,7 @@ export function LetterForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3">
+    <form onSubmit={submit} className="flex flex-col gap-5">
       <div>
         <label className="block font-bold">
           보내는 사람 닉네임
@@ -90,7 +91,7 @@ export function LetterForm({
           {ORNAMENTS.map((item) => (
             <label
               key={item.id}
-              className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-xl border border-border bg-bg transition-colors duration-[120ms] hover:bg-surface has-checked:border-text-primary has-checked:ring-1 has-checked:ring-text-primary has-checked:bg-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-text-primary"
+              className="flex min-h-[88px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-border bg-bg py-2.5 transition-colors duration-[120ms] hover:border-border-strong hover:bg-surface has-checked:border-text-primary has-checked:ring-1 has-checked:ring-text-primary has-checked:hover:bg-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-text-primary"
             >
               <input
                 type="radio"
@@ -98,25 +99,27 @@ export function LetterForm({
                 value={item.id}
                 checked={letter.ornament === item.id}
                 onChange={() => setLetter({ ...letter, ornament: item.id })}
-                className="sr-only"
+                className="peer sr-only"
               />
-              <span className="text-2xl" aria-hidden="true">
-                {item.emoji}
+              <EmojiTile emoji={item.emoji} size={40} />
+              <span className="text-[13px] font-semibold text-text-muted peer-checked:font-bold peer-checked:text-text-primary">
+                {item.label}
               </span>
-              <span className="text-xs text-text-muted">{item.label}</span>
             </label>
           ))}
         </div>
       </fieldset>
 
-      <button type="submit" disabled={busy || !valid} className={PRIMARY_BUTTON}>
-        {busy ? "저장 중…" : submitLabel}
-      </button>
-      {onCancel && (
-        <button type="button" onClick={onCancel} className={SECONDARY_BUTTON}>
-          취소
+      <div className="flex flex-col gap-2">
+        <button type="submit" disabled={busy || !valid} className={PRIMARY_BUTTON}>
+          {busy ? "저장 중…" : submitLabel}
         </button>
-      )}
+        {onCancel && (
+          <button type="button" onClick={onCancel} className={SECONDARY_BUTTON}>
+            취소
+          </button>
+        )}
+      </div>
       {error && <ErrorText>{error}</ErrorText>}
     </form>
   );

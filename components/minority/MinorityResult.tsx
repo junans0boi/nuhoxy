@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AdSlot } from "@/components/AdSlot";
-import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui";
+import { buttonClass, SECONDARY_BUTTON } from "@/components/ui";
 import { mixWithWhite, RESULT_CARD_MIX } from "@/lib/color";
 import { ShareActions } from "@/components/ShareActions";
 import { MINORITY_QUESTIONS } from "@/content/minority";
@@ -32,6 +32,43 @@ function verdict({ percent, minority }: QuestionReport): string {
 }
 
 const noSubscribe = () => () => {};
+
+function OtherTestsLink() {
+  return (
+    <Link
+      href="/"
+      className="inline-flex min-h-11 items-center rounded text-[15px] font-bold underline underline-offset-4 transition-colors duration-[120ms] hover:text-text-muted"
+    >
+      다른 테스트 보러 가기
+    </Link>
+  );
+}
+
+/** 한 단(모바일, 불러오는 중·오류) */
+const COLUMN = "mx-auto max-w-[640px] px-5 pt-6 pb-12 lg:px-0 lg:pt-10";
+
+/** 내가 고른 쪽은 짙은 회색, 다른 쪽은 옅은 회색 막대. 비율은 숫자로도 적는다. */
+function OptionBar({ option, percent, mine }: { option: string; percent: number | null; mine: boolean }) {
+  return (
+    <li>
+      <div className="flex items-baseline justify-between gap-3 text-[15px] leading-[1.45]">
+        <span className={mine ? "font-bold" : ""}>
+          {option}
+          {mine && <span className="ml-2 text-[13px] font-bold text-text-muted">내 선택</span>}
+        </span>
+        {percent !== null && <span className="shrink-0 font-bold tabular-nums">{percent}%</span>}
+      </div>
+      {percent !== null && (
+        <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface">
+          <div
+            className={`h-full rounded-full ${mine ? "bg-text-muted" : "bg-border-strong"}`}
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+      )}
+    </li>
+  );
+}
 
 /** 지금 문항의 답만 골라낸다. 문항이 바뀌기 전에 저장한 답의 남은 키 때문에 서버가 거절하지 않게 한다. */
 function parseChoices(raw: string): Choices | null {
@@ -74,16 +111,20 @@ function Result({ choices }: { choices: Choices }) {
 
   if (!state) {
     return (
-      <p role="status" className="py-24 text-center text-text-muted">
-        투표를 모아 보는 중…
-      </p>
+      <div className={COLUMN}>
+        <p role="status" className="py-24 text-center text-text-muted">
+          투표를 모아 보는 중…
+        </p>
+      </div>
     );
   }
 
   if ("error" in state) {
     return (
-      <div className="flex flex-col gap-4 py-16 text-center">
-        <p role="alert">{state.error}</p>
+      <div className={`${COLUMN} flex flex-col gap-4 py-16 text-center`}>
+        <p role="alert" className="leading-[1.7]">
+          {state.error}
+        </p>
         {/* 요청 제한(429)은 내일까지 풀리지 않고, 잘못된 답(400)은 다시 보내도 같으므로 재시도를 주지 않는다. */}
         {state.status === 400 ? (
           <Link href="/t/minority/play" className={SECONDARY_BUTTON}>
@@ -101,6 +142,9 @@ function Result({ choices }: { choices: Choices }) {
             다시 시도
           </button>
         ) : null}
+        <p>
+          <OtherTestsLink />
+        </p>
       </div>
     );
   }
@@ -112,92 +156,86 @@ function Result({ choices }: { choices: Choices }) {
       ? `문항마다 ${MIN_VOTES}표가 모이면 공개돼요. 나중에 다시 하면 그때까지 모인 표로 계산해요.`
       : `비율이 공개된 ${eligible}문항 중 ${minority}문항에서 소수파`;
 
+  // 결과 화면과 같은 짜임: PC는 왼쪽 카드, 오른쪽 문항별 비율과 공유. 모바일은 한 단
   return (
-    <>
+    <div className="mx-auto max-w-[640px] animate-fade px-5 pt-6 pb-12 lg:grid lg:max-w-[1040px] lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-14 lg:px-8 lg:pt-9">
       <article
-        className="animate-lift rounded-2xl px-5 py-8 text-center"
+        className="animate-lift rounded-[18px] px-6 py-9 text-center lg:sticky lg:top-[100px]"
         style={{ backgroundColor: mixWithWhite(COLOR, RESULT_CARD_MIX) }}
       >
-        <p className="text-sm text-text-muted">소수파 밸런스게임</p>
-        <p className="mt-4 text-7xl" aria-hidden>
+        <p className="text-sm font-semibold text-text-muted">소수파 밸런스게임</p>
+        <span
+          aria-hidden
+          className="mx-auto mt-5 grid size-[104px] place-items-center rounded-[28px] bg-bg text-[56px] leading-none"
+        >
           ⚖️
-        </p>
-        <h1 className="mt-4 text-3xl font-extrabold">{title}</h1>
-        <p className="mt-3 text-sm text-text-muted">{detail}</p>
-        <p className="mt-5 text-lg font-extrabold">“{comment(index)}”</p>
+        </span>
+        <h1 className="mt-5 text-[28px] leading-[1.3] font-extrabold tracking-[-0.025em] tabular-nums">{title}</h1>
+        <p className="mt-3 text-[15px] leading-[1.6] text-text-muted">{detail}</p>
+        <p className="mt-5 text-[17px] leading-[1.55] font-bold">“{comment(index)}”</p>
       </article>
 
-      {changed > 0 && (
-        <p className="mt-3 text-center text-sm text-text-muted">
-          바꾼 답 {changed}개는 집계에 반영되지 않아요. 처음 고른 답이 남아 있어요.
+      <div className="mt-8 lg:mt-0 lg:max-w-[560px]">
+        {changed > 0 && (
+          <p className="mb-4 rounded-xl bg-surface px-4 py-3 text-sm leading-[1.6] text-text-muted">
+            바꾼 답 {changed}개는 집계에 반영되지 않아요. 처음 고른 답이 남아 있어요.
+          </p>
+        )}
+
+        <ol className="divide-y divide-border border-y border-border">
+          {MINORITY_QUESTIONS.map((question, i) => {
+            const report = questions.find((item) => item.id === question.id);
+            if (!report) return null;
+            return (
+              <li key={question.id} className="py-4">
+                <p className="text-[15px] leading-[1.5] font-semibold">
+                  <span className="text-text-muted tabular-nums">{i + 1}.</span> {question.text}
+                </p>
+                <ul className="mt-3 flex flex-col gap-2.5">
+                  {question.options.map((option, side) => (
+                    <OptionBar
+                      key={option}
+                      option={option}
+                      percent={report.percent ? report.percent[side] : null}
+                      mine={choices[question.id] === side}
+                    />
+                  ))}
+                </ul>
+                <p className="mt-2 text-right text-[13px] font-semibold text-text-muted">{verdict(report)}</p>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="mt-3 text-[13px] leading-[1.6] text-text-muted">
+          비율은 이 게임에 지금까지 투표한 사람 기준이에요. {MIN_VOTES}표 미만 문항은 지수에서 빠져요.
         </p>
-      )}
 
-      <ol className="mt-6 flex flex-col gap-3">
-        {MINORITY_QUESTIONS.map((question, i) => {
-          const report = questions.find((item) => item.id === question.id);
-          if (!report) return null;
-          return (
-            <li key={question.id} className="rounded-lg border border-border p-4">
-              <p className="text-sm text-text-muted">
-                {i + 1}. {question.text}
-              </p>
-              <ul className="mt-2 flex flex-col gap-2">
-                {question.options.map((option, side) => {
-                  const mine = choices[question.id] === side;
-                  return (
-                    <li key={option} className="relative overflow-hidden rounded-lg bg-surface px-3 py-2">
-                      {report.percent && (
-                        <span
-                          aria-hidden
-                          className={`absolute inset-y-0 left-0 ${mine ? "bg-border-strong" : "bg-border"}`}
-                          style={{ width: `${report.percent[side]}%` }}
-                        />
-                      )}
-                      <span className="relative flex items-center justify-between gap-3 text-sm">
-                        <span className={mine ? "font-extrabold" : ""}>
-                          {option}
-                          {mine && <span className="ml-2 text-xs font-bold text-text-muted">내 선택</span>}
-                        </span>
-                        {report.percent && <span className="font-bold tabular-nums">{report.percent[side]}%</span>}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="mt-2 text-right text-xs text-text-muted">
-                {verdict(report)}
-              </p>
-            </li>
-          );
-        })}
-      </ol>
-      <p className="mt-3 text-center text-xs leading-5 text-text-muted">
-        비율은 이 게임에 지금까지 투표한 사람 기준이에요. {MIN_VOTES}표 미만 문항은 지수에서 빠져요.
-      </p>
-
-      <div className="mt-6 flex flex-col gap-3">
-        <ShareActions
-          slug="minority"
-          shareUrl="/t/minority"
-          shareText={index === null ? "너는 어느 쪽 고를래?" : `내 소수파 지수 ${index}%. 너는 정상이야?`}
-          fileName="nuhoxy-minority"
-          card={{
-            eyebrow: "소수파 밸런스게임",
-            emoji: "⚖️",
-            title,
-            score: index === null ? undefined : detail,
-            description: index === null ? "너는 어느 쪽을 고를래?" : undefined,
-            punchline: comment(index),
-            color: COLOR,
-          }}
-        />
-        <Link href="/t/minority/play" className={SECONDARY_BUTTON}>
-          다시 하기
-        </Link>
+        <div className="mt-7 flex flex-col gap-3">
+          <ShareActions
+            slug="minority"
+            shareUrl="/t/minority"
+            shareText={index === null ? "너는 어느 쪽 고를래?" : `내 소수파 지수 ${index}%. 너는 정상이야?`}
+            fileName="nuhoxy-minority"
+            card={{
+              eyebrow: "소수파 밸런스게임",
+              emoji: "⚖️",
+              title,
+              score: index === null ? undefined : detail,
+              description: index === null ? "너는 어느 쪽을 고를래?" : undefined,
+              punchline: comment(index),
+              color: COLOR,
+            }}
+          />
+          <Link href="/t/minority/play" className={SECONDARY_BUTTON}>
+            다시 하기
+          </Link>
+        </div>
+        <p className="mt-4">
+          <OtherTestsLink />
+        </p>
+        <AdSlot />
       </div>
-      <AdSlot />
-    </>
+    </div>
   );
 }
 
@@ -210,11 +248,14 @@ export function MinorityResult() {
   if (raw === undefined) return null;
   if (!choices) {
     return (
-      <div className="py-16 text-center">
-        <h1 className="mb-6 text-2xl font-extrabold">아직 고른 답이 없어요</h1>
-        <Link href="/t/minority" className={PRIMARY_BUTTON}>
+      <div className={`${COLUMN} py-16 text-center`}>
+        <h1 className="mb-6 text-2xl leading-[1.35] font-extrabold tracking-[-0.02em]">아직 고른 답이 없어요</h1>
+        <Link href="/t/minority" className={`${buttonClass("primary", { block: false })} min-w-[200px]`}>
           나도 해보기
         </Link>
+        <p className="mt-4">
+          <OtherTestsLink />
+        </p>
       </div>
     );
   }

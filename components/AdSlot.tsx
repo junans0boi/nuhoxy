@@ -49,8 +49,9 @@ export function AdSlot() {
 
   return (
     <aside aria-label="광고" className="my-16 w-full">
-      <p className="mb-1 text-center text-[11px] text-text-muted">광고</p>
-      <div className="h-[250px] w-full overflow-hidden">
+      <p className="mb-1.5 text-[13px] font-semibold text-text-muted">광고</p>
+      {/* 광고가 늦게 오거나 비어도 자리가 보이도록 보조 면과 선을 깐다. */}
+      <div className="h-[250px] w-full overflow-hidden rounded-xl border border-border bg-surface">
         <Unit key={pathname} />
       </div>
       <Script
