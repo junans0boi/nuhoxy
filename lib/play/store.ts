@@ -1,48 +1,19 @@
 /**
  * 푸는 중인 답과 방금 나온 결과를 이 탭에만 둔다(sessionStorage). 서버로 보내지 않는다.
- * 저장소가 막힌 브라우저에서도 화면을 옮겨 다니는 동안은 메모리로 유지된다.
+ * 끝낸 결과의 key는 보관함(saved.ts)에도 남는다.
  */
 import type { Reason } from "../content/score.ts";
+import { addSaved } from "./saved.ts";
+import { parse, read as readFrom, write as writeTo } from "./storage.ts";
 
-const memory = new Map<string, string>();
-const listeners = new Set<() => void>();
+/** useSyncExternalStore용. 아래 raw 값들이 바뀌면 부른다. */
+export { subscribe } from "./storage.ts";
 
 const answersKey = (slug: string) => `play:answers:${slug}`;
 const outcomeKey = (slug: string) => `play:outcome:${slug}`;
 
-function read(key: string): string | null {
-  try {
-    return sessionStorage.getItem(key) ?? memory.get(key) ?? null;
-  } catch {
-    return memory.get(key) ?? null;
-  }
-}
-
-function write(key: string, value: string | null): void {
-  if (value === null) memory.delete(key);
-  else memory.set(key, value);
-  try {
-    if (value === null) sessionStorage.removeItem(key);
-    else sessionStorage.setItem(key, value);
-  } catch {
-    // 메모리만 쓴다.
-  }
-  listeners.forEach((listener) => listener());
-}
-
-/** useSyncExternalStore용. 아래 raw 값들이 바뀌면 부른다. */
-export function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-function parse(raw: string | null): unknown {
-  try {
-    return JSON.parse(raw ?? "null");
-  } catch {
-    return null;
-  }
-}
+const read = (key: string) => readFrom("sessionStorage", key);
+const write = (key: string, value: string | null) => writeTo("sessionStorage", key, value);
 
 export const readAnswers = (slug: string): string | null => read(answersKey(slug));
 
@@ -79,7 +50,15 @@ export function parseOutcome(raw: string | null): Outcome | null {
   return { key: value.key, ...(complete && { reason }) };
 }
 
-/** 콘텐츠를 끝냈을 때 모든 형식이 이 함수를 거친다. */
-export const saveOutcome = (slug: string, outcome: Outcome): void => write(outcomeKey(slug), JSON.stringify(outcome));
+/** 콘텐츠를 끝냈을 때 모든 형식이 이 함수를 거친다. 보관함에는 결과 key와 날짜만 남는다. */
+export function saveOutcome(slug: string, outcome: Outcome): void {
+  write(outcomeKey(slug), JSON.stringify(outcome));
+  addSaved(slug, outcome.key);
+}
+
+/** 보관함에서 고른 결과를 내 결과로 연다. 방금 나온 바로 그 결과면 이유까지 남아 있으므로 그대로 둔다. */
+export function reopenOutcome(slug: string, key: string): void {
+  if (parseOutcome(readOutcome(slug))?.key !== key) write(outcomeKey(slug), JSON.stringify({ key } satisfies Outcome));
+}
 
 export const clearOutcome = (slug: string): void => write(outcomeKey(slug), null);

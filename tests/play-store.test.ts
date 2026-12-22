@@ -27,8 +27,8 @@ test("깨진 결과는 없는 것으로 본다", () => {
   for (const broken of [null, "{", '{"key":1}', "[]"]) assert.equal(parseOutcome(broken), null);
 });
 
-// Node에는 sessionStorage가 없으니 저장소가 막힌 브라우저와 같다.
 test("저장소가 막혀도 메모리로 이어지고, 바뀌면 알린다", () => {
+  for (const name of ["sessionStorage", "localStorage"]) Object.defineProperty(globalThis, name, { value: undefined, configurable: true });
   let calls = 0;
   const unsubscribe = subscribe(() => calls++);
   saveAnswers("a", [1, 2]);
@@ -38,8 +38,8 @@ test("저장소가 막혀도 메모리로 이어지고, 바뀌면 알린다", ()
   clearAnswers("a");
   assert.equal(readAnswers("a"), null);
   assert.equal(parseOutcome(readOutcome("a"))?.key, "r1", "답을 지워도 결과는 남는다");
-  assert.equal(calls, 3);
+  assert.equal(calls, 4, "답, 결과, 보관함, 답 지우기");
   unsubscribe();
   saveAnswers("a", [0]);
-  assert.equal(calls, 3);
+  assert.equal(calls, 4);
 });
