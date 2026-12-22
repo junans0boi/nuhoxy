@@ -14,6 +14,8 @@ export interface FriendLink {
   slug: string;
   /** 결과 key 또는 맞히기 코드. 내 것인지 견줄 때만 쓰고 보내지 않는다. */
   mark: string;
+  /** 모의고사 결과 링크에 적힌 맞힌 개수 */
+  score?: number;
 }
 
 /** 공유되는 주소인지 본다. 아니면 null */
@@ -22,7 +24,8 @@ export function parseSharedLink(pathname: string, search: string): FriendLink | 
   if (root !== "t" || !slug || !SLUG.test(slug)) return null;
   const params = new URLSearchParams(search);
   const mark = page === "r" && key ? params.get("s") || key : page === "play" ? params.get("s") || params.get("p") : null;
-  return mark ? { slug, mark } : null;
+  const n = page === "r" ? params.get("n") : null;
+  return mark ? { slug, mark, ...(n && /^\d{1,2}$/.test(n) && { score: Number(n) }) } : null;
 }
 
 /** 이 브라우저에 남은 기록. 저장소에서 읽은 값 그대로 */
@@ -35,12 +38,14 @@ export interface OwnRecords {
   device: string | null;
 }
 
-/** 내가 받은 결과이거나 내가 만든 문제, 채점표인가 */
-export function isOwn({ slug, mark }: FriendLink, { outcome, saved, device }: OwnRecords): boolean {
+/** 내가 받은 결과이거나 내가 만든 문제, 채점표인가. 등급이 같아도 링크의 개수가 내 개수와 다르면 친구 것이다. */
+export function isOwn({ slug, mark, score }: FriendLink, { outcome, saved, device }: OwnRecords): boolean {
   const { quizzes, sheets } = parseDevice(device);
+  // 화면과 같이 이 탭의 결과를 먼저 보고, 없으면 보관함을 본다.
+  const current = parseOutcome(outcome);
+  const mine = current?.key === mark ? current : parseSaved(saved).find((entry) => entry.slug === slug && entry.key === mark);
   return (
-    parseOutcome(outcome)?.key === mark ||
-    parseSaved(saved).some((entry) => entry.slug === slug && entry.key === mark) ||
+    (mine !== undefined && (score === undefined || score === mine.score)) ||
     quizzes.includes(mark) ||
     sheets.includes(mark)
   );

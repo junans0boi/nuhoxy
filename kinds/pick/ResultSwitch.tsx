@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { buttonClass } from "@/components/ui";
 import type { CardSpec } from "@/lib/card/layout";
 import { countHits, decodeSheet } from "@/lib/pick/code";
@@ -47,13 +48,27 @@ export function ResultSwitch({
   /** 결과 글 */
   children: React.ReactNode;
 }) {
-  const { code, sheet, handover } = useSheet(item, results, resultKey);
+  const { code, sheet, role, handover } = useSheet(item, results, resultKey);
+  const panel = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+
+  // 버튼을 눌러 그 자리에서 화면이 바뀌면 누른 버튼이 사라진다. 바뀐 내용으로 초점을 옮겨 이어서 읽게 한다.
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    panel.current?.focus({ preventScroll: true });
+  }, [code, role, handover]);
+  const onMove = () => {
+    moved.current = true;
+  };
 
   if (code && sheet) {
-    if (handover) return <Handover path={sheetPath(item.slug, results, sheet, item.version)} />;
+    if (handover) return <Handover path={sheetPath(item.slug, results, sheet, item.version)} onMove={onMove} />;
     return (
       <>
-        <SheetPanel key={code} item={item} results={results} resultKey={resultKey} sheet={sheet} code={code} card={card} />
+        <div ref={panel} tabIndex={-1} role="group" aria-label={role === "owner" ? "친구가 내 답을 맞힌 채점표" : "채점표"} className="outline-none">
+          <SheetPanel key={code} item={item} results={results} resultKey={resultKey} sheet={sheet} code={code} card={card} onMove={onMove} />
+        </div>
         {children}
       </>
     );
@@ -74,7 +89,7 @@ export function ResultSwitch({
 }
 
 /** 옆 친구가 다 맞힌 뒤, 폰을 주인에게 돌려주게 하는 자리. 위에는 친구가 받은 결과가 보인다. */
-function Handover({ path }: { path: string }) {
+function Handover({ path, onMove }: { path: string; onMove: () => void }) {
   const router = useRouter();
   return (
     <div className="pt-2 pb-6 text-center">
@@ -83,6 +98,7 @@ function Handover({ path }: { path: string }) {
       <button
         type="button"
         onClick={() => {
+          onMove();
           router.replace(path);
           window.scrollTo(0, 0);
         }}

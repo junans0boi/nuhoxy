@@ -131,13 +131,15 @@ export function usePlay({
   // 넘어가기 전에 뒤로 가거나 화면을 떠나면 예약한 이동을 취소한다.
   useEffect(() => () => window.clearTimeout(timer.current), [index]);
 
-  // 새로 들어왔을 때: 풀다 나갔으면 풀던 자리에서 잇고, 다 푼 답이 남아 있으면 처음부터 다시 한다.
+  // 새로 들어왔을 때: 풀다 나갔으면 풀던 자리에서 잇고, 결과까지 본 답이 남아 있으면 처음부터 다시 한다.
+  // 다 고르고 결과를 안 본 채 나갔으면 마지막 문항이다.
   const enter = useEffectEvent(() => {
     if (new URLSearchParams(window.location.search).has("q")) return;
     // 첫 화면은 서버 값으로 그려지므로 저장된 답을 직접 읽는다.
     const answered = parseAnswers(readAnswers(slug), counts).length;
-    if (answered === total) clearAnswers(slug);
-    replaceStep(answered === total ? 0 : answered);
+    const finished = answered === total && readOutcome(slug) !== null;
+    if (finished) clearAnswers(slug);
+    replaceStep(finished ? 0 : Math.min(answered, total - 1));
   });
   useEffect(() => enter(), []);
 
