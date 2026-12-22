@@ -60,7 +60,8 @@ export function SendLink({
           {label}
         </button>
       )}
-      <div className={`mt-2.5 grid gap-2.5 ${beside ? "grid-cols-2" : ""}`}>
+      {/* 글자를 키워 두 칸이 좁아지면 위아래로 놓인다. */}
+      <div className="mt-2.5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2.5">
         {beside}
         <button type="button" onClick={copy} className={buttonClass("soft")}>
           링크 복사
