@@ -12,16 +12,16 @@ import type { ColorKey, Item } from "../content/types.ts";
  */
 export const LAUNCH_ORDER: readonly string[] = [
   "fortune-2027",
-  "meme-2026",
   "read-ignore",
+  "meme-2026",
   "pick-me",
-  "dopamine",
   "groupchat",
-  "godlife",
-  "kid-2000s",
-  "procrastinate",
-  "homebody",
   "noonchi",
+  "kid-2000s",
+  "homebody",
+  "procrastinate",
+  "dopamine",
+  "godlife",
 ];
 
 /**
