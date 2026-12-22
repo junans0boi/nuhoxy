@@ -38,6 +38,8 @@ export interface Outcome {
   key: string;
   /** 이 결과가 나온 이유가 된 답 */
   reason?: Reason;
+  /** 모의고사에서 맞힌 개수 */
+  score?: number;
   /** 친구 대신 본 결과. 보관함에 넣지 않는다. */
   friend?: boolean;
 }
@@ -49,16 +51,21 @@ export function parseOutcome(raw: string | null): Outcome | null {
   if (typeof value?.key !== "string") return null;
   const reason = value.reason;
   const complete = typeof reason?.question === "string" && typeof reason.choice === "string";
-  return { key: value.key, ...(complete && { reason }), ...(value.friend === true && { friend: true }) };
+  return {
+    key: value.key,
+    ...(complete && { reason }),
+    ...(Number.isInteger(value.score) && { score: value.score }),
+    ...(value.friend === true && { friend: true }),
+  };
 }
 
 /** 보관함은 건드리지 않고 이 탭의 결과만 바꾼다. */
 export const setOutcome = (slug: string, outcome: Outcome): void => write(outcomeKey(slug), JSON.stringify(outcome));
 
-/** 콘텐츠를 끝냈을 때 부른다. 보관함에는 결과 key와 날짜만 남는다. */
+/** 콘텐츠를 끝냈을 때 부른다. 보관함에는 결과 key와 날짜, 맞힌 개수만 남는다. */
 export function saveOutcome(slug: string, outcome: Outcome): void {
   setOutcome(slug, outcome);
-  addSaved(slug, outcome.key);
+  addSaved({ slug, key: outcome.key, score: outcome.score });
 }
 
 /** 이 기기에서 나온 결과 */
@@ -77,7 +84,7 @@ export function ownResult(slug: string, key: string, outcome: string | null, sav
   const current = parseOutcome(outcome);
   if (current?.key === key) return current;
   const entry = parseSaved(saved).find((entry) => entry.slug === slug && entry.key === key);
-  return entry ? { key, savedOn: entry.date } : null;
+  return entry ? { key, savedOn: entry.date, ...(entry.score !== undefined && { score: entry.score }) } : null;
 }
 
 export const clearOutcome = (slug: string): void => write(outcomeKey(slug), null);

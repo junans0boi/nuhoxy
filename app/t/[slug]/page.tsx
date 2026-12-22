@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/AdSlot";
 import { Face } from "@/components/Face";
 import { MoreItems } from "@/components/ItemBoard";
+import { StartLink } from "@/components/play/StartLink";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { buttonClass, COLUMN } from "@/components/ui";
+import { COLUMN } from "@/components/ui";
 import { kindOf } from "@/kinds/registry";
 import { getItem, getItems } from "@/lib/content/registry";
-import { COLORS } from "@/lib/content/types";
-import { pageMetadata } from "@/lib/share/metadata";
+import { COLORS, type Item } from "@/lib/content/types";
+import { itemImage, pageMetadata } from "@/lib/share/metadata";
 
 export const dynamicParams = false;
 
@@ -21,8 +21,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/t/[slug]">): Promise<Metadata> {
   const item = getItem((await params).slug);
   if (!item) return {};
-  return pageMetadata({ title: item.title, description: item.shareText, path: `/t/${item.slug}` });
+  return pageMetadata({ title: item.title, description: item.shareText, path: `/t/${item.slug}`, image: itemImage(item) });
 }
+
+/** 풀다 나간 자리를 아는 형식의, 문항마다의 보기 수 */
+const stepCounts = (item: Item): number[] =>
+  item.kind === "pick" || item.kind === "fortune" ? [] : item.questions.map(({ choices }) => choices.length);
 
 /** 소개와 시작. 아래에 읽을거리 */
 export default async function IntroPage({ params }: PageProps<"/t/[slug]">) {
@@ -46,9 +50,7 @@ export default async function IntroPage({ params }: PageProps<"/t/[slug]">) {
           {kind.Start ? (
             <kind.Start item={item} />
           ) : (
-            <Link href={`/t/${item.slug}/play`} className={buttonClass("ink")}>
-              시작하기
-            </Link>
+            <StartLink slug={item.slug} counts={stepCounts(item)} />
           )}
         </div>
         <div className="rounded-t-[26px] bg-paper pt-8 pb-12">
