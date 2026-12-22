@@ -1,5 +1,5 @@
-/** 로그인 없는 식별: IP HMAC(D19)과 브라우저 토큰·비공개 키 해시(D13, D22, D23). */
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+/** 요청 제한에 쓰는 IP 식별값. IP 원문은 저장하지 않는다. */
+import { createHmac } from "node:crypto";
 import { isIPv6 } from "node:net";
 
 function ipSecret(): string {
@@ -40,21 +40,4 @@ export function hashIp(ip: string): string {
 /** DB에는 IP 원문 대신 이 값만 저장한다. */
 export function clientIpHash(request: Request): string {
   return hashIp(clientIp(request));
-}
-
-/** URL에 넣을 수 있는 무작위 값. 기본 32바이트(43자) */
-export function newToken(bytes = 32): string {
-  return randomBytes(bytes).toString("base64url");
-}
-
-export function sha256(value: string): string {
-  return createHash("sha256").update(value).digest("hex");
-}
-
-/** token의 SHA-256이 저장된 해시와 같은지 일정 시간으로 비교한다. */
-export function tokenMatches(token: unknown, storedHash: string): boolean {
-  if (typeof token !== "string" || token.length === 0) return false;
-  const actual = Buffer.from(sha256(token));
-  const expected = Buffer.from(storedHash);
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }

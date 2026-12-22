@@ -4,11 +4,10 @@ import { detectSource, parseHit, slugFromPath } from "../lib/analytics/events.ts
 import { openDb } from "../lib/server/db.ts";
 import { readMetrics, recordHit } from "../lib/server/metrics.ts";
 
-test("주소에서 트리 id와 결과 키를 버린다", () => {
+test("주소에서 콘텐츠 이름만 남긴다", () => {
   assert.equal(slugFromPath("/"), "home");
-  assert.equal(slugFromPath("/tree/AbC123/own"), "tree");
   assert.equal(slugFromPath("/t/dopamine/play"), "dopamine");
-  assert.equal(slugFromPath("/r/love/some-result"), "love");
+  assert.equal(slugFromPath("/t/love/r/some-result"), "love");
   assert.equal(slugFromPath("/privacy"), "privacy");
   assert.equal(slugFromPath("/unknown/secret"), "other");
 });
@@ -31,8 +30,7 @@ test("본문 검사", () => {
   assert.equal(parseHit({ ...hit, event: "click" }), null);
   assert.equal(parseHit({ ...hit, source: "x" }), null);
   assert.equal(parseHit({ ...hit, slug: "1999-01-01" }), null);
-  assert.equal(parseHit({ ...hit, slug: "tree/abc" }), null);
-  assert.equal(parseHit({ ...hit, slug: "tree-abc123" })?.slug, "tree");
+  assert.equal(parseHit({ ...hit, slug: "love/abc" }), null);
 });
 
 test("KST 날짜별로 횟수만 더한다", () => {

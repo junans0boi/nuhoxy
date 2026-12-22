@@ -1,4 +1,4 @@
-/** 방문 측정(D24)의 값 목록과 분류. 브라우저와 서버가 함께 쓴다. */
+/** 방문 측정의 값 목록과 분류. 브라우저와 서버가 함께 쓴다. */
 
 export const EVENTS = ["pageview", "start", "complete", "save", "share"] as const;
 export const SOURCES = ["instagram", "kakao", "search", "direct", "other"] as const;
@@ -8,20 +8,19 @@ export type Source = (typeof SOURCES)[number];
 
 export interface Hit {
   event: EventName;
-  /** 콘텐츠 이름. 트리 id·키·결과 키·생년월일을 넣지 않는다. */
+  /** 콘텐츠나 화면 이름. 결과 key, 쿼리, 생년월일을 넣지 않는다. */
   slug: string;
   source: Source;
 }
 
 const SLUG = /^[a-z][a-z0-9-]{0,31}$/;
-const PAGES = ["fortune", "about", "privacy", "terms", "contact"];
+const PAGES = ["saved", "about", "privacy", "terms", "contact"];
 
-/** 주소에서 콘텐츠 이름만 남긴다. 트리 주소는 항상 "tree"다. */
+/** 주소에서 콘텐츠 이름만 남긴다. */
 export function slugFromPath(pathname: string): string {
   const [first, second] = pathname.split("/").filter(Boolean);
   if (first === undefined) return "home";
-  if (first === "tree") return "tree";
-  if (first === "t" || first === "r") return second && SLUG.test(second) ? second : "other";
+  if (first === "t") return second && SLUG.test(second) ? second : "other";
   return PAGES.includes(first) ? first : "other";
 }
 
@@ -57,5 +56,5 @@ export function parseHit(body: Record<string, unknown>): Hit | null {
   const source = SOURCES.find((value) => value === body.source);
   const slug = body.slug;
   if (!event || !source || typeof slug !== "string" || !SLUG.test(slug)) return null;
-  return { event, source, slug: slug.startsWith("tree") ? "tree" : slug };
+  return { event, source, slug };
 }
