@@ -71,9 +71,9 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
           <ul className="mt-3 flex flex-col gap-2.5">
             {entries.map(({ slug, key, date, scored, byFriend, item, result }) => (
               // 글자를 크게 키우면 얼굴, 글, 지우기가 차례로 아래로 내려간다.
-              <li key={`${slug}/${key}`} className="flex flex-wrap items-stretch rounded-[18px]" style={{ backgroundColor: COLORS[result.color] }}>
+              <li key={`${slug}/${key}/${byFriend ?? false}`} className="flex flex-wrap items-stretch rounded-[18px]" style={{ backgroundColor: COLORS[result.color] }}>
                 <Link
-                  href={`/t/${slug}/r/${key}`}
+                  href={`/t/${slug}/r/${key}${item.pick ? `?by=${byFriend ? "friend" : "me"}` : ""}`}
                   // 총운이 같은 친구의 운세를 마지막으로 봤더라도 보관함에서는 내 운세를 연다.
                   onClick={() => showMine(slug, key)}
                   className="flex min-w-0 flex-1 basis-[13rem] flex-wrap items-center gap-x-3 rounded-[18px] py-3 pl-3 focus-visible:-outline-offset-4"
@@ -97,7 +97,7 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => remove(`${result.title} 결과를 지웠어요.`, () => removeSaved(slug, key))}
+                  onClick={() => remove(`${result.title} 결과를 지웠어요.`, () => removeSaved({ slug, key, byFriend }))}
                   aria-label={`${item.title}의 ${result.title} 결과 지우기`}
                   className="ml-auto min-h-11 min-w-14 flex-none self-stretch rounded-[18px] px-3 text-sm font-bold underline-offset-4 hover:underline focus-visible:-outline-offset-4"
                 >

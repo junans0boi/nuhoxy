@@ -87,10 +87,11 @@ export function resumable(query: string | null, device: Device, version: number)
 export const lastQuiz = (device: Device, version: number): string | undefined =>
   device.quizzes.find((code) => decodeQuiz(code, version) !== null);
 
-/** 이 기기에서 맞혔거나 받은 채점표 가운데 이 결과가 나온 가장 새것. 보관함에서 결과를 열 때 쓴다. */
-export const sheetFor = (resultKey: string, results: readonly { key: string; min: number }[], device: Device, version: number): string | undefined =>
+/** 이 기기에서 맞혔거나 받은 채점표 가운데 이 결과가 나온 가장 새것. 보관함에서 결과를 열 때 쓰고, 그때는 누가 맞혔는지(?by=)도 본다. */
+export const sheetFor = (resultKey: string, results: readonly { key: string; min: number }[], device: Device, version: number, by?: string | null): string | undefined =>
   device.sheets.find((code) => {
     const sheet = decodeSheet(code, version);
+    if (sheet && by && isMyQuiz(sheet.quiz, device, version) !== (by === "friend")) return false;
     return sheet && stageFor(results, countHits(sheet)).key === resultKey;
   });
 

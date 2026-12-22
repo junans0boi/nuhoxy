@@ -56,7 +56,7 @@ test("하나 지우기, 모두 지우기, 되돌리기", () => {
   addSaved({ slug: "a", key: "r1" }, DEC_22);
   addSaved({ slug: "b", key: "r1" }, DEC_22);
   const before = readSaved();
-  removeSaved("b", "r1");
+  removeSaved({ slug: "b", key: "r1" });
   assert.deepEqual(saved().map((entry) => entry.slug), ["a"]);
   restoreSaved(before);
   assert.deepEqual(saved().map((entry) => entry.slug), ["b", "a"]);
@@ -119,4 +119,16 @@ test("객체에 처음부터 있는 이름은 찾은 것으로 치지 않는다"
   const catalog = Object.fromEntries([["a", 1]]);
   assert.equal(lookUp(catalog, "a"), 1);
   for (const name of ["constructor", "toString", "__proto__", "hasOwnProperty"]) assert.equal(lookUp(catalog, name), undefined, name);
+});
+
+test("같은 결과라도 내가 맞힌 것과 친구가 맞힌 것은 따로 남는다", () => {
+  addSaved({ slug: "pick", key: "r2" }, DEC_22);
+  addSaved({ slug: "pick", key: "r2", byFriend: true }, DEC_22);
+  addSaved({ slug: "pick", key: "r2" }, DEC_23);
+  assert.deepEqual(saved(), [
+    { slug: "pick", key: "r2", date: "2026-12-23" },
+    { slug: "pick", key: "r2", date: "2026-12-22", byFriend: true },
+  ]);
+  removeSaved({ slug: "pick", key: "r2" });
+  assert.deepEqual(saved(), [{ slug: "pick", key: "r2", date: "2026-12-22", byFriend: true }]);
 });

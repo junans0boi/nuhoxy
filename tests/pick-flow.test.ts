@@ -144,3 +144,12 @@ test("보관함에서 연 결과에는 그 점수가 나온 가장 새 채점표
   assert.equal(sheetFor("r0", results, device, V), undefined);
   assert.equal(sheetFor("r5", results, device, V + 1), undefined, "문항이 바뀐 뒤");
 });
+
+test("보관함에서는 내가 맞힌 채점표와 친구가 맞힌 채점표를 가려 연다", () => {
+  const results = [{ key: "r0", min: 0 }, { key: "r5", min: 5 }];
+  const [friends, mine] = [a, b].map((quiz) => encodeSheet({ quiz, guesses: quiz.picks }, V));
+  const device: Device = { quizzes: [code(a)], sheets: [friends, mine] };
+  assert.equal(sheetFor("r5", results, device, V), friends);
+  assert.equal(sheetFor("r5", results, device, V, "friend"), friends);
+  assert.equal(sheetFor("r5", results, device, V, "me"), mine);
+});

@@ -44,15 +44,17 @@ export function parseSaved(raw: string | null): SavedResult[] {
   });
 }
 
-const without = (slug: string, key: string) =>
-  parseSaved(readSaved()).filter((entry) => entry.slug !== slug || entry.key !== key);
+type Kept = Pick<SavedResult, "slug" | "key" | "byFriend">;
+
+/** 이름이 같아도 내가 맞힌 결과와 친구가 맞힌 결과는 다른 것이다. */
+const without = ({ slug, key, byFriend = false }: Kept) =>
+  parseSaved(readSaved()).filter((entry) => entry.slug !== slug || entry.key !== key || (entry.byFriend ?? false) !== byFriend);
 
 /** 맨 앞에 더한다. 같은 결과가 또 나오면 날짜와 맞힌 개수가 새로워진다. */
-export const addSaved = ({ slug, key, score, byFriend }: Omit<SavedResult, "date">, now?: Date): void =>
-  write("localStorage", KEY, JSON.stringify([{ slug, key, date: kstDate(now), score, byFriend }, ...without(slug, key)]));
+export const addSaved = (result: Omit<SavedResult, "date">, now?: Date): void =>
+  write("localStorage", KEY, JSON.stringify([{ ...result, date: kstDate(now) }, ...without(result)]));
 
-export const removeSaved = (slug: string, key: string): void =>
-  write("localStorage", KEY, JSON.stringify(without(slug, key)));
+export const removeSaved = (kept: Kept): void => write("localStorage", KEY, JSON.stringify(without(kept)));
 
 export const clearSaved = (): void => write("localStorage", KEY, null);
 

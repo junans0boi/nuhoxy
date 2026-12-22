@@ -15,7 +15,7 @@ import { type PickData, type Stages, useDevice } from "./state";
 function useSheet(item: Pick<PickData, "slug" | "version">, results: Stages, resultKey: string) {
   const device = useDevice(item.slug);
   const params = useSearchParams();
-  const code = params.get("s") ?? sheetFor(resultKey, results, device, item.version) ?? null;
+  const code = params.get("s") ?? sheetFor(resultKey, results, device, item.version, params.get("by")) ?? null;
   const found = decodeSheet(code, item.version);
   // 주소의 결과와 코드의 점수가 다르면 어느 쪽도 믿지 않는다.
   const sheet = found && stageFor(results, countHits(found)).key === resultKey ? found : null;
