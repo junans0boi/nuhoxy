@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { detectSource, parseHit, slugFromPath } from "../lib/analytics/events.ts";
 import { openDb } from "../lib/server/db.ts";
+import { isArrival, isOwn, parseSharedLink } from "../lib/analytics/visit.ts";
 import { readMetrics, recordHit } from "../lib/server/metrics.ts";
 
 test("주소에서 콘텐츠 이름만 남긴다", () => {
@@ -39,9 +40,53 @@ test("KST 날짜별로 횟수만 더한다", () => {
   recordHit(db, hit, new Date("2026-12-19T14:00:00Z"));
   recordHit(db, hit, new Date("2026-12-19T14:30:00Z"));
   recordHit(db, hit, new Date("2026-12-19T15:00:00Z"));
-  assert.deepEqual(readMetrics(db, "2026-12-19").map((r) => [r.day, r.count]), [
+  assert.deepEqual(readMetrics(db).map((r) => [r.day, r.count]), [
     ["2026-12-19", 2],
     ["2026-12-20", 1],
   ]);
-  assert.equal(readMetrics(db, "2026-12-20").length, 1);
+});
+
+test("친구에게서 받는 주소: 결과, 맞히기 문제, 채점표", () => {
+  assert.deepEqual(parseSharedLink("/t/dopamine/r/monk", ""), { slug: "dopamine", mark: "monk" });
+  assert.deepEqual(parseSharedLink("/t/pick-me/r/all", "?s=abc"), { slug: "pick-me", mark: "abc" });
+  assert.deepEqual(parseSharedLink("/t/pick-me/play", "?p=abc&q=2"), { slug: "pick-me", mark: "abc" });
+  assert.deepEqual(parseSharedLink("/t/pick-me/play", "?s=def"), { slug: "pick-me", mark: "def" });
+});
+
+test("친구 링크가 아닌 주소", () => {
+  for (const [pathname, search] of [
+    ["/", ""],
+    ["/saved", ""],
+    ["/t/dopamine", "?p=abc"],
+    ["/t/dopamine/play", ""],
+    ["/t/dopamine/play", "?q=3"],
+    ["/t/pick-me/play", "?p="],
+    ["/t/dopamine/r", ""],
+    ["/t/%EB%82%98/r/x", ""],
+  ]) {
+    assert.equal(parseSharedLink(pathname, search), null, pathname + search);
+  }
+});
+
+test("밖에서 막 들어온 것만 도착으로 본다", () => {
+  const origin = "https://nuhoxy.com";
+  const arrival = (navigation: string | undefined, referrer: string) => isArrival({ navigation, referrer, origin });
+  assert.ok(arrival("navigate", ""), "메신저는 유입 주소를 주지 않는다");
+  assert.ok(arrival(undefined, ""));
+  assert.ok(arrival("navigate", "https://l.instagram.com/"));
+  assert.ok(!arrival("reload", ""));
+  assert.ok(!arrival("back_forward", "https://l.instagram.com/"));
+  assert.ok(!arrival("navigate", "https://nuhoxy.com/t/dopamine"), "사이트 안에서 새 탭으로 연 링크");
+});
+
+test("내 결과와 내가 만든 문제, 채점표는 친구 링크가 아니다", () => {
+  const none = { outcome: null, saved: null, device: null };
+  const link = { slug: "pick-me", mark: "abc" };
+  assert.ok(!isOwn(link, none));
+  assert.ok(isOwn(link, { ...none, outcome: '{"key":"abc"}' }));
+  assert.ok(isOwn(link, { ...none, saved: '[{"slug":"pick-me","key":"abc","date":"2026-12-22"}]' }));
+  assert.ok(!isOwn(link, { ...none, saved: '[{"slug":"other","key":"abc","date":"2026-12-22"}]' }));
+  assert.ok(isOwn(link, { ...none, device: '{"quizzes":["abc"],"sheets":[]}' }));
+  assert.ok(isOwn(link, { ...none, device: '{"quizzes":[],"sheets":["abc"]}' }));
+  assert.ok(!isOwn(link, { outcome: "깨짐", saved: "깨짐", device: "깨짐" }));
 });

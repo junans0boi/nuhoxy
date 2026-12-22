@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { summarize } from "../lib/analytics/summary.ts";
+
+const row = (slug: string, event: string, count: number) => ({ slug, event, count });
+
+test("콘텐츠별 합과 비율, 끝에 합계", () => {
+  const table = summarize(
+    [
+      row("few", "start", 2),
+      row("many", "pageview", 50),
+      row("many", "start", 6),
+      row("many", "start", 4),
+      row("many", "complete", 8),
+      row("many", "save", 1),
+      row("many", "share", 3),
+      row("many", "friend_visit", 4),
+      row("many", "friend_start", 2),
+    ],
+    ({ slug }) => slug,
+  );
+  assert.deepEqual(Object.keys(table), ["many", "few", "합계"]);
+  assert.deepEqual(table.many, {
+    방문: 50,
+    시작: 10,
+    완료: 8,
+    저장: 1,
+    공유: 3,
+    "친구 방문": 4,
+    "친구 시작": 2,
+    "완료÷시작": "80%",
+    "저장+공유÷완료": "50%",
+    "친구 시작÷완료": "25%",
+  });
+  assert.equal(table.few["저장+공유÷완료"], "-");
+  assert.equal(table["합계"]["시작"], 12);
+});

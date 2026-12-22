@@ -1,19 +1,25 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { ensureSchema, openDb } from "../lib/server/db.ts";
+import { dbPath, openDb } from "../lib/server/db.ts";
+import { readMetrics, recordHit } from "../lib/server/metrics.ts";
 
-const DDL = "CREATE TABLE IF NOT EXISTS t (v TEXT)";
-const count = (db: ReturnType<typeof openDb>) => db.prepare("SELECT COUNT(*) AS n FROM t").get()?.n;
-
-test("없는 폴더를 만들고 파일 DB를 연다", () => {
+test("없는 폴더를 만들고, 이전 버전의 nuhoxy.db는 건드리지 않는다", (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), "nuhoxy-"));
-  const db = openDb(path.join(dir, "nested", "a.db"));
-  ensureSchema(db, "t", DDL);
-  ensureSchema(db, "t", DDL);
-  assert.equal(count(db), 0);
-  db.close();
-  rmSync(dir, { recursive: true });
+  t.after(() => rmSync(dir, { recursive: true }));
+  const before = process.env.DATA_DIR;
+  t.after(() => (before === undefined ? delete process.env.DATA_DIR : (process.env.DATA_DIR = before)));
+
+  process.env.DATA_DIR = dir;
+  const old = path.join(dir, "nuhoxy.db");
+  writeFileSync(old, "old letters");
+  recordHit(openDb(dbPath()), { event: "pageview", slug: "home", source: "direct" });
+  assert.equal(readFileSync(old, "utf8"), "old letters");
+
+  process.env.DATA_DIR = path.join(dir, "nested");
+  const file = dbPath();
+  recordHit(openDb(file), { event: "start", slug: "home", source: "direct" });
+  assert.equal(readMetrics(openDb(file)).length, 1, "다시 열어도 집계가 남는다");
 });
