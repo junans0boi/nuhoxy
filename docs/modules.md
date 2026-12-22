@@ -101,7 +101,7 @@ import { ShareActions } from "@/components/ShareActions";
 ```
 
 - 카드 항목(`CardSpec`, `lib/card/layout.ts`): `title`만 필수. `color`는 `#RRGGBB`.
-  카드는 아직 어두운 바탕이다. 흰 바탕으로 바꿀 때 바탕색은 `mixWithWhite(color, RESULT_CARD_MIX)`.
+  바탕색은 `mixWithWhite(color, RESULT_CARD_MIX)`이고 글자는 검은색이다.
 - 트리 카드: `card={{ eyebrow: "내 트리 카드", title: "편지 12통 도착", ornaments: ["⭐", "🔔", …] }}`
   (최대 60개, 이모지 문자만. 편지 내용은 넣지 않는다).
 - 긴 글은 글자를 줄이고, 그래도 넘치면 말줄임한다.

@@ -90,9 +90,9 @@ import { EmojiTile } from "@/components/EmojiTile";
 - 색 전환은 `transition-colors duration-[120ms]`(목업과 같다).
 - `prefers-reduced-motion: reduce`이면 모든 애니메이션과 전환이 꺼진다. 움직임이 없어도 뜻이 전해지게 만든다.
 
-## 아직 옛 디자인인 곳 (2단계 몫)
+## 저장 카드와 OG 이미지
 
-- 저장 카드(`lib/card/`)와 OG 이미지(`lib/og/`)는 아직 어두운 바탕에 결과 색 글자다.
-  흰 바탕으로 바꿀 때 `mixWithWhite(color, RESULT_CARD_MIX)`를 바탕으로 쓰고,
-  `tests/contrast.test.ts`의 "어두운 저장 카드" 검사를 새 기준으로 바꾼다.
-- 화면 배치는 그대로다. PC에서도 모바일 한 단을 가운데 둔 모양이다.
+- 화면의 결과 카드(`components/tests/ResultCard.tsx`)와 저장 카드(`lib/card/`)는 같은 비율로 그린다.
+  한쪽 배치를 바꾸면 다른 쪽도 바꾼다.
+- OG 이미지(`lib/og/`)에는 이모지가 없다. 빌드 중 외부 요청을 막고 있어서다.
+  `lib/og/emoji/`에 SVG를 넣으면 흰 칸에 그려진다(파일 이름 규칙은 `lib/og/emoji.ts`).

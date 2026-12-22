@@ -252,8 +252,8 @@ Deployment, domain notes and the “rebuild on launch day” ritual: [deploy/DEP
 ## 🎨 Design rules
 
 1. **One screen, one message.** If a screen needs a scroll to explain itself, it's two screens.
-2. **Dark background, lime accent** (`#0D0D0D` / `#C8FF00`). Contrast is unit-tested, not eyeballed.
-3. **Portrait phone first.** Desktop is a nice-to-have that happens to work.
+2. **White background, black text, no accent color.** Color only shows up, faintly, behind emoji and result cards. Contrast is unit-tested, not eyeballed.
+3. **Portrait phone first.** Desktop gets its own layout from 1024px.
 4. **No borrowed memes or images.** Every joke is home-made.
 5. **No fake numbers.** Population percentages appear only after 1,000 real responses; balance-game ratios only after 30 votes. Until then: “집계 중” (*counting…*).
 
