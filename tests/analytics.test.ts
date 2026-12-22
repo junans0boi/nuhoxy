@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { detectSource, parseHit, slugFromPath } from "../lib/analytics/events.ts";
 import { openDb } from "../lib/server/db.ts";
-import { isArrival, parseSharedLink } from "../lib/analytics/visit.ts";
+import { isArrival, isOwn, parseSharedLink } from "../lib/analytics/visit.ts";
 import { readMetrics, recordHit } from "../lib/server/metrics.ts";
 
 test("주소에서 콘텐츠 이름만 남긴다", () => {
@@ -77,4 +77,16 @@ test("밖에서 막 들어온 것만 도착으로 본다", () => {
   assert.ok(!arrival("reload", ""));
   assert.ok(!arrival("back_forward", "https://l.instagram.com/"));
   assert.ok(!arrival("navigate", "https://nuhoxy.com/t/dopamine"), "사이트 안에서 새 탭으로 연 링크");
+});
+
+test("내 결과와 내가 만든 문제, 채점표는 친구 링크가 아니다", () => {
+  const none = { outcome: null, saved: null, device: null };
+  const link = { slug: "pick-me", mark: "abc" };
+  assert.ok(!isOwn(link, none));
+  assert.ok(isOwn(link, { ...none, outcome: '{"key":"abc"}' }));
+  assert.ok(isOwn(link, { ...none, saved: '[{"slug":"pick-me","key":"abc","date":"2026-12-22"}]' }));
+  assert.ok(!isOwn(link, { ...none, saved: '[{"slug":"other","key":"abc","date":"2026-12-22"}]' }));
+  assert.ok(isOwn(link, { ...none, device: '{"quizzes":["abc"],"sheets":[]}' }));
+  assert.ok(isOwn(link, { ...none, device: '{"quizzes":[],"sheets":["abc"]}' }));
+  assert.ok(!isOwn(link, { outcome: "깨짐", saved: "깨짐", device: "깨짐" }));
 });

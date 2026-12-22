@@ -2,11 +2,12 @@
  * 브라우저에서 이벤트를 보낸다. 쿠키와 식별값을 쓰지 않는다.
  * 탭 저장소에는 어느 콘텐츠의 친구 링크로 들어왔는지만 첫 시작까지 둔다.
  */
-import { parseDevice, readDevice } from "../pick/device.ts";
+import { readDevice } from "../pick/device.ts";
+import { readSaved } from "../play/saved.ts";
 import { read, write } from "../play/storage.ts";
-import { parseOutcome, readOutcome } from "../play/store.ts";
+import { readOutcome } from "../play/store.ts";
 import { detectSource, type EventName, slugFromPath, type Source } from "./events.ts";
-import { isArrival, parseSharedLink } from "./visit.ts";
+import { isArrival, isOwn, parseSharedLink } from "./visit.ts";
 
 const FRIEND_KEY = "visit:friend";
 
@@ -38,19 +39,14 @@ export function track(event: Exclude<EventName, "friend_visit" | "friend_start">
   send("friend_start", from);
 }
 
-/** 이 탭에서 나온 결과이거나 이 기기에서 만든 문제와 채점표인가 */
-function isMine(slug: string, mark: string): boolean {
-  const { quizzes, sheets } = parseDevice(readDevice(slug));
-  return parseOutcome(readOutcome(slug))?.key === mark || quizzes.includes(mark) || sheets.includes(mark);
-}
-
 /** 문서를 연 뒤 한 번 부른다. 친구 링크로 막 들어왔으면 센다. */
 export function trackArrival(): void {
   const { origin, pathname, search } = window.location;
   const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
   if (!isArrival({ navigation: entry?.type, referrer: document.referrer, origin })) return;
   const link = parseSharedLink(pathname, search);
-  const friend = link && !isMine(link.slug, link.mark) ? link.slug : null;
+  const own = link && isOwn(link, { outcome: readOutcome(link.slug), saved: readSaved(), device: readDevice(link.slug) });
+  const friend = link && !own ? link.slug : null;
   write("sessionStorage", FRIEND_KEY, friend);
   if (friend) send("friend_visit", friend);
 }
