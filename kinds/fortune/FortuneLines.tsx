@@ -1,8 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import { parseLines, readLines } from "@/lib/fortune/lines";
-import { parseOutcome, readOutcome, subscribe } from "@/lib/play/store";
+import { parseOutcome, readOutcome, saveOutcome, subscribe } from "@/lib/play/store";
 import { BirthForm, type FortuneFormProps } from "./BirthForm";
 
 /**
@@ -26,6 +26,14 @@ export function FortuneLines({
   const raw = useSyncExternalStore(subscribe, () => readLines(slug, resultKey), () => null);
   const outcome = parseOutcome(useSyncExternalStore(subscribe, () => readOutcome(slug), () => null));
   const drawn = parseLines(raw, form.lines);
+
+  // 이 탭에서 나온 총운이면 화면이 열릴 때 내 결과로 표시한다. 여러 생일을 넣어 본 뒤 뒤로 가도
+  // 앞의 결과가 "친구가 받은 결과"로 바뀌지 않는다. 그려지기 전에 끝나 깜빡이지 않는다.
+  useLayoutEffect(() => {
+    if (readLines(slug, resultKey) === null) return;
+    if (parseOutcome(readOutcome(slug))?.key !== resultKey) saveOutcome(slug, { key: resultKey });
+  }, [slug, resultKey]);
+
   if (!drawn && outcome?.key !== resultKey) return null;
 
   return (

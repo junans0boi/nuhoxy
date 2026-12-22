@@ -7,7 +7,6 @@ import { track } from "@/lib/analytics/track";
 import { BIRTH_LENGTH, birthDigits, birthLabel, birthProblem } from "@/lib/fortune/birth";
 import { drawFortune } from "@/lib/fortune/draw";
 import { type LineCounts, saveLines } from "@/lib/fortune/lines";
-import { saveOutcome } from "@/lib/play/store";
 
 export interface FortuneFormProps {
   slug: string;
@@ -71,6 +70,8 @@ export function BirthForm({
     if (found) {
       setProblem(found);
       field.focus();
+      // 8자리를 다 적고 틀렸으면 지우지 않고 바로 다시 적게 한다.
+      if (digits.length === BIRTH_LENGTH) field.select();
       return;
     }
 
@@ -80,8 +81,8 @@ export function BirthForm({
     field.value = "";
     setReady(null);
     started.current = false;
+    // 방금 나온 결과라는 표시(saveOutcome)는 결과 화면이 열릴 때 FortuneLines가 한다.
     saveLines(slug, key, draw);
-    saveOutcome(slug, { key });
     track("complete", slug);
     if (key === currentKey) setNotice("총운이 똑같이 나왔어요. 돈, 일, 연애는 바로 위에서 바뀌었어요.");
     else router.push(`/t/${slug}/r/${key}`);
@@ -102,7 +103,7 @@ export function BirthForm({
         aria-invalid={problem !== null}
         aria-describedby={`${id}-privacy ${id}-problem`}
         onInput={onInput}
-        className="mt-2 block min-h-[62px] w-full rounded-[18px] border-2 border-ink bg-paper px-[18px] text-2xl font-bold tabular-nums placeholder:text-muted placeholder:text-lg"
+        className="mt-2 block min-h-[62px] w-full rounded-[18px] border-2 border-ink bg-paper px-[18px] text-[1.375rem] font-bold tabular-nums placeholder:text-lg placeholder:text-muted"
       />
       <p id={`${id}-problem`} role="alert" className="mt-2 leading-[1.45] font-bold empty:hidden">
         {problem}
