@@ -28,6 +28,12 @@ export type PlayView =
 
 type Params = Pick<URLSearchParams, "get">;
 
+/** ?q=(1부터)의 문항 번호(0부터). 없으면 null이고, 링크나 소개 화면에서 새로 들어온 것이다. */
+export function stepOf(params: Params): number | null {
+  const q = params.get("q");
+  return q === null ? null : Math.max(0, Math.trunc(Number(q)) - 1) || 0;
+}
+
 /** /play의 쿼리 → 화면 */
 export function playView(params: Params, device: Device, version: number): PlayView {
   const [p, s] = [params.get("p"), params.get("s")];
@@ -45,8 +51,8 @@ export function playView(params: Params, device: Device, version: number): PlayV
   const challenge: Challenge = { quiz, code, here };
   const latest = decodeQuiz(device.quizzes[0], version);
   if (!here && latest) challenge.mine = latest;
-  if (sheet && (!latest || device.quizzes.includes(encodeQuiz(sheet.quiz, version)))) {
-    // 채점표의 주인. 단체방의 다른 사람이면 자기 답만 쓰고 점수는 잇지 않는다.
+  // 채점표를 받은 사람. 단체방의 다른 사람이면 자기 답만 쓰고 점수는 잇지 않는다.
+  if (sheet && isMyQuiz(sheet.quiz, device, version)) {
     challenge.mine = sheet.quiz;
     challenge.back = countHits(sheet);
   }
@@ -57,10 +63,29 @@ export function playView(params: Params, device: Device, version: number): PlayV
   return { name: "guess", challenge, ...(done && { done }) };
 }
 
-/** 이 기기에서 맞힌 채점표면 guesser(보내 줄 사람), 아니면 owner(받은 사람) */
-export const sheetRole = (code: string, device: Device): "guesser" | "owner" => (device.sheets.includes(code) ? "guesser" : "owner");
+const isMyQuiz = (quiz: Quiz, device: Device, version: number) => device.quizzes.includes(encodeQuiz(quiz, version));
 
-/** 이 기기에서 맞힌 채점표 가운데 이 결과가 나온 가장 새것. 보관함에서 결과를 열 때 쓴다. */
+/**
+ * owner: 이 기기에서 낸 문제의 채점표를 받은 사람. guesser: 이 기기에서 맞혀서 보내 줄 사람.
+ * stranger: 단체방의 다른 사람이거나, 두 사람 중 하나가 다른 브라우저로 연 것이다. 주소만으로는 가릴 수 없다.
+ */
+export type Role = "owner" | "guesser" | "stranger";
+export function sheetRole(sheet: Sheet, device: Device, version: number): Role {
+  if (isMyQuiz(sheet.quiz, device, version)) return "owner";
+  return device.sheets.includes(encodeSheet(sheet, version)) ? "guesser" : "stranger";
+}
+
+/** 맞히다 만 친구 문제가 아직 유효하면 그 쿼리 */
+export function resumable(query: string | null, device: Device, version: number): string | null {
+  const view = query === null ? null : playView(new URLSearchParams(query), device, version);
+  return view?.name === "guess" && !view.done ? query : null;
+}
+
+/** 다시 보낼 수 있는, 이 기기에서 가장 최근에 낸 문제의 코드 */
+export const lastQuiz = (device: Device, version: number): string | undefined =>
+  device.quizzes.find((code) => decodeQuiz(code, version) !== null);
+
+/** 이 기기에서 맞혔거나 받은 채점표 가운데 이 결과가 나온 가장 새것. 보관함에서 결과를 열 때 쓴다. */
 export const sheetFor = (resultKey: string, results: readonly { key: string; min: number }[], device: Device, version: number): string | undefined =>
   device.sheets.find((code) => {
     const sheet = decodeSheet(code, version);

@@ -8,7 +8,7 @@
 export interface Device {
   /** 내 답으로 만든 문제 */
   quizzes: readonly string[];
-  /** 내가 맞혀 본 채점표 */
+  /** 내가 맞혔거나 친구에게서 받은 채점표. 문제가 quizzes에 있으면 받은 것이다. */
   sheets: readonly string[];
 }
 
@@ -49,7 +49,12 @@ export function parseDevice(raw: string | null): Device {
 
 export function remember(slug: string, list: keyof Device, code: string): void {
   const device = parseDevice(readDevice(slug));
-  const next = JSON.stringify({ ...device, [list]: [code, ...device[list].filter((old) => old !== code)].slice(0, KEEP) });
+  restoreDevice(slug, JSON.stringify({ ...device, [list]: [code, ...device[list].filter((old) => old !== code)].slice(0, KEEP) }));
+}
+
+/** 앞서 readDevice로 읽어 둔 값으로 되돌린다. */
+export function restoreDevice(slug: string, raw: string | null): void {
+  const next = raw ?? "{}";
   memory.set(keyOf(slug), next);
   try {
     localStorage.setItem(keyOf(slug), next);

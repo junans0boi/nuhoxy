@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { buttonClass } from "@/components/ui";
 import { countHits, decodeSheet } from "@/lib/pick/code";
-import { sheetFor } from "@/lib/pick/flow";
+import { sheetFor, sheetPath, sheetRole } from "@/lib/pick/flow";
 import { stageFor } from "@/lib/content/score";
 import { SheetPanel } from "./SheetPanel";
 import { type PickData, type Stages, useDevice } from "./state";
@@ -25,15 +25,20 @@ export function ResultSwitch({
   children: React.ReactNode;
 }) {
   const device = useDevice(item.slug);
-  const linked = useSearchParams().get("s");
+  const params = useSearchParams();
+  const linked = params.get("s");
   const code = linked ?? sheetFor(resultKey, results, device, item.version) ?? null;
   const sheet = decodeSheet(code, item.version);
 
   // 주소의 결과와 코드의 점수가 다르면 어느 쪽도 믿지 않는다.
   if (code && sheet && stageFor(results, countHits(sheet)).key === resultKey) {
+    // 같은 폰으로 맞힌 직후에는 폰이 아직 친구 손에 있다.
+    if (params.get("here") !== null && sheetRole(sheet, device, item.version) === "owner") {
+      return <Handover path={sheetPath(item.slug, results, sheet, item.version)} />;
+    }
     return (
       <>
-        <SheetPanel item={item} results={results} sheet={sheet} code={code} />
+        <SheetPanel key={code} item={item} results={results} resultKey={resultKey} sheet={sheet} code={code} />
         {children}
       </>
     );
@@ -50,5 +55,26 @@ export function ResultSwitch({
       {children}
       {code === null && ad}
     </>
+  );
+}
+
+/** 옆 친구가 다 맞힌 뒤, 폰을 주인에게 돌려주게 하는 자리. 위에는 친구가 받은 결과가 보인다. */
+function Handover({ path }: { path: string }) {
+  const router = useRouter();
+  return (
+    <div className="pt-2 pb-6 text-center">
+      <h2 className="font-title text-[1.75rem]">폰을 주인에게 돌려주세요</h2>
+      <p className="mt-2 mb-6 text-lg leading-[1.45] font-bold text-balance">맞히기는 여기까지예요. 다음은 폰 주인 차례예요.</p>
+      <button
+        type="button"
+        onClick={() => {
+          router.replace(path);
+          window.scrollTo(0, 0);
+        }}
+        className={buttonClass("ink")}
+      >
+        폰 돌려받았어요
+      </button>
+    </div>
   );
 }
