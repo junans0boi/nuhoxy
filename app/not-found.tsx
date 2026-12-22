@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PRIMARY_BUTTON } from "@/components/ui";
 
 export const metadata: Metadata = { title: "없는 페이지" };
 
@@ -14,7 +15,7 @@ export default function NotFound() {
       <p className="mt-3 text-text-muted">주소가 잘못되었거나, 사라졌거나, 아직 열리지 않은 페이지예요.</p>
       <Link
         href="/"
-        className="mt-8 flex min-h-14 w-full items-center justify-center rounded-lg bg-accent px-4 text-lg font-extrabold text-bg"
+        className={`${PRIMARY_BUTTON} mt-8`}
       >
         홈으로 가기
       </Link>

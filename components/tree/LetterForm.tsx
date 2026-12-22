@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { SECONDARY_BUTTON } from "@/components/CopyButton";
-import { ErrorText, INPUT, PRIMARY_BUTTON } from "@/components/tree/ui";
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui";
+import { ErrorText, INPUT } from "@/components/tree/ui";
 import { errorMessage } from "@/lib/tree/client";
 import { BODY_MAX, charCount, type LetterInput, NICKNAME_MAX, ORNAMENTS } from "@/lib/tree/shared";
 
@@ -12,7 +12,7 @@ function Counter({ length, max, hint }: { length: number; max: number; hint?: st
   return (
     <p className="mt-1 flex justify-between gap-2 text-xs text-text-muted">
       <span>{hint}</span>
-      <span className={`shrink-0 ${length > max ? "text-danger" : ""}`}>
+      <span className={`shrink-0 tabular-nums ${length > max ? "text-danger" : ""}`}>
         {length}/{max}
       </span>
     </p>
@@ -90,7 +90,7 @@ export function LetterForm({
           {ORNAMENTS.map((item) => (
             <label
               key={item.id}
-              className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-lg border border-border bg-surface has-checked:border-accent has-checked:bg-bg has-focus-visible:outline-2 has-focus-visible:outline-accent"
+              className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-xl border border-border bg-bg transition-colors duration-[120ms] hover:bg-surface has-checked:border-text-primary has-checked:ring-1 has-checked:ring-text-primary has-checked:bg-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-text-primary"
             >
               <input
                 type="radio"

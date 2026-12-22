@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { CopyButton, SECONDARY_BUTTON } from "@/components/CopyButton";
+import { CopyButton } from "@/components/CopyButton";
+import { FIELD, SECONDARY_BUTTON } from "@/components/ui";
 import { track } from "@/lib/analytics/track";
 
 const noSubscribe = () => () => {};
@@ -25,7 +26,7 @@ export function LinkBox({ label, path, copyLabel }: { label: string; path: strin
         aria-label={label}
         value={url}
         onFocus={(event) => event.target.select()}
-        className="w-full rounded-lg border border-field-border bg-bg p-3 text-base text-text-muted"
+        className={FIELD}
       />
       <CopyButton text={path} label={copyLabel} />
     </div>

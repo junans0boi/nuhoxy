@@ -35,7 +35,7 @@ export default async function TestIntroPage({ params }: PageProps<"/t/[slug]">) 
           {test.emoji}
         </p>
         <h1 className="mt-6 text-3xl leading-tight font-extrabold">{test.title}</h1>
-        <p className="mt-3 text-lg font-bold" style={{ color: test.color }}>
+        <p className="mt-3 text-lg font-bold">
           {test.subtitle}
         </p>
         <p className="mt-5 leading-7 text-text-muted">{test.intro}</p>

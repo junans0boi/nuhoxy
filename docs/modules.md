@@ -10,7 +10,19 @@
 - 테스트는 `tests/*.test.ts`. 확인: `npm run lint && npm run typecheck && npm test && npm run build`
 - 푸터와 pageview 측정은 루트 레이아웃에 있으므로 페이지에서 다시 넣지 않는다.
 - 페이지 `metadata.title`은 이름만 쓴다(`| 너혹시`가 자동으로 붙는다).
-- 글꼴은 자체 호스팅이다. 외부 CDN을 추가하지 않는다.
+- 글꼴은 자체 호스팅이다(Pretendard 하나). 외부 CDN을 추가하지 않는다.
+- 색·버튼·입력 칸·움직임은 [design.md](design.md)의 토큰과 공통 부품을 쓴다. 강조색은 없다.
+
+## 디자인 부품
+
+자세한 쓰는 법은 [design.md](design.md).
+
+| 모듈 | 공개 인터페이스 |
+| --- | --- |
+| `components/ui.ts` | `PRIMARY_BUTTON`, `SECONDARY_BUTTON`, `KAKAO_BUTTON`, `buttonClass(종류, { size?, block? })`, `FIELD` |
+| `components/EmojiTile.tsx` | `<EmojiTile emoji color size? className? />` — 콘텐츠 색 16% 둥근 칸 |
+| `lib/color.ts` | `mixWithWhite(hex, ratio)`, `EMOJI_TILE_MIX`(0.16), `RESULT_CARD_MIX`(0.22), `isHexColor`, `luminance`, `contrastRatio` |
+| `app/globals.css` | 색 토큰, `animate-fade`·`animate-fade-fast`·`animate-lift` |
 
 ## 사이트 상수·시간
 
@@ -89,12 +101,13 @@ import { ShareActions } from "@/components/ShareActions";
 ```
 
 - 카드 항목(`CardSpec`, `lib/card/layout.ts`): `title`만 필수. `color`는 `#RRGGBB`.
+  카드는 아직 어두운 바탕이다. 흰 바탕으로 바꿀 때 바탕색은 `mixWithWhite(color, RESULT_CARD_MIX)`.
 - 트리 카드: `card={{ eyebrow: "내 트리 카드", title: "편지 12통 도착", ornaments: ["⭐", "🔔", …] }}`
   (최대 60개, 이모지 문자만. 편지 내용은 넣지 않는다).
 - 긴 글은 글자를 줄이고, 그래도 넘치면 말줄임한다.
 - `shareUrl`에 `#k=`가 든 비공개 주소를 넣지 않는다.
 - 카드 그림만 필요하면 `renderCard(spec)`(`lib/card/render.ts`, 브라우저) → `HTMLCanvasElement`.
-- 링크만 복사: `<CopyButton text="/tree/abc" label="편지 링크 복사" />`(`components/CopyButton.tsx`),
+- 링크만 복사: `<CopyButton text="/tree/abc" label="편지 링크 복사" />`(`components/CopyButton.tsx`, 기본 모양 `SECONDARY_BUTTON`),
   함수는 `copyText(text)`(`lib/share/clipboard.ts`).
 
 ## 메타데이터·OG 이미지

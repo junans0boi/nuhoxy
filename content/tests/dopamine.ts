@@ -10,7 +10,7 @@ export const dopamine: Test = {
   intro: "눈 뜨자마자 폰부터 찾았다면 일단 들어와. 12문항이면 네 도파민 취향이 드러나.",
   shareText: "내 도파민 유형 나왔는데 반박을 못 하겠어. 너는?",
   season: false,
-  color: "#C8FF00",
+  color: "#9AD600",
   emoji: "⚡",
   questions: [
     q(
@@ -114,7 +114,7 @@ export const dopamine: Test = {
       description: "진동이 안 와도 온 것 같은 사람. 세상과 연결되어 있어야 마음이 놓이는 실시간 접속자예요.",
       punchline: "방금 확인했잖아. 새로 온 거 없어",
       shareText: "나는 알림 대기형 나왔어. 너는?",
-      color: "#FFD93D",
+      color: "#F5BE00",
       emoji: "🔔",
     },
     {
@@ -123,7 +123,7 @@ export const dopamine: Test = {
       description: "한 번에 하나는 어쩐지 아까운 타입. 호기심은 풍년인데 마무리는 흉년일 때가 있어요.",
       punchline: "그 탭들, 언젠가가 언제야?",
       shareText: "나는 멀티탭 폭주형 나왔어. 너는?",
-      color: "#6BCBFF",
+      color: "#4DB8F5",
       emoji: "🗂️",
     },
     {
@@ -150,7 +150,7 @@ export const dopamine: Test = {
       description: "자극의 홍수 속에서 혼자 잔잔한 호수. 폰이 없어도 하늘 보며 잘 노는 희귀한 여유예요.",
       punchline: "그 평온함, 어디서 파는지 좀 알려 줘",
       shareText: "나는 의외의 평온형 나왔어. 너는?",
-      color: "#C8FF00",
+      color: "#9AD600",
       emoji: "🍵",
     },
   ],

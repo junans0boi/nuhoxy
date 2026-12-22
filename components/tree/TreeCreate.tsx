@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { LetterLinkShare, LinkBox } from "@/components/tree/LinkShare";
-import { ErrorText, INPUT, PANEL, PRIMARY_BUTTON } from "@/components/tree/ui";
+import { PRIMARY_BUTTON } from "@/components/ui";
+import { ErrorText, INPUT, PANEL } from "@/components/tree/ui";
 import { track } from "@/lib/analytics/track";
 import { errorMessage, treeFetch } from "@/lib/tree/client";
 import { charCount, NICKNAME_MAX } from "@/lib/tree/shared";
@@ -53,7 +54,7 @@ export function TreeCreate() {
         </section>
 
         {/* 광고 스크립트가 남지 않도록 문서를 새로 여는 링크를 쓴다. */}
-        <a href={ownPath} className={`${PRIMARY_BUTTON} block text-center`}>
+        <a href={ownPath} className={PRIMARY_BUTTON}>
           내 트리 열기
         </a>
       </div>
@@ -72,7 +73,7 @@ export function TreeCreate() {
           className={INPUT}
         />
       </label>
-      <p className={`mt-1 text-right text-xs ${length > NICKNAME_MAX ? "text-danger" : "text-text-muted"}`}>
+      <p className={`mt-1 text-right text-xs tabular-nums ${length > NICKNAME_MAX ? "text-danger" : "text-text-muted"}`}>
         {length}/{NICKNAME_MAX}
       </p>
       <button

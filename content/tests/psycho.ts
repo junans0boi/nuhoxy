@@ -127,7 +127,7 @@ export const psycho: Test = {
       description: "말없이 다 보고 있는 사람. 표정 하나, 말끝 하나를 놓치지 않지만 굳이 티 내지 않아요.",
       punchline: "너 방금도 이 문장 분석했지?",
       shareText: "나는 냉정한 관찰자형 나왔어. 너는?",
-      color: "#6BCBFF",
+      color: "#4DB8F5",
       emoji: "🔍",
     },
     {
@@ -136,7 +136,7 @@ export const psycho: Test = {
       description: "감정이 올라오기 전에 견적부터 나오는 타입. 차갑다기보다 손해 보는 일을 미리 막는 현실파예요.",
       punchline: "마음에도 영수증이 필요하니?",
       shareText: "나는 계산기 인간형 나왔어. 너는?",
-      color: "#FFD93D",
+      color: "#F5BE00",
       emoji: "🧮",
     },
     {
@@ -163,7 +163,7 @@ export const psycho: Test = {
       description: "웃기면 웃고 서운하면 티 나는 투명한 사람. 의심한 친구들이 머쓱해질 결과예요.",
       punchline: "혐의 없음. 친구들 해산!",
       shareText: "의심 풀렸다. 나 평범한 사람형이래. 너는?",
-      color: "#C8FF00",
+      color: "#9AD600",
       emoji: "🙂",
     },
   ],

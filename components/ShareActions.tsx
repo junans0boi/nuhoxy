@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CopyButton, SECONDARY_BUTTON } from "@/components/CopyButton";
+import { CopyButton } from "@/components/CopyButton";
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui";
 import { track } from "@/lib/analytics/track";
 import type { CardSpec } from "@/lib/card/layout";
 import { renderCard } from "@/lib/card/render";
@@ -119,7 +120,7 @@ export function ShareActions({ card, shareUrl, shareText, fileName = "nuhoxy", s
         type="button"
         onClick={save}
         disabled={!ready}
-        className="min-h-14 w-full rounded-lg bg-accent px-4 py-4 text-lg font-extrabold text-bg disabled:opacity-50"
+        className={PRIMARY_BUTTON}
       >
         {failed ? "카드를 만들지 못했어요" : ready ? "카드 저장" : "카드 만드는 중…"}
       </button>
@@ -156,7 +157,7 @@ export function ShareActions({ card, shareUrl, shareText, fileName = "nuhoxy", s
           </p>
           <div className="flex w-full max-w-sm flex-col gap-2">
             <CopyButton text={shareUrl} onCopy={() => track("share", slug)} />
-            <a href={ready.dataUrl} download={ready.file.name} className={`${SECONDARY_BUTTON} text-center`}>
+            <a href={ready.dataUrl} download={ready.file.name} className={SECONDARY_BUTTON}>
               파일로 내려받기
             </a>
             <button ref={closeButton} type="button" onClick={() => setShowImage(false)} className={SECONDARY_BUTTON}>
