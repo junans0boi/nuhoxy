@@ -9,6 +9,7 @@ import type { Face } from "@/lib/content/types";
 import { countHits, encodeQuiz, encodeSheet, QUESTIONS, type Quiz, type Side } from "@/lib/pick/code";
 import { parseDevice, readDevice, remember } from "@/lib/pick/device";
 import { type Challenge, makeQuiz, makeSheet, sheetPath } from "@/lib/pick/flow";
+import { clearResume, saveResume } from "@/lib/pick/resume";
 import { saveAnswers, saveOutcome } from "@/lib/play/store";
 import { QuestionScreen, Turn, TwoChoices } from "./QuestionScreen";
 import { type PickData, pushStep, type Stages, useAdvance, useProgress } from "./state";
@@ -20,7 +21,7 @@ const SKIPPED = 2;
  * 친구 답을 맞힌다. 누르면 바로 맞았는지 보이고, 그 자리에서 "나는?"에 답하면 다음 문항이다.
  * "다음" 버튼을 누를 차례에 자기 답을 넣는 셈이라 누르는 횟수가 늘지 않는다.
  */
-export function GuessStage({ item, results, step, challenge }: { item: PickData; results: Stages; step: number; challenge: Challenge }) {
+export function GuessStage({ item, results, step, challenge }: { item: PickData; results: Stages; step: number | null; challenge: Challenge }) {
   const router = useRouter();
   const { quiz, here } = challenge;
   const key = `${item.slug}:${challenge.code}`;
@@ -31,7 +32,9 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
   const asks = !mine && !own.includes(SKIPPED);
 
   const answered = mine ? guesses.length : Math.min(guesses.length, own.length);
-  const index = Math.min(step, answered, QUESTIONS - 1);
+  // 새로 들어왔으면 풀던 자리에서 잇는다.
+  const [entry] = useState(answered);
+  const index = Math.min(step ?? entry, answered, QUESTIONS - 1);
   const guess = guesses[index] as Side | undefined;
   const revealed = guess !== undefined;
   const last = index === QUESTIONS - 1;
@@ -46,6 +49,15 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
     if (started) prefetch();
   }, [started]);
 
+  // 나가기로 소개 화면에 가도 이 문제로 돌아올 수 있게 한다. 다 맞힌 뒤 뒤로 왔을 때는 남기지 않는다.
+  const unfinished = answered < QUESTIONS;
+  useEffect(() => {
+    if (!unfinished) return;
+    const params = new URLSearchParams(window.location.search);
+    params.delete("q");
+    saveResume(item.slug, params.toString());
+  }, [item.slug, unfinished]);
+
   function finish(picks: readonly number[]) {
     let added: Quiz | undefined;
     if (!mine && !picks.includes(SKIPPED)) {
@@ -59,7 +71,9 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
       remember(item.slug, "sheets", code);
       saveOutcome(item.slug, { key: stageFor(results, countHits(sheet)).key });
     }
-    router.push(sheetPath(item.slug, results, sheet, item.version));
+    clearResume(item.slug);
+    // 같은 폰이면 채점표를 보여 주기 전에 폰을 돌려주게 한다.
+    router.push(sheetPath(item.slug, results, sheet, item.version) + (here ? "&here=1" : ""));
   }
 
   const go = (picks: readonly number[]) => (last ? finish(picks) : pushStep(index + 1));
@@ -95,6 +109,9 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
     });
   }
 
+  // 폰을 건네받은 친구에게는 "친구"보다 "폰 주인"이 누구인지 분명하다.
+  const [subject, topic] = here ? ["폰 주인이", "폰 주인은"] : ["친구가", "친구는"];
+
   if (!revealed) {
     // 링크만 받고 들어온 사람의 첫 화면이다. 질문보다 할 일이 먼저 보여야 한다.
     const first = index === 0;
@@ -102,9 +119,10 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
       <QuestionScreen
         item={item}
         index={index}
-        lead={first ? undefined : <Turn>친구는 뭘 골랐을까요?</Turn>}
-        title={first ? "친구가 뭘 골랐을지 맞혀 보세요" : question.text}
+        lead={first ? undefined : <Turn>{`${topic} 뭘 골랐을까요?`}</Turn>}
+        title={first ? `${subject} 뭘 골랐을지 맞혀 보세요` : question.text}
         note={first ? question.text : undefined}
+        onChoose={chooseGuess}
       >
         <TwoChoices key={index} question={question} selected={undefined} onChoose={chooseGuess} />
       </QuestionScreen>
@@ -123,9 +141,10 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
       lead={<span className="block leading-[1.4] font-bold">{question.text}</span>}
       title={hit ? "맞혔어요!" : "틀렸어요"}
       note={
-        known === undefined ? `친구는 ${say(answer)}` : known === answer ? `친구도 나도 ${say(answer)}` : `친구는 ${say(answer)}, 나는 ${say(known)}`
+        known === undefined ? `${topic} ${say(answer)}` : known === answer ? `친구도 나도 ${say(answer)}` : `친구는 ${say(answer)}, 나는 ${say(known)}`
       }
       face={face}
+      onChoose={asks ? chooseOwn : undefined}
     >
       <div className="mt-6">
         {asks ? (
@@ -145,7 +164,7 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
                 onClick={(event) => skip(event.timeStamp)}
                 className="inline-flex min-h-11 items-center px-2 font-bold underline underline-offset-4"
               >
-                내 답은 안 고를래요
+                맞히기만 할래요
               </button>
             </p>
           </>

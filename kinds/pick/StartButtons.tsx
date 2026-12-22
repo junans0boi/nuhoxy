@@ -1,0 +1,35 @@
+"use client";
+
+import Link from "next/link";
+import { useSyncExternalStore } from "react";
+import { buttonClass } from "@/components/ui";
+import { lastQuiz, resumable } from "@/lib/pick/flow";
+import { readResume } from "@/lib/pick/resume";
+import { subscribe } from "@/lib/play/storage";
+import { useDevice } from "./state";
+
+/** 소개 화면의 버튼. 맞히다 만 친구 문제가 있으면 그것이 먼저고, 전에 낸 문제는 다시 보낼 수 있다. */
+export function StartButtons({ slug, version }: { slug: string; version: number }) {
+  const device = useDevice(slug);
+  const resume = resumable(useSyncExternalStore(subscribe, () => readResume(slug), () => null), device, version);
+  const last = lastQuiz(device, version);
+  const play = `/t/${slug}/play`;
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      {resume && (
+        <Link href={`${play}?${resume}`} className={buttonClass("ink")}>
+          친구 문제 이어서 맞히기
+        </Link>
+      )}
+      <Link href={play} className={buttonClass(resume ? "white" : "ink")}>
+        {last ? "새 문제 내기" : resume ? "내 문제 내기" : "시작하기"}
+      </Link>
+      {last && (
+        <Link href={`${play}?p=${last}`} className={buttonClass("white")}>
+          지난번에 낸 문제 다시 보내기
+        </Link>
+      )}
+    </div>
+  );
+}
