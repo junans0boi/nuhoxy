@@ -55,8 +55,10 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
     const sheet = makeSheet({ ...challenge, mine }, guesses, added);
     const code = encodeSheet(sheet, item.version);
     if (!parseDevice(readDevice(item.slug)).sheets.includes(code)) track("complete", item.slug);
-    if (!here) remember(item.slug, "sheets", code);
-    saveOutcome(item.slug, { key: stageFor(results, countHits(sheet)).key });
+    if (!here) {
+      remember(item.slug, "sheets", code);
+      saveOutcome(item.slug, { key: stageFor(results, countHits(sheet)).key });
+    }
     router.push(sheetPath(item.slug, results, sheet, item.version));
   }
 

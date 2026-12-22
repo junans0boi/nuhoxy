@@ -41,7 +41,7 @@ function Tile({ item, size, lead }: { item: Item; size: TileSize; lead: boolean 
     <li className={SPAN[size]}>
       <Link
         href={`/t/${item.slug}`}
-        className={`flex h-full flex-col justify-between overflow-hidden px-4 pt-4 focus-visible:relative focus-visible:-outline-offset-6! lg:min-h-[250px] lg:px-[22px] lg:pt-[22px] ${size === "one" ? "min-h-[196px]" : ""}`}
+        className={`flex h-full flex-col justify-between overflow-hidden px-4 pt-4 focus-visible:relative focus-visible:-outline-offset-6 lg:min-h-[250px] lg:px-[22px] lg:pt-[22px] ${size === "one" ? "min-h-[196px]" : ""}`}
         style={{ backgroundColor: COLORS[item.color] }}
       >
         <span>

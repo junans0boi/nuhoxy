@@ -16,9 +16,13 @@ export interface CardSpec {
 
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1920;
-/** 스토리 화면의 위아래 버튼과 링크 스티커에 가리지 않게 글과 그림은 이 사이에만 둔다. */
-export const CONTENT_TOP = 250;
-export const CONTENT_BOTTOM = 1540;
+/** 스토리 화면은 위 250px과 아래 340px쯤을 앱의 버튼이 덮는다. 주소까지 모두 이 사이에 둔다. */
+export const SAFE_TOP = 250;
+export const SAFE_BOTTOM = 1580;
+/** 사이트 주소 한 줄의 자리 */
+const HOST = { y: 1540, size: 48 };
+/** 나머지 글과 얼굴은 주소 위에서 끝난다. */
+const CONTENT_BOTTOM = 1460;
 export const MAX_TEXT_WIDTH = 920;
 
 export type FontRole = "title" | "body";
@@ -75,10 +79,29 @@ export function wrapText(text: string, maxWidth: number, measure: (text: string)
   return lines;
 }
 
-/** 줄 수는 그대로 두고 줄 길이를 고르게 한다. 마지막 줄에 한 낱말만 남지 않는다. */
+/** mark 다음에서 두 줄로 나눈다. 가장 고르게 나뉜 것도 짧은 줄이 긴 줄의 least배가 안 되면 undefined */
+function splitAfter(mark: RegExp, least: number, text: string, maxWidth: number, measure: (text: string) => number): string[] | undefined {
+  const evenness = (pair: string[]) => {
+    const [short, long] = pair.map(measure).sort((a, b) => a - b);
+    return long <= maxWidth ? short / long : 0;
+  };
+  return [...text.matchAll(mark)]
+    .map(({ index }) => [text.slice(0, index), text.slice(index + 1)])
+    .filter((pair) => evenness(pair) >= least)
+    .sort((a, b) => evenness(b) - evenness(a))[0];
+}
+
+/**
+ * 줄 수는 그대로 두고 줄 길이를 고르게 한다. 마지막 줄에 한 낱말만 남지 않는다.
+ * 두 줄이면 문장이 끝나는 곳, 그다음 쉼표에서 먼저 나눠 본다.
+ */
 export function balanceText(text: string, maxWidth: number, measure: (text: string) => number): string[] {
   let best = wrapText(text, maxWidth, measure);
   const count = best.length;
+  if (count === 2) {
+    const pair = splitAfter(/(?<=[.?!]) /g, 0.3, text, maxWidth, measure) ?? splitAfter(/(?<=,) /g, 0.5, text, maxWidth, measure);
+    if (pair) return pair;
+  }
   for (let width = maxWidth * 0.95; width > maxWidth / 2; width -= maxWidth * 0.05) {
     const next = wrapText(text, width, measure);
     if (next.length > count) break;
@@ -98,13 +121,13 @@ export function layoutCard(spec: CardSpec, measure: Measure): CardLayout {
   };
   const eyebrow = text(spec.eyebrow, 48, 1.3, "body", 0);
   const title = text(spec.title, 136, 1.15, "title", 40);
-  const say = text(spec.say, 54, 1.45, "body", 32);
+  const say = text(spec.say, 62, 1.4, "body", 32);
   const faceGap = 48;
 
-  const available = CONTENT_BOTTOM - CONTENT_TOP;
+  const available = CONTENT_BOTTOM - SAFE_TOP;
   const textHeight = [eyebrow, title, say].reduce((sum, block) => sum + block.gap + block.height, faceGap);
   const faceSize = Math.min(MAX_FACE, available - textHeight);
-  let y = CONTENT_TOP + (available - textHeight - faceSize) / 2;
+  let y = SAFE_TOP + (available - textHeight - faceSize) / 2;
 
   const ops: CardLayout["ops"] = [];
   const place = (block: typeof eyebrow) => {
@@ -121,7 +144,7 @@ export function layoutCard(spec: CardSpec, measure: Measure): CardLayout {
   y += faceSize;
   place(title);
   place(say);
-  ops.push({ kind: "text", text: SITE_HOST, x: center, y: 1800, size: 44, font: "body" });
+  ops.push({ kind: "text", text: SITE_HOST, x: center, ...HOST, font: "body" });
 
   return { background: COLORS[spec.color], ink: BASE.ink, ops };
 }

@@ -7,7 +7,6 @@ import { buttonClass, COLUMN, TEXT_BUTTON } from "@/components/ui";
 import { COLORS, type Result } from "@/lib/content/types";
 import { clearSaved, parseSaved, readSaved, removeSaved, restoreSaved, subscribeSaved } from "@/lib/play/saved";
 import { canKeep } from "@/lib/play/storage";
-import { reopenOutcome } from "@/lib/play/store";
 
 /** 콘텐츠 slug → 제목과 결과(key → 보여 줄 칸) */
 export type Catalog = Record<string, { title: string; results: Record<string, Pick<Result, "title" | "color" | "face">> }>;
@@ -70,8 +69,7 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
               <li key={`${slug}/${key}`} className="flex flex-wrap items-stretch rounded-[18px]" style={{ backgroundColor: COLORS[result.color] }}>
                 <Link
                   href={`/t/${slug}/r/${key}`}
-                  onClick={() => reopenOutcome(slug, key)}
-                  className="flex min-w-0 flex-1 basis-[13rem] flex-wrap items-center gap-x-3 rounded-[18px] py-3 pl-3 focus-visible:-outline-offset-4!"
+                  className="flex min-w-0 flex-1 basis-[13rem] flex-wrap items-center gap-x-3 rounded-[18px] py-3 pl-3 focus-visible:-outline-offset-4"
                 >
                   <Face face={result.face} className="w-[84px]" />
                   <span className="min-w-0 flex-1 basis-[7rem]">
@@ -86,7 +84,7 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
                   type="button"
                   onClick={() => remove(`${result.title} 결과를 지웠어요.`, () => removeSaved(slug, key))}
                   aria-label={`${item.title}의 ${result.title} 결과 지우기`}
-                  className="ml-auto min-h-11 min-w-14 flex-none self-stretch rounded-[18px] px-3 text-sm font-bold underline-offset-4 hover:underline focus-visible:-outline-offset-4!"
+                  className="ml-auto min-h-11 min-w-14 flex-none self-stretch rounded-[18px] px-3 text-sm font-bold underline-offset-4 hover:underline focus-visible:-outline-offset-4"
                 >
                   지우기
                 </button>
@@ -109,7 +107,7 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
                 setUndo(null);
                 heading.current?.focus();
               }}
-              className="min-h-11 flex-none px-2 font-extrabold underline underline-offset-4 focus-visible:outline-paper! focus-visible:-outline-offset-4!"
+              className="min-h-11 flex-none px-2 font-extrabold underline underline-offset-4 focus-visible:outline-paper focus-visible:-outline-offset-4"
             >
               되돌리기
             </button>

@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { buttonClass } from "@/components/ui";
 import { countHits, decodeSheet } from "@/lib/pick/code";
+import { sheetFor } from "@/lib/pick/flow";
 import { stageFor } from "@/lib/content/score";
 import { SheetPanel } from "./SheetPanel";
-import type { PickData, Stages } from "./state";
+import { type PickData, type Stages, useDevice } from "./state";
 
-/** 채점표 링크인지 보고 버튼과 채점표를 붙인다. 광고는 코드가 없는 주소에만 둔다. */
+/** 채점표 링크이거나 보관함에서 연 내 결과면 버튼과 채점표를 붙인다. 광고는 채점표가 없을 때만 둔다. */
 export function ResultSwitch({
   item,
   results,
@@ -23,7 +24,9 @@ export function ResultSwitch({
   /** 결과 글 */
   children: React.ReactNode;
 }) {
-  const code = useSearchParams().get("s");
+  const device = useDevice(item.slug);
+  const linked = useSearchParams().get("s");
+  const code = linked ?? sheetFor(resultKey, results, device, item.version) ?? null;
   const sheet = decodeSheet(code, item.version);
 
   // 주소의 결과와 코드의 점수가 다르면 어느 쪽도 믿지 않는다.

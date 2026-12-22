@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { addSaved, clearSaved, parseSaved, readSaved, removeSaved, restoreSaved } from "../lib/play/saved.ts";
-import { clearOutcome, parseOutcome, readOutcome, reopenOutcome, saveOutcome } from "../lib/play/store.ts";
+import { clearOutcome, ownResult, readOutcome, saveOutcome, setOutcome } from "../lib/play/store.ts";
 
 /** 브라우저의 저장소 흉내. blocked면 쓸 때마다 던진다. */
 function fakeStorage(blocked = false) {
@@ -80,16 +80,24 @@ test("저장소가 막혀도 창이 열려 있는 동안은 모이고 지워진�
   assert.deepEqual(saved(), []);
 });
 
-test("보관함에서 열면 내 결과가 된다. 방금 나온 결과의 이유는 지키고, 보관 날짜는 바뀌지 않는다", () => {
+test("이 탭에서 나왔거나 보관함에 있으면 내 결과다. 방금 나온 결과에는 이유가 있다", () => {
   const reason = { question: "q", choice: "c" };
-  addSaved("a", "old", DEC_22);
-  const list = readSaved();
+  const own = (key: string) => ownResult("a", key, readOutcome("a"), readSaved());
   clearOutcome("a");
-  reopenOutcome("a", "old");
-  assert.deepEqual(parseOutcome(readOutcome("a")), { key: "old" });
-  assert.equal(readSaved(), list);
+  addSaved("a", "old", DEC_22);
+  assert.deepEqual(own("old"), { key: "old", savedOn: "2026-12-22" });
+  assert.equal(readOutcome("a"), null, "보관함을 열어 봐도 다시 푸는 중의 기록이 그대로다");
+  assert.equal(own("friend"), null);
+  assert.equal(ownResult("b", "old", readOutcome("b"), readSaved()), null, "다른 콘텐츠의 같은 key");
 
   saveOutcome("a", { key: "new", reason });
-  reopenOutcome("a", "new");
-  assert.deepEqual(parseOutcome(readOutcome("a")), { key: "new", reason });
+  assert.deepEqual(own("new"), { key: "new", reason });
+  assert.equal(own("old")?.savedOn, "2026-12-22", "앞의 결과도 내 것이다");
+});
+
+test("친구 대신 본 결과는 보관함에 넣지 않는다", () => {
+  saveOutcome("a", { key: "mine" });
+  setOutcome("a", { key: "theirs", friend: true });
+  assert.deepEqual(ownResult("a", "theirs", readOutcome("a"), readSaved()), { key: "theirs", friend: true });
+  assert.deepEqual(saved().map((entry) => entry.key), ["mine"]);
 });

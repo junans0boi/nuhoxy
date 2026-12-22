@@ -113,7 +113,11 @@ export interface PickItem extends Base {
 export interface FortuneItem extends Base {
   kind: "fortune";
   year: number;
-  /** 총운. 12개 */
+  /**
+   * 총운. 12개.
+   * 총운과 아래 돈, 일, 연애는 공개한 뒤 개수와 순서를 바꾸지 않는다. 생일로 몇 번째 글인지 정하므로
+   * 바꾸면 같은 생일의 운세가 달라진다.
+   */
   results: Result[];
   money: string[];
   work: string[];
