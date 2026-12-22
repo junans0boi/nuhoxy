@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { track } from "@/lib/analytics/track";
 import {
+  clearAnswers,
   clearOutcome,
   type Outcome,
   parseAnswers,
@@ -24,6 +25,7 @@ const STEP_EVENT = "play:step";
 /**
  * 몇 번째 문항인지는 주소의 ?q=(1부터)에 있다. 문항마다 방문 기록이 하나씩 쌓여
  * 휴대폰의 뒤로 가기가 앞 문항으로 돌아가고, 새로고침해도 그 자리다.
+ * ?q=가 없으면 소개나 결과에서 새로 들어온 것이다.
  */
 function subscribeStep(listener: () => void): () => void {
   window.addEventListener("popstate", listener);
@@ -33,7 +35,25 @@ function subscribeStep(listener: () => void): () => void {
     window.removeEventListener(STEP_EVENT, listener);
   };
 }
-const readStep = () => Math.max(0, Number(new URLSearchParams(window.location.search).get("q") ?? 1) - 1) || 0;
+const readStep = () => Math.max(0, Math.trunc(Number(new URLSearchParams(window.location.search).get("q") ?? 1)) - 1) || 0;
+
+/** 다음 문항으로. 바로 앞 기록이 앞 문항이라는 표시를 같이 남긴다. */
+function pushStep(index: number) {
+  window.history.pushState({ playStep: true }, "", `?q=${index + 1}`);
+  window.dispatchEvent(new Event(STEP_EVENT));
+}
+
+/** 기록을 늘리지 않고 문항만 바꾼다. Next가 기록에 적어 둔 값은 그대로 둔다(잃으면 뒤로 가기가 멈춘다). */
+function replaceStep(index: number) {
+  window.history.replaceState(window.history.state, "", `?q=${index + 1}`);
+  window.dispatchEvent(new Event(STEP_EVENT));
+}
+
+function goBack(index: number) {
+  if ((window.history.state as { playStep?: boolean } | null)?.playStep) window.history.back();
+  // 풀던 자리로 바로 들어온 경우에는 앞 문항의 기록이 없다.
+  else if (index > 0) replaceStep(index - 1);
+}
 
 export interface PlayState {
   /** 지금 문항(0부터) */
@@ -43,8 +63,10 @@ export interface PlayState {
   answers: number[];
   /** 지금 문항에서 고른 보기. 되돌아온 문항이면 전에 고른 것 */
   selected: number | undefined;
-  /** 보기를 고른다. 연타는 무시한다. 마지막 문항이면 바로 결과로 간다. */
+  /** 보기를 고른다. 연타는 무시한다. 마지막 문항이면 바로 결과로 간다. stay면 답만 남기고 멈춘다. */
   choose: (choice: number, timeStamp: number) => void;
+  /** 답을 고른 문항에서 다음으로. 마지막 문항이면 결과로 간다. stay일 때 쓴다. */
+  next: (timeStamp: number) => void;
   /** 앞 문항으로 */
   back: () => void;
 }
@@ -54,17 +76,20 @@ export interface PlayState {
  * @param counts 문항마다의 보기 수
  * @param resultKeys 나올 수 있는 결과. 첫 답을 고르면 미리 받아 두어, 그 뒤 연결이 끊겨도 결과가 나온다.
  * @param finish 답 → 결과. 순수 함수여야 한다.
+ * @param stay 고른 뒤 그 문항에 머문다(해설을 보여 주는 형식). 한 번 고른 답은 못 바꾸고, next로 넘어간다.
  */
 export function usePlay({
   slug,
   counts,
   resultKeys,
   finish,
+  stay = false,
 }: {
   slug: string;
   counts: readonly number[];
   resultKeys: readonly string[];
   finish: (answers: readonly number[]) => Outcome;
+  stay?: boolean;
 }): PlayState {
   const router = useRouter();
   const raw = useSyncExternalStore(subscribe, () => readAnswers(slug), () => null);
@@ -81,6 +106,16 @@ export function usePlay({
   // 넘어가기 전에 뒤로 가거나 화면을 떠나면 예약한 이동을 취소한다.
   useEffect(() => () => window.clearTimeout(timer.current), [index]);
 
+  // 새로 들어왔을 때: 풀다 나갔으면 풀던 자리에서 잇고, 다 푼 답이 남아 있으면 처음부터 다시 한다.
+  const enter = useEffectEvent(() => {
+    if (new URLSearchParams(window.location.search).has("q")) return;
+    // 첫 화면은 서버 값으로 그려지므로 저장된 답을 직접 읽는다.
+    const answered = parseAnswers(readAnswers(slug), counts).length;
+    if (answered === total) clearAnswers(slug);
+    replaceStep(answered === total ? 0 : answered);
+  });
+  useEffect(() => enter(), []);
+
   const resultPath = (key: string) => `/t/${slug}/r/${key}`;
   const started = answers.length > 0;
   const prefetchResults = useEffectEvent(() => resultKeys.forEach((key) => router.prefetch(resultPath(key))));
@@ -88,9 +123,22 @@ export function usePlay({
     if (started) prefetchResults();
   }, [started]);
 
+  function goNext(all: readonly number[]) {
+    if (index + 1 < total) {
+      pushStep(index + 1);
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (readOutcome(slug) === null) track("complete", slug);
+    const outcome = finish(all);
+    saveOutcome(slug, outcome);
+    router.push(resultPath(outcome.key));
+  }
+
   function choose(choice: number, timeStamp: number) {
     if (choice >= counts[index] || timeStamp < lockedUntil.current) return;
-    lockedUntil.current = timeStamp + SELECT_DELAY + TAP_LOCK;
+    if (stay && answers[index] !== undefined) return;
+    lockedUntil.current = timeStamp + (stay ? 0 : SELECT_DELAY) + TAP_LOCK;
     if (!started) {
       clearOutcome(slug);
       track("start", slug);
@@ -98,20 +146,12 @@ export function usePlay({
     const next = answers.slice();
     next[index] = choice;
     saveAnswers(slug, next);
+    if (stay) return;
     setPending({ index, choice });
 
     timer.current = window.setTimeout(() => {
       setPending(null);
-      if (index + 1 < total) {
-        window.history.pushState(null, "", `?q=${index + 2}`);
-        window.dispatchEvent(new Event(STEP_EVENT));
-        window.scrollTo(0, 0);
-        return;
-      }
-      if (readOutcome(slug) === null) track("complete", slug);
-      const outcome = finish(next);
-      saveOutcome(slug, outcome);
-      router.push(resultPath(outcome.key));
+      goNext(next);
     }, SELECT_DELAY);
   }
 
@@ -121,6 +161,11 @@ export function usePlay({
     answers,
     selected: pending?.index === index ? pending.choice : answers[index],
     choose,
-    back: () => window.history.back(),
+    next: (timeStamp) => {
+      if (answers[index] === undefined || timeStamp < lockedUntil.current) return;
+      lockedUntil.current = timeStamp + TAP_LOCK;
+      goNext(answers);
+    },
+    back: () => goBack(index),
   };
 }
