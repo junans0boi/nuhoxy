@@ -30,7 +30,7 @@ function Tile({ item, size, lead }: { item: Item; size: TileSize; lead: boolean 
       >
         <span>
           <span className={`font-title block ${lead ? "text-[2rem] lg:text-[3rem]" : "text-2xl lg:text-[1.75rem]"}`}>{item.title}</span>
-          <span className={`mt-1 block leading-[1.4] font-bold ${lead ? "lg:text-lg" : "text-[0.9375rem]"}`}>
+          <span className={`mt-1 block leading-[1.4] font-bold text-balance ${lead ? "lg:text-lg" : "text-[0.9375rem]"}`}>
             {item.tagline}
           </span>
         </span>
