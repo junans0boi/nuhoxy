@@ -79,19 +79,28 @@ export function wrapText(text: string, maxWidth: number, measure: (text: string)
   return lines;
 }
 
+/** mark 다음에서 두 줄로 나눈다. 가장 고르게 나뉜 것도 짧은 줄이 긴 줄의 least배가 안 되면 undefined */
+function splitAfter(mark: RegExp, least: number, text: string, maxWidth: number, measure: (text: string) => number): string[] | undefined {
+  const evenness = (pair: string[]) => {
+    const [short, long] = pair.map(measure).sort((a, b) => a - b);
+    return long <= maxWidth ? short / long : 0;
+  };
+  return [...text.matchAll(mark)]
+    .map(({ index }) => [text.slice(0, index), text.slice(index + 1)])
+    .filter((pair) => evenness(pair) >= least)
+    .sort((a, b) => evenness(b) - evenness(a))[0];
+}
+
 /**
  * 줄 수는 그대로 두고 줄 길이를 고르게 한다. 마지막 줄에 한 낱말만 남지 않는다.
- * 두 줄이면 문장이 끝나는 곳에서 먼저 나눠 본다.
+ * 두 줄이면 문장이 끝나는 곳, 그다음 쉼표에서 먼저 나눠 본다.
  */
 export function balanceText(text: string, maxWidth: number, measure: (text: string) => number): string[] {
   let best = wrapText(text, maxWidth, measure);
   const count = best.length;
   if (count === 2) {
-    for (const { index } of text.matchAll(/(?<=[.?!]) /g)) {
-      const pair = [text.slice(0, index), text.slice(index + 1)];
-      const [short, long] = pair.map(measure).sort((a, b) => a - b);
-      if (long <= maxWidth && short >= long * 0.3) return pair;
-    }
+    const pair = splitAfter(/(?<=[.?!]) /g, 0.3, text, maxWidth, measure) ?? splitAfter(/(?<=,) /g, 0.5, text, maxWidth, measure);
+    if (pair) return pair;
   }
   for (let width = maxWidth * 0.95; width > maxWidth / 2; width -= maxWidth * 0.05) {
     const next = wrapText(text, width, measure);

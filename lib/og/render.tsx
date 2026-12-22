@@ -6,7 +6,7 @@ import { COLORS } from "../content/types.ts";
 import { BASE } from "../design/colors.ts";
 import { faceDataUrl } from "../face/index.ts";
 import { SITE_NAME } from "../site.ts";
-import { type OgCard, ogText } from "./cards.ts";
+import { fitLine, fitTitle, type OgCard, type OgText, ogText } from "./cards.ts";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -26,17 +26,17 @@ async function loadFonts() {
 
 const FACE = 480;
 
-/** 생성기는 한글을 글자마다 끊어 문장 부호만 다음 줄로 넘기기도 한다. 낱말을 하나씩 놓아 띄어쓰기에서만 줄을 바꾼다. */
-const WORDS = { display: "flex", flexWrap: "wrap", columnGap: "0.25em" } as const;
-const words = (text: string) =>
-  text.split(" ").map((word, i) => (
-    <span key={i} style={{ whiteSpace: "nowrap" }}>
-      {word}
-    </span>
+/** 생성기는 한글을 글자마다 끊는다. 줄은 cards.ts가 미리 나누고 여기서는 줄을 바꾸지 않는다. */
+const rows = ({ lines }: OgText) =>
+  lines.map((line) => (
+    <div key={line} style={{ whiteSpace: "nowrap" }}>
+      {line}
+    </div>
   ));
 
 export async function renderOg(card: OgCard): Promise<ImageResponse> {
-  const title = ogText(card.title);
+  const title = fitTitle(ogText(card.title));
+  const line = fitLine(ogText(card.line));
   return new ImageResponse(
     (
       <div
@@ -57,16 +57,17 @@ export async function renderOg(card: OgCard): Promise<ImageResponse> {
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div
               style={{
-                ...WORDS,
+                display: "flex",
+                flexDirection: "column",
                 fontFamily: "Bagel Fat One, Pretendard",
                 fontWeight: 400,
-                fontSize: Array.from(title).length <= 8 ? 104 : 84,
-                lineHeight: 1.15,
+                fontSize: title.size,
+                lineHeight: 1.12,
               }}
             >
-              {words(title)}
+              {rows(title)}
             </div>
-            <div style={{ ...WORDS, marginTop: 20, fontSize: 36, lineHeight: 1.4 }}>{words(ogText(card.line))}</div>
+            <div style={{ display: "flex", flexDirection: "column", marginTop: 20, fontSize: line.size, lineHeight: 1.35 }}>{rows(line)}</div>
           </div>
           <div style={{ display: "flex", height: 36 }} />
         </div>

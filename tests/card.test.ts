@@ -46,6 +46,7 @@ test("두 줄이면 문장이 끝나는 곳에서 나눈다. 한쪽이 너무 �
   assert.deepEqual(balanceText("방금 봤는데 또 본다. 그새 뭐가 올라왔을까 봐.", 20, width), ["방금 봤는데 또 본다.", "그새 뭐가 올라왔을까 봐."]);
   const [first] = balanceText("아. 그새 뭐가 올라왔을까 봐 또 본다.", 18, width);
   assert.notEqual(first, "아.");
+  assert.deepEqual(balanceText("말 많은 애, 안 보이는 애, 방 잘못 찾은 애", 20, width), ["말 많은 애, 안 보이는 애,", "방 잘못 찾은 애"]);
 });
 
 test("콘텐츠 제목, 얼굴, 결과 이름, 한 줄, 주소가 위에서 아래로 놓인다", () => {

@@ -4,6 +4,7 @@
  * 이미지 생성기는 글꼴에 없는 글자를 만나면 외부에서 글꼴을 내려받는다.
  * 빌드 중 외부 요청이 없어야 하므로 ogText가 Pretendard에 있는 글자만 남긴다.
  */
+import { balanceText } from "../card/layout.ts";
 import type { ColorKey, Face, Item, Result } from "../content/types.ts";
 import { SITE_DESCRIPTION, SITE_NAME } from "../site.ts";
 
@@ -22,7 +23,8 @@ export const ogText = (value: string): string =>
   value.normalize("NFC").replace(/\s/g, " ").replace(UNSUPPORTED, "").replace(/ {2,}/g, " ").trim();
 
 export const HOME_CARD: OgCard = {
-  title: SITE_NAME,
+  // 이름은 그림 위쪽과 미리보기의 제목에 이미 있다.
+  title: "나는 뭐가 나올까?",
   line: SITE_DESCRIPTION,
   color: "yellow",
   face: { shape: "cloud", color: "white", eyes: "side", mouth: "smirk", extras: ["phone"] },
@@ -35,4 +37,41 @@ export const resultCard = (item: Item, result: Result): OgCard => ({
   line: item.title,
   color: result.color,
   face: result.face,
+});
+
+/** 글이 들어가는 폭. 나머지는 얼굴 자리다. */
+const TEXT_WIDTH = 580;
+const MAX_TITLE = 128;
+const LINE_SIZE = 38;
+
+/** 글자 폭 어림(em). 생성기에는 재는 기능이 없다. 두 글꼴 모두 한글이 0.88em을 넘지 않는다. */
+const widthOf = (text: string): number =>
+  [...text].reduce((sum, char) => sum + (char === " " ? 0.25 : /[.,!?'"‘’“”…]/.test(char) ? 0.42 : /[ -~]/.test(char) ? 0.7 : 0.88), 0);
+
+/** 앞말에 붙여 읽는 한 글자. 둘째 줄이 "척 장인", "쪽 모범생"으로 시작하지 않게 한다. */
+const LEANS_BACK = /^(척|쪽|속|밖|중|\d) /;
+
+export interface OgText {
+  size: number;
+  lines: string[];
+}
+
+/** 대화방의 작은 미리보기에서도 읽히게, 한 줄과 두 줄 가운데 글자가 가장 커지는 쪽을 고른다. 같으면 한 줄, 그다음 고르게 나뉜 두 줄 */
+export function fitTitle(title: string): OgText {
+  const words = title.split(" ");
+  const options = words
+    .map((_, i) => [words.slice(0, i).join(" "), words.slice(i).join(" ")].filter(Boolean))
+    .filter((lines) => !LEANS_BACK.test(lines[1] ?? ""));
+  const [{ lines, size }] = options
+    .map((lines) => {
+      const longest = Math.max(...lines.map(widthOf));
+      return { lines, longest, size: Math.min(MAX_TITLE, Math.floor(TEXT_WIDTH / longest)) };
+    })
+    .sort((a, b) => b.size - a.size || a.lines.length - b.lines.length || a.longest - b.longest);
+  return { lines, size };
+}
+
+export const fitLine = (line: string): OgText => ({
+  size: LINE_SIZE,
+  lines: balanceText(line, TEXT_WIDTH / LINE_SIZE, widthOf),
 });
