@@ -26,7 +26,7 @@ export function ChoicePlayer({
 
   return (
     <PlayFrame slug={slug} color={color} index={index} total={total} onBack={back}>
-      <Face face={face} className="mx-auto mt-4 w-[clamp(104px,20dvh,170px)]" />
+      <Face face={face} className="mx-auto mt-4 w-[clamp(56px,calc(100dvh-530px),170px)]" />
       <h1
         ref={heading}
         tabIndex={-1}

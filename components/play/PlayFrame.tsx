@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { COLUMN, TEXT_BUTTON } from "@/components/ui";
 import { COLORS, type ColorKey } from "@/lib/content/types";
+
+const subscribeNever = () => () => {};
 
 /**
  * 문항 화면의 틀: 콘텐츠 색 바탕, 이전·몇 번째·나가기, 칸으로 나뉜 진행 막대.
@@ -25,17 +30,19 @@ export function PlayFrame({
   footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  // 서버가 만든 화면은 늘 1번 문항이다. 풀던 자리를 읽기 전에는 색만 보여, 새로고침할 때 1번이 스치지 않는다.
+  const ready = useSyncExternalStore(subscribeNever, () => true, () => false);
   return (
     <main className="flex min-h-dvh flex-col" style={{ backgroundColor: COLORS[color] }}>
-      <div className={`${COLUMN} flex-1 ${footer ? "pb-5" : "pb-8"}`}>
+      <div className={`${COLUMN} flex-1 ${footer ? "pb-5" : "pb-8"} ${ready ? "" : "invisible"}`}>
         <div className="grid min-h-[52px] grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <button type="button" onClick={onBack} disabled={index === 0} className={`${TEXT_BUTTON} -ml-1 justify-self-start`}>
+          <button type="button" onClick={onBack} disabled={index === 0} className={`${TEXT_BUTTON} -ml-1 justify-self-start whitespace-nowrap`}>
             이전
           </button>
           <span aria-hidden="true" className="font-extrabold tabular-nums">
             {index + 1} / {total}
           </span>
-          <Link href={`/t/${slug}`} className={`${TEXT_BUTTON} -mr-1 justify-self-end`}>
+          <Link href={`/t/${slug}`} className={`${TEXT_BUTTON} -mr-1 justify-self-end whitespace-nowrap`}>
             나가기
           </Link>
         </div>

@@ -113,7 +113,7 @@ export function ExamPlayer({
     >
       <Face
         face={answered ? { ...face, eyes: right ? "happy" : "cross", mouth: right ? "laugh" : "wavy" } : face}
-        className="mx-auto mt-4 w-[clamp(72px,14dvh,150px)]"
+        className="mx-auto mt-4 w-[clamp(56px,calc(100dvh-570px),150px)]"
       />
       <h1
         ref={heading}
