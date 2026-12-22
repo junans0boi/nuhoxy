@@ -147,7 +147,8 @@ function SaveDialog({ image, alt, onClose }: { image: Prepared; alt: string; onC
   return (
     <dialog
       ref={dialog}
-      onClose={onClose}
+      // 개발 모드는 효과를 두 번 돌려 닫았다 다시 연다. 그때 늦게 오는 닫힘 신호는 무시한다.
+      onClose={() => !dialog.current?.open && onClose()}
       aria-labelledby="save-title"
       className="fixed inset-0 z-50 m-0 h-full max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-paper p-4 text-ink"
     >
