@@ -3,7 +3,7 @@
  * 끝낸 결과의 key는 보관함(saved.ts)에도 남는다.
  */
 import type { Reason } from "../content/score.ts";
-import { addSaved, parseSaved } from "./saved.ts";
+import { addSaved, parseSaved, SAVED_KEY } from "./saved.ts";
 import { parse, read as readFrom, write as writeTo } from "./storage.ts";
 
 /** useSyncExternalStore용. 아래 raw 값들이 바뀌면 부른다. */
@@ -88,3 +88,21 @@ export function ownResult(slug: string, key: string, outcome: string | null, sav
 }
 
 export const clearOutcome = (slug: string): void => write(outcomeKey(slug), null);
+
+/** 결과 화면의 아래 종이에 붙이는 표시. 누구의 결과인지 정해질 때까지 종이를 숨긴다. */
+export const WAIT_ATTRIBUTE = "data-wait";
+
+/**
+ * 결과 화면을 새로 고칠 때, 그리기 전에 도는 인라인 스크립트. 이 스크립트를 품은 요소(아래 종이)에 WAIT_ATTRIBUTE를 붙인다.
+ * 서버는 누구의 결과인지 몰라 링크로 온 사람의 버튼을 그려 두는데, 이 기기에서 나온 결과면 그것이 잠깐 보였다가 바뀌며
+ * 쪽지가 커지고 종이가 밀린다. 그래서 내 결과일 수 있으면 React가 정할 때까지 종이를 숨긴다.
+ * ownResult보다 넓게 잡는다(?n=이 다른 링크도 숨긴다). 그런 사람은 링크로 온 사람의 버튼을 조금 늦게 볼 뿐이다.
+ */
+export function ownScript(slug: string, key: string): string {
+  const [s, k, outcome, saved, attribute] = [slug, key, outcomeKey(slug), SAVED_KEY, WAIT_ATTRIBUTE].map((value) => JSON.stringify(value).replace(/</g, "\\u003c"));
+  return (
+    `(function(){try{var o=JSON.parse(sessionStorage.getItem(${outcome})||"null"),v=JSON.parse(localStorage.getItem(${saved})||"[]");` +
+    `if((o&&o.key===${k})||(Array.isArray(v)&&v.some(function(e){return e&&e.slug===${s}&&e.key===${k}})))` +
+    `document.currentScript.parentElement.setAttribute(${attribute},"")}catch(e){}})()`
+  );
+}

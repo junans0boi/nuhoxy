@@ -9,6 +9,7 @@ import { buttonClass } from "@/components/ui";
 import { examResult, examScore } from "@/lib/content/score";
 import type { ColorKey, Face as FaceSpec } from "@/lib/content/types";
 import type { ExamQuestion } from "./questions";
+import { keepQuotes } from "@/lib/design/text";
 
 /** 채점 표시. 색 말고 모양과 글자로도 알 수 있게 한다. */
 function Mark({ right, children }: { right: boolean; children: string }) {
@@ -50,6 +51,8 @@ export function ExamPlayer({
 
   const { heading, onKeyDown: onNumberKey } = useQuestion(play);
   const verdict = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const nextButton = useRef<HTMLButtonElement>(null);
 
   /** 방금 고른 문항. 지난 문항으로 돌아왔을 때는 질문부터 읽게 둔다. */
   const picked = useRef<number | null>(null);
@@ -60,13 +63,18 @@ export function ExamPlayer({
   useEffect(() => {
     if (!answered || picked.current !== index) return;
     verdict.current?.focus({ preventScroll: true });
-    // 해설에 가려진 보기가 보이게 올린다. 질문은 화면 안에 남긴다.
-    const question = heading.current?.getBoundingClientRect().top ?? 0;
-    window.scrollTo({
-      top: Math.min(document.documentElement.scrollHeight - window.innerHeight, window.scrollY + question - 12),
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-    });
-  }, [answered, index, heading]);
+    // 해설 종이는 보기 아래 흐름 안에 붙는다. 종이가 다 보이게 내리되, 고른 보기와 정답은 화면 안에 남긴다.
+    // 둘 다 들어가지 않으면(작은 화면, 큰 글자) 맞았는지 틀렸는지 한 줄은 보이게 한다. 나머지는 화면을 내려 읽는다.
+    const marks = [selected, answer].flatMap((i) => list.current?.children[i]?.getBoundingClientRect() ?? []);
+    const title = verdict.current?.firstElementChild?.getBoundingClientRect();
+    const end = nextButton.current?.getBoundingClientRect();
+    if (marks.length === 0 || !title || !end) return;
+    const view = window.innerHeight;
+    const keepMarks = Math.min(...marks.map((mark) => mark.top)) - 12;
+    const down = Math.max(title.bottom + 12 - view, Math.min(end.bottom + 16 - view, keepMarks));
+    if (down <= 0) return;
+    window.scrollTo({ top: window.scrollY + down, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [answered, index, selected, answer]);
 
   // 숫자 키로 고른 뒤 Enter로 넘어간다. 버튼이나 링크 위에서는 원래 하던 일을 한다.
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -94,7 +102,6 @@ export function ExamPlayer({
               role="group"
               aria-labelledby="verdict"
               aria-describedby="note"
-              className="max-h-[45dvh] overflow-y-auto"
             >
               <h2 id="verdict" className="font-title text-2xl">
                 {right ? "딩동댕, 맞았어요!" : "땡, 틀렸어요"}
@@ -104,7 +111,7 @@ export function ExamPlayer({
                 <p>{note}</p>
               </div>
             </div>
-            <button type="button" onClick={(event) => next(event.timeStamp)} className={`${buttonClass("ink")} mt-4`}>
+            <button ref={nextButton} type="button" onClick={(event) => next(event.timeStamp)} className={`${buttonClass("ink")} mt-4`}>
               {index + 1 < total ? "다음" : "결과 보기"}
             </button>
           </>
@@ -121,9 +128,9 @@ export function ExamPlayer({
           tabIndex={-1}
           className="font-title mt-3 mb-5 flex min-h-[2.4em] items-center justify-center text-center text-2xl"
         >
-          {text}
+          {keepQuotes(text)}
         </h1>
-        <ol className="flex flex-col gap-2.5">
+        <ol ref={list} className="flex flex-col gap-2.5">
           {choices.map((choice, i) => (
             <li key={`${index}-${i}`}>
               {answered ? (

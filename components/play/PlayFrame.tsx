@@ -27,7 +27,10 @@ export function PlayFrame({
   index: number;
   total: number;
   onBack: () => void;
-  /** 화면 아래에 붙어 있는 흰 종이. 글이 길어도 늘 보인다. */
+  /**
+   * 문항 아래의 흰 종이. 화면이 넉넉하면 맨 아래에 붙어 보인다.
+   * 화면에 붙여 두지 않고 흐름 안에 둔다. 작은 화면이나 큰 글자에서 보기를 덮거나 해설을 안쪽 스크롤에 가두지 않는다.
+   */
   footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -64,7 +67,7 @@ export function PlayFrame({
         {children}
       </div>
       {footer && (
-        <div className="sticky bottom-0 rounded-t-[26px] bg-paper pt-5 pb-4">
+        <div className="rounded-t-[26px] bg-paper pt-5 pb-4">
           <div className={COLUMN}>{footer}</div>
         </div>
       )}

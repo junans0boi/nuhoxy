@@ -14,7 +14,8 @@ export function pinnedSlug(now: number, pins: Schedule["pins"] = SCHEDULE.pins):
 }
 
 /**
- * 홈의 순서. 고정 기간이면 그 편이 맨 위고, 그사이 새 편이 열려도 밀리지 않는다.
+ * 홈의 순서. 색을 보기 전의 순서이고, 화면에 놓이는 순서는 homeBoard가 정한다.
+ * 고정 기간이면 그 편이 맨 위고, 그사이 새 편이 열려도 밀리지 않는다.
  * 나머지는 최근에 공개한 것부터, 같은 때 열린 것끼리는 schedule의 첫 묶음 순서, 그다음 이름순이다.
  * 아직 안 열린 것은 미리보기에서만 보이고, 지금 홈이 어떤 모습인지 가리지 않게 맨 뒤에 곧 열릴 순서로 둔다.
  */
@@ -90,10 +91,10 @@ export function touchingPairs(sizes: readonly TileSize[]): [number, number][] {
 const SEARCH_LIMIT = 5000;
 
 /**
- * 앞에서부터 순서를 되도록 지키면서, 맞닿은 칸끼리 색이 같지 않게 sizes만큼 고른다. 첫 칸은 바꾸지 않는다.
- * 같은 색이 너무 많아 방법이 없으면 순서대로 둔다.
+ * 앞에서부터 순서를 되도록 지키면서, 맞닿은 칸끼리 색이 같지 않게 sizes만큼 고른다.
+ * 앞의 fixed칸은 색이 겹쳐도 바꾸지 않는다. 같은 색이 너무 많아 방법이 없으면 순서대로 둔다.
  */
-export function spreadColors<T extends { color: ColorKey }>(items: readonly T[], sizes: readonly TileSize[]): T[] {
+export function spreadColors<T extends { color: ColorKey }>(items: readonly T[], sizes: readonly TileSize[], fixed = 1): T[] {
   const touching = sizes.map((): number[] => []);
   for (const [a, b] of touchingPairs(sizes)) touching[Math.max(a, b)].push(Math.min(a, b));
 
@@ -103,8 +104,8 @@ export function spreadColors<T extends { color: ColorKey }>(items: readonly T[],
     const i = picked.length;
     if (i === sizes.length) return true;
     if (++steps > SEARCH_LIMIT) return false;
-    const tried = new Set(touching[i].map((j) => picked[j].color));
-    for (const item of i === 0 ? rest.slice(0, 1) : rest) {
+    const tried = new Set(i < fixed ? [] : touching[i].map((j) => picked[j].color));
+    for (const item of i < fixed ? rest.slice(0, 1) : rest) {
       if (tried.has(item.color)) continue;
       tried.add(item.color);
       picked.push(item);
@@ -114,4 +115,20 @@ export function spreadColors<T extends { color: ColorKey }>(items: readonly T[],
     return false;
   }
   return fill(items) ? picked : items.slice(0, sizes.length);
+}
+
+export interface HomeBoard<T> {
+  items: T[];
+  sizes: TileSize[];
+}
+
+/**
+ * 홈에 실제로 놓이는 순서와 칸 크기. homeOrder의 순서에서 맨 위 고정은 1번째, 가장 최근에 열린 편은 그 바로 다음
+ * (고정이 없으면 1번째)에 두고 움직이지 않는다. 나머지만 같은 색이 맞닿지 않게 자리를 바꾼다.
+ */
+export function homeBoard<T extends Pick<Item, "slug" | "publishAt" | "color">>(items: readonly T[], now = Date.now(), schedule: Schedule = SCHEDULE): HomeBoard<T> {
+  const ordered = homeOrder(items, now, schedule);
+  const sizes = boardSizes(ordered.length);
+  const pinned = ordered.length > 0 && ordered[0].slug === pinnedSlug(now, schedule.pins) && (publishTime(ordered[0], schedule) ?? -Infinity) <= now;
+  return { items: spreadColors(ordered, sizes, pinned ? 2 : 1), sizes };
 }

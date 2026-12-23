@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Face } from "@/components/Face";
 import { getItems } from "@/lib/content/registry";
 import { COLORS, type Item } from "@/lib/content/types";
-import { boardSizes, homeOrder, spreadColors, type TileSize } from "@/lib/home/board";
+import { boardSizes, homeBoard, homeOrder, spreadColors, type TileSize } from "@/lib/home/board";
 
 const SPAN: Record<TileSize, string> = {
   one: "",
@@ -64,8 +64,8 @@ function Board({ items, sizes, lead = false }: { items: readonly Item[]; sizes: 
 
 /** 홈의 판. 칸이 틈 없이 붙고 몇 개든 빈칸이 없다. 모바일 2열, PC 4열. 첫 칸이 지금 미는 콘텐츠다. */
 export function ItemBoard({ items }: { items: readonly Item[] }) {
-  const sizes = boardSizes(items.length);
-  return <Board items={spreadColors(homeOrder(items), sizes)} sizes={sizes} lead />;
+  const board = homeBoard(items);
+  return <Board items={board.items} sizes={board.sizes} lead />;
 }
 
 /**

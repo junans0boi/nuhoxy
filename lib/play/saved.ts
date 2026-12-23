@@ -29,7 +29,9 @@ function isDate(date: unknown): date is string {
 export const lookUp = <T>(record: Readonly<Record<string, T>>, name: string): T | undefined =>
   Object.hasOwn(record, name) ? record[name] : undefined;
 
-const KEY = "play:saved";
+/** localStorage의 이름. 결과 화면의 첫 그림을 고르는 스크립트(store.ts의 ownScript)도 읽는다. */
+export const SAVED_KEY = "play:saved";
+const KEY = SAVED_KEY;
 
 export const readSaved = (): string | null => read("localStorage", KEY);
 

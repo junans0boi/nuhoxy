@@ -4,7 +4,7 @@ import { SCHEDULE } from "../content/schedule.ts";
 import { checkSchedule } from "../lib/content/check.ts";
 import { itemFiles, readItem } from "../lib/content/files.ts";
 import { isPublished, publishTime, visibleItems, type Schedule } from "../lib/content/publish.ts";
-import { homeOrder, pinnedSlug } from "../lib/home/board.ts";
+import { homeBoard, homeOrder, pinnedSlug, touchingPairs } from "../lib/home/board.ts";
 
 const at = (value: string) => Date.parse(value);
 
@@ -177,5 +177,38 @@ test("운영 순서 파일: 오류가 없고 모든 콘텐츠의 공개 시각�
   for (const item of items) assert.notEqual(publishTime(item), null, item.slug);
   // 첫 묶음의 첫 편이 첫 공개일의 맨 위 칸이다.
   const firstDay = publishTime({ slug: SCHEDULE.first[0] })!;
-  assert.equal(homeOrder(items, firstDay)[0].slug, pinnedSlug(firstDay) ?? SCHEDULE.first[0]);
+  assert.equal(homeBoard(items.filter((item) => publishTime(item)! <= firstDay), firstDay).items[0].slug, pinnedSlug(firstDay) ?? SCHEDULE.first[0]);
+});
+
+test("운영 홈: 날짜마다 화면에 놓이는 순서. 고정은 1번째, 가장 최근 편은 그다음에 있고 나머지만 색 때문에 움직인다", async () => {
+  const items = await Promise.all(itemFiles().map(readItem));
+  /** 그날 예약 작업(18:05)이 빌드한 홈에 칸이 놓이는 순서 */
+  const board = (day: string) => {
+    const now = at(`${day}T18:05:00+09:00`);
+    return homeBoard(items.filter((item) => publishTime(item)! <= now), now);
+  };
+  const slugs = (day: string) => board(day).items.map((item) => item.slug);
+
+  // meme-2026과 read-ignore가 같은 노랑이라 read-ignore가 3번째에서 5번째로 간다.
+  assert.deepEqual(slugs("2026-12-28"), ["fortune-2027", "meme-2026", "pick-me", "groupchat", "read-ignore", "noonchi", "homebody"]);
+  assert.deepEqual(slugs("2027-01-04"), ["fortune-2027", "kid-2000s", "godlife", "meme-2026", "pick-me", "groupchat", "read-ignore", "noonchi", "homebody"]);
+  // 고정이 풀린 날. order-for-me와 kid-2000s가 같은 주황이라 kid-2000s가 맞닿지 않는 첫 자리(6번째)로 간다.
+  assert.deepEqual(slugs("2027-01-11"), [
+    ...["order-for-me", "godlife", "fortune-2027", "meme-2026", "pick-me", "kid-2000s"],
+    ...["read-ignore", "groupchat", "noonchi", "homebody"],
+  ]);
+
+  // 편이 열리거나 고정이 바뀌는 모든 날
+  const days = [...new Set(items.map((item) => publishTime(item)!).filter(Number.isFinite))].map((time) => new Date(time + 9 * 3600_000).toISOString().slice(0, 10));
+  for (const day of [...days, ...SCHEDULE.pins.flatMap(({ from, to }) => [from, to])]) {
+    const { items: placed, sizes } = board(day);
+    const now = at(`${day}T18:05:00+09:00`);
+    const order = homeOrder(placed, now);
+    const pinned = pinnedSlug(now);
+    const fixed = pinned === order[0].slug ? 2 : 1;
+    assert.deepEqual(placed.slice(0, fixed), order.slice(0, fixed), `${day}: 고정과 가장 최근 편`);
+    for (const [a, b] of touchingPairs(sizes)) {
+      if (Math.max(a, b) >= fixed) assert.notEqual(placed[a].color, placed[b].color, `${day}: ${placed[a].slug}, ${placed[b].slug}`);
+    }
+  }
 });

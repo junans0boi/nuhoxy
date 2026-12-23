@@ -5,10 +5,9 @@ import { ImageResponse } from "next/og";
 import { COLORS } from "../content/types.ts";
 import { BASE } from "../design/colors.ts";
 import { faceDataUrl } from "../face/index.ts";
-import { SITE_NAME } from "../site.ts";
-import { layoutOg, LINE_LEADING, type OgCard, type OgText, ogText, TITLE_GAP, TITLE_LEADING } from "./cards.ts";
+import { layoutOg, LINE_LEADING, OG_FRAME, type OgCard, type OgText, STAGE_GAP, TITLE_GAP, TITLE_LEADING } from "./cards.ts";
 
-export const OG_SIZE = { width: 1200, height: 630 };
+export const OG_SIZE = { width: OG_FRAME.width, height: OG_FRAME.height };
 
 // 설치된 패키지에서 읽는다(외부 요청 없음). 생성기는 woff2를 못 읽어 woff와 otf를 쓴다.
 const load = (path: string) => readFile(join(/* turbopackIgnore: true */ process.cwd(), "node_modules", path));
@@ -24,8 +23,6 @@ async function loadFonts() {
   ];
 }
 
-const FACE = 480;
-
 /** 생성기는 한글을 글자마다 끊는다. 줄은 cards.ts가 미리 나누고 여기서는 줄을 바꾸지 않는다. */
 const rows = ({ lines }: OgText) =>
   lines.map((line) => (
@@ -35,7 +32,8 @@ const rows = ({ lines }: OgText) =>
   ));
 
 export async function renderOg(card: OgCard): Promise<ImageResponse> {
-  const { title, under, foot } = layoutOg(card);
+  const { top, title, under, stage } = layoutOg(card);
+  const { padTop, padBottom, padLeft, padRight, face, siteSize, siteHeight, gap } = OG_FRAME;
   return new ImageResponse(
     (
       <div
@@ -44,16 +42,16 @@ export async function renderOg(card: OgCard): Promise<ImageResponse> {
           height: "100%",
           display: "flex",
           alignItems: "center",
-          padding: "0 56px 0 72px",
+          padding: `0 ${padRight}px 0 ${padLeft}px`,
           background: COLORS[card.color],
           color: BASE.ink,
           fontFamily: "Pretendard",
           fontWeight: 800,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", flex: 1, height: "100%", padding: "56px 0", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", fontSize: 36 }}>{ogText(SITE_NAME)}</div>
-          <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, height: "100%", padding: `${padTop}px 0 ${padBottom}px`, justifyContent: "space-between" }}>
+          <div style={{ display: "flex", height: siteHeight, alignItems: "center", fontSize: siteSize, whiteSpace: "nowrap" }}>{top}</div>
+          <div style={{ display: "flex", flexDirection: "column", margin: `${gap}px 0` }}>
             <div
               style={{
                 display: "flex",
@@ -69,15 +67,17 @@ export async function renderOg(card: OgCard): Promise<ImageResponse> {
             <div style={{ display: "flex", flexDirection: "column", marginTop: TITLE_GAP, fontSize: under.size, lineHeight: LINE_LEADING }}>
               {rows(under)}
             </div>
+            {stage && (
+              <div style={{ display: "flex", flexDirection: "column", marginTop: STAGE_GAP, fontSize: stage.size, lineHeight: LINE_LEADING }}>
+                {rows(stage)}
+              </div>
+            )}
           </div>
-          {foot ? (
-            <div style={{ display: "flex", flexDirection: "column", fontSize: foot.size, lineHeight: LINE_LEADING }}>{rows(foot)}</div>
-          ) : (
-            <div style={{ display: "flex", height: 36 }} />
-          )}
+          {/* 가운데 글이 사이트 이름 줄 아래의 남은 자리에서 위아래 가운데에 온다. */}
+          <div style={{ display: "flex", height: 0 }} />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- OG 이미지 생성기 안의 그림 */}
-        <img src={faceDataUrl(card.face, FACE)} width={FACE} height={FACE} alt="" />
+        <img src={faceDataUrl(card.face, face)} width={face} height={face} alt="" />
       </div>
     ),
     { ...OG_SIZE, fonts: await loadFonts() },

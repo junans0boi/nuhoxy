@@ -7,6 +7,7 @@ import { buttonClass } from "@/components/ui";
 import type { ScoreRange } from "@/lib/play/exam";
 import { parseAnswers, readAnswers, subscribe } from "@/lib/play/store";
 import type { ExamQuestion } from "./questions";
+import { keepQuotes } from "@/lib/design/text";
 
 interface Props {
   slug: string;
@@ -44,7 +45,7 @@ export function MissedQuestions(props: Props) {
         {missed.map(({ number, text, choices, answer, mine, note }) => (
           <li key={number} className="py-5 leading-[1.55]">
             <h2 className="text-[1.0625rem] leading-[1.45] font-extrabold">
-              {number}. {text}
+              {number}. {keepQuotes(text)}
             </h2>
             <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
               <dt className="text-muted">내 답</dt>
