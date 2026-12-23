@@ -46,8 +46,16 @@ const FIRST_BATCH = [
   "dopamine",
 ];
 
-/** 주 1편 순서. 지금은 쓰지 않는다(위 설명). 다시 쓰려면 첫 줄이 첫 공개일 + 7일, 다음 줄이 + 14일 … 매번 18시. null은 쉬는 주 */
-const WEEKLY: (string | null)[] = [];
+/**
+ * 주 1편 순서. 첫 줄이 첫 공개일 + 7일, 다음 줄이 + 14일 … 매번 18시. null은 쉬는 주.
+ * 승인(review)이 없으면 날짜가 와도 열리지 않는다. 매운맛은 spicyReview가 따로 있어야 보인다.
+ */
+const WEEKLY: (string | null)[] = [
+  "crime-record", // 2026-12-30
+  "phone-age", // 2027-01-06
+  "crush-tell", // 2027-01-13
+  "ex-files", // 2027-01-20
+];
 
 /** 날짜를 못 박은 편(시간대까지 적는다). 지금은 쓰지 않는다. */
 const FIXED: Record<string, string> = {};

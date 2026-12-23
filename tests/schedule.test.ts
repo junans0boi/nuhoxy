@@ -180,6 +180,15 @@ test("운영 순서 파일: 오류가 없고 모든 콘텐츠의 공개 시각�
   assert.equal(homeBoard(items.filter((item) => publishTime(item)! <= firstDay), firstDay).items[0].slug, pinnedSlug(firstDay) ?? SCHEDULE.first[0]);
 });
 
+test("운영 순서 파일: 새 편 넷은 12월 30일부터 매주 수요일 18시에 열린다", () => {
+  assert.equal(publishTime({ slug: "crime-record" }), at("2026-12-30T18:00:00+09:00"));
+  assert.equal(publishTime({ slug: "phone-age" }), at("2027-01-06T18:00:00+09:00"));
+  assert.equal(publishTime({ slug: "crush-tell" }), at("2027-01-13T18:00:00+09:00"));
+  assert.equal(publishTime({ slug: "ex-files" }), at("2027-01-20T18:00:00+09:00"));
+  // 승인 전에는 날짜가 지나도 열리지 않는다.
+  assert.equal(isPublished({ slug: "crime-record" }, at("2027-02-01T00:00:00+09:00")), false);
+});
+
 test("운영 홈: 날짜마다 화면에 놓이는 순서. 고정은 1번째, 가장 최근 편은 그다음에 있고 나머지만 색 때문에 움직인다", async () => {
   const items = await Promise.all(itemFiles().map(readItem));
   /** 그날 예약 작업(18:05)이 빌드한 홈에 칸이 놓이는 순서 */
