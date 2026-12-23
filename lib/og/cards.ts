@@ -7,14 +7,16 @@
 import { balanceText } from "../card/layout.ts";
 import { stageLabel } from "../card/spec.ts";
 import type { ColorKey, Face, Item, Result } from "../content/types.ts";
-import { SITE_DESCRIPTION } from "../site.ts";
+import { SITE_DESCRIPTION, SITE_NAME } from "../site.ts";
 
 export interface OgCard {
   title: string;
-  /** 제목 아래 한 줄. say가 있으면 그림 맨 아래로 내려간다. */
+  /** 제목 바로 아래 한 줄. 결과 그림에서는 결과의 한 줄이다. */
   line: string;
-  /** 결과의 한 줄. 결과 이름 바로 아래에 놓인다. */
-  say?: string;
+  /** 사이트 이름 옆에 적는 콘텐츠 제목. 결과 그림에만 있다. */
+  eyebrow?: string;
+  /** 한 줄 아래의 작은 글. 단계가 있는 결과에만 있다. 예: "5단계 중 4단계" */
+  stage?: string;
   color: ColorKey;
   face: Face;
 }
@@ -35,29 +37,38 @@ export const HOME_CARD: OgCard = {
 
 export const itemCard = (item: Item): OgCard => ({ title: item.title, line: item.tagline, color: item.color, face: item.face });
 
+/** 결과 화면, 저장 이미지와 같은 순서다. 콘텐츠 제목, 결과 이름, 한 줄, 그 아래 작게 단계. */
 export const resultCard = (item: Item, result: Result): OgCard => ({
   title: result.title,
-  line: [item.title, stageLabel(item, result)].filter(Boolean).join(", "),
-  say: result.say,
+  line: result.say,
+  eyebrow: item.title,
+  stage: stageLabel(item, result),
   color: result.color,
   face: result.face,
 });
 
-/** 글이 들어가는 폭. 나머지는 얼굴 자리다. */
-const TEXT_WIDTH = 580;
+/**
+ * 그림의 틀. 그리기(render.tsx)도 이 값으로 그린다. 왼쪽 글 칸의 위에는 사이트 이름 줄이, 가운데에는 제목부터 단계까지가 놓인다.
+ * 글 칸은 위아래 여백 안에서 사이트 이름 줄, 틈, 가운데 글, 틈 순으로 쌓인다.
+ */
+export const OG_FRAME = { width: 1200, height: 630, padTop: 56, padBottom: 56, padLeft: 72, padRight: 56, face: 480, siteSize: 36, siteHeight: 44, gap: 16 };
+/** 글이 들어가는 폭. 글 칸에서 조금 남긴다. 나머지는 얼굴 자리다. */
+export const TEXT_WIDTH = OG_FRAME.width - OG_FRAME.padLeft - OG_FRAME.padRight - OG_FRAME.face - 12;
 const MAX_TITLE = 128;
 const LINE_SIZE = 38;
-/** 결과 그림 맨 아래의 콘텐츠 제목 */
-const FOOT_SIZE = 32;
+/** 한 줄 아래의 단계 */
+const STAGE_SIZE = 32;
 export const TITLE_LEADING = 1.12;
 export const LINE_LEADING = 1.35;
 /** 제목과 그 아래 한 줄 사이 */
 export const TITLE_GAP = 20;
-/** 제목부터 맨 아랫줄까지 쓸 수 있는 높이. 그림 높이에서 위아래 여백, 사이트 이름, 사이 틈을 뺀 값이다. */
-const TEXT_HEIGHT = 630 - 56 * 2 - 44 - 16 * 2;
+/** 한 줄과 단계 사이 */
+export const STAGE_GAP = 12;
+/** 제목부터 단계까지 쓸 수 있는 높이 */
+const TEXT_HEIGHT = OG_FRAME.height - OG_FRAME.padTop - OG_FRAME.padBottom - OG_FRAME.siteHeight - OG_FRAME.gap * 2;
 
 /** 글자 폭 어림(em). 생성기에는 재는 기능이 없다. 두 글꼴 모두 한글이 0.88em을 넘지 않는다. */
-const widthOf = (text: string): number =>
+export const widthOf = (text: string): number =>
   [...text].reduce((sum, char) => sum + (char === " " ? 0.25 : /[.,!?'"‘’“”…]/.test(char) ? 0.42 : /[ -~]/.test(char) ? 0.7 : 0.88), 0);
 
 /** 앞말에 붙여 읽는 한 글자. 둘째 줄이 "척 장인", "쪽 모범생"으로 시작하지 않게 한다. */
@@ -88,21 +99,25 @@ const lines = (text: string, size: number): OgText => ({ size, lines: balanceTex
 export const fitLine = (line: string): OgText => lines(line, LINE_SIZE);
 
 export interface OgLayout {
+  /** 맨 위 줄. 사이트 이름, 결과 그림이면 그 옆에 콘텐츠 제목 */
+  top: string;
   title: OgText;
   /** 제목 바로 아래 */
   under: OgText;
-  /** 그림 맨 아래. 결과 그림에만 있다. */
-  foot?: OgText;
+  /** 그 아래 작은 단계. 단계가 있는 결과에만 있다. */
+  stage?: OgText;
 }
 
-/** 그림에 들어가는 글의 줄과 크기. 결과 그림은 이름 아래에 한 줄이, 맨 아래에 콘텐츠 제목이 놓인다. */
+/** 줄 묶음의 높이 */
+export const textHeight = (text: OgText, leading = LINE_LEADING): number => text.lines.length * text.size * leading;
+
+/** 그림에 들어가는 글의 줄과 크기. 이름과 한 줄, 단계가 높이를 넘으면 이름을 조금 줄여 자리를 낸다. */
 export function layoutOg(card: OgCard): OgLayout {
+  const top = ogText(card.eyebrow === undefined ? SITE_NAME : `${SITE_NAME} · ${card.eyebrow}`);
   const title = fitTitle(ogText(card.title));
-  if (card.say === undefined) return { title, under: fitLine(ogText(card.line)) };
-  const under = fitLine(ogText(card.say));
-  const foot = lines(ogText(card.line), FOOT_SIZE);
-  // 이름이 두 줄이고 한 줄도 길면 이름을 조금 줄여 자리를 낸다.
-  const heightOf = (text: OgText) => text.lines.length * text.size * LINE_LEADING;
-  const room = TEXT_HEIGHT - heightOf(foot) - heightOf(under) - TITLE_GAP;
-  return { title: { ...title, size: Math.min(title.size, Math.floor(room / (title.lines.length * TITLE_LEADING))) }, under, foot };
+  const under = fitLine(ogText(card.line));
+  const stage = card.stage === undefined ? undefined : lines(ogText(card.stage), STAGE_SIZE);
+  const room = TEXT_HEIGHT - TITLE_GAP - textHeight(under) - (stage ? STAGE_GAP + textHeight(stage) : 0);
+  const size = Math.min(title.size, Math.floor(room / (title.lines.length * TITLE_LEADING)));
+  return { top, title: { ...title, size }, under, ...(stage && { stage }) };
 }

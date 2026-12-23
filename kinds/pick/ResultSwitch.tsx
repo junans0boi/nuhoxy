@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import { buttonClass } from "@/components/ui";
 import type { CardSpec } from "@/lib/card/layout";
 import { countHits, decodeSheet } from "@/lib/pick/code";
-import { sheetFor, sheetPath, sheetRole } from "@/lib/pick/flow";
+import { hitLabel, sheetFor, sheetPath, sheetRole } from "@/lib/pick/flow";
 import { stageFor } from "@/lib/content/score";
 import { SheetPanel } from "./SheetPanel";
 import { type PickData, type Stages, useDevice } from "./state";
@@ -24,11 +24,10 @@ function useSheet(item: Pick<PickData, "slug" | "version">, results: Stages, res
   return { code, sheet, role, handover: role === "owner" && params.get("here") !== null };
 }
 
-/** 결과 이름 위의 맞힌 개수. 두 사람이 서로 맞히므로 누구의 점수인지 적는다. */
-export function HitLine({ item, results, resultKey, text }: { item: Pick<PickData, "slug" | "version">; results: Stages; resultKey: string; text: string }) {
+/** 한 줄 아래의 맞힌 개수. 두 사람이 서로 맞히므로 누구의 점수인지 적는다. 채점표를 저장한 그림과 같은 말이다. */
+export function HitLine({ item, results, resultKey, hits }: { item: Pick<PickData, "slug" | "version">; results: Stages; resultKey: string; hits: number }) {
   const { role, handover } = useSheet(item, results, resultKey);
-  const who = handover || role === null || role === "stranger" ? "" : role === "owner" ? "친구가 " : "내가 ";
-  return who + text;
+  return hitLabel(hits, handover ? null : role);
 }
 
 /** 채점표 링크이거나 보관함에서 연 내 결과면 버튼과 채점표를 붙인다. 광고는 채점표가 없을 때만 둔다. */

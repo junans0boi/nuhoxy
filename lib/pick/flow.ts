@@ -113,6 +113,15 @@ export function sheetPath(slug: string, results: readonly { key: string; min: nu
 }
 
 /** 채점표를 보낼 때 링크와 같이 가는 말 */
+/**
+ * 맞힌 개수 한 줄. 결과 화면과 저장 이미지가 같은 말을 쓴다. 누가 누구의 답을 맞혔는지는 보는 사람에 따라 적는다.
+ * @param role 모르면 null. 폰을 돌려주기 전의 화면도 누가 보는지 몰라 null이다.
+ */
+export function hitLabel(hits: number, role: Role | null): string {
+  const count = `${QUESTIONS}개 중 ${hits}개 맞힘`;
+  return role === "guesser" ? `친구 답 ${count}` : role === "owner" ? `친구가 내 답 ${count}` : count;
+}
+
 export function sheetMessage(sheet: Sheet): string {
   const hits = countHits(sheet);
   if (sheet.back !== undefined) return `너는 ${sheet.back}개, 나는 ${hits}개 맞혔어. 채점표 봐`;

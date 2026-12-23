@@ -2,7 +2,7 @@ import type { Item, Result } from "../content/types.ts";
 import type { CardSpec } from "./layout.ts";
 
 /**
- * 결과 이름 위의 짧은 글. 전체가 몇 단계인지까지 적는다. 단계가 없는 형식은 undefined
+ * 결과의 한 줄 아래에 작게 놓는 단계. 전체가 몇 단계인지까지 적는다. 단계가 없는 형식은 undefined
  * 모의고사는 등급 이름이 곧 결과 이름이라 여기에 적지 않고, 맞힌 개수를 아는 화면이 따로 적는다(lib/play/exam.ts의 scoreLabel).
  */
 export function stageLabel(item: Item, { key }: Pick<Result, "key">): string | undefined {

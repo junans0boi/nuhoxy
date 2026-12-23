@@ -118,6 +118,23 @@ test("글이 길어 얼굴이 작아지면 질문부터, 그다음 답을 뺀다
   }
 });
 
+test("줄이는 순서: 질문을 빼고, 답을 둔 채 0.9배, 답을 빼고 1배, 0.9배, 0.8배", () => {
+  /** 쪽지에 남은 답과 글자 배율. 결과 이름의 크기(116)로 배율을 읽는다. */
+  const stateOf = (layout: CardLayout) => {
+    const text = read(layout);
+    const kept = text.includes(answer.question) ? "질문과 답" : text.includes(ANSWER_HEADING) ? "답" : "없음";
+    const title = layout.ops.find((op) => op.kind === "text" && op.font === "title");
+    return `${kept} ${Math.round(((title as { size: number }).size / 116) * 10) / 10}`;
+  };
+  // 한 줄을 조금씩 늘리며 바뀌는 차례를 모은다.
+  const seen: string[] = [];
+  for (let words = 1; words <= 40; words++) {
+    const state = stateOf(layoutCard({ ...spec, say: "가나 ".repeat(words).trim(), answer }, measure));
+    if (seen.at(-1) !== state) seen.push(state);
+  }
+  assert.deepEqual(seen, ["질문과 답 1", "답 1", "답 0.9", "없음 1", "없음 0.9", "없음 0.8"]);
+});
+
 test("길이 규칙을 꽉 채운 글도 겹치지 않고, 주소까지 스토리 버튼이 덮지 않는 자리에 든다", () => {
   const word = (length: number) => "가나다 ".repeat(20).slice(0, length - 1) + "끝";
   const full = { ...spec, eyebrow: word(16), label: "15문항 중 14개 맞힘", title: word(12), say: word(45), brag: word(45) };
@@ -152,12 +169,12 @@ test("모든 콘텐츠의 모든 결과가, 가장 긴 답을 골랐어도 안�
   }
 });
 
-test("단계는 얼굴과 결과 이름 사이에, 전체가 몇 개인지까지 적는다. 모의고사는 등수를 적지 않는다", () => {
+test("단계는 한 줄 아래에, 전체가 몇 개인지까지 적는다. 모의고사는 등수를 적지 않는다", () => {
   const [level, exam, type] = [levelItem(), examItem(), typeItem()];
   assert.deepEqual([0, 3].map((i) => stageLabel(level, level.results[i])), ["5단계 중 1단계", "5단계 중 4단계"]);
   assert.equal(stageLabel(exam, exam.results[4]), undefined);
   assert.equal(stageLabel(type, type.results[0]), undefined);
 
-  assert.equal(read(layoutCard(cardSpec(level, level.results[3]), measure)), `견본 테스트 [얼굴] 5단계 중 4단계 결과 3 3번이 나왔다 [쪽지] ${BRAG_HEADING} 3번이라 좋다 ${SITE_HOST}`);
+  assert.equal(read(layoutCard(cardSpec(level, level.results[3]), measure)), `견본 테스트 [얼굴] 결과 3 3번이 나왔다 5단계 중 4단계 [쪽지] ${BRAG_HEADING} 3번이라 좋다 ${SITE_HOST}`);
   assert.ok(!read(layoutCard(cardSpec(exam, exam.results[4]), measure)).includes("등급"));
 });

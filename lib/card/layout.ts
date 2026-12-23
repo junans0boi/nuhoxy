@@ -7,7 +7,7 @@ import { SITE_HOST } from "../site.ts";
 export interface CardSpec {
   /** 콘텐츠 제목 */
   eyebrow: string;
-  /** 결과 이름 위의 짧은 글. 예: "5단계 중 4단계" */
+  /** 한 줄 아래의 작은 글. 결과 이름과 한 줄이 먼저 읽히게 그 뒤에 둔다. 예: "5단계 중 4단계" */
   label?: string;
   /** 결과 이름. 가장 크게 보인다. */
   title: string;
@@ -31,7 +31,10 @@ const HOST = { y: 1542, size: 44 };
 /** 나머지 글과 얼굴, 쪽지는 주소 위에서 끝난다. */
 const CONTENT_BOTTOM = 1480;
 export const MAX_TEXT_WIDTH = 920;
-/** 글이 길어도 얼굴은 이보다 작아지지 않는다. 대신 쪽지의 질문, 답, 글자 크기 순으로 줄인다. */
+/**
+ * 글이 길어도 얼굴은 이보다 작아지지 않는다. 대신 FITS의 순서로 줄인다.
+ * 쪽지의 질문을 빼고, 답은 남긴 채 모든 글을 0.9배로 줄이고, 그래도 모자라면 답을 빼고 1배부터 0.9배, 0.8배로 줄인다.
+ */
 export const MIN_FACE = 280;
 const MAX_FACE = 480;
 /** 흰 쪽지. 테두리는 안쪽에 그리고 그림자는 오른쪽 아래로 SHADOW만큼 나온다. */
@@ -190,10 +193,10 @@ export function layoutCard(spec: CardSpec, measure: Measure): CardLayout {
       text(value, size, leading, "body", gap, NOTE.width - NOTE.padX * 2, muted);
 
     const eyebrow = text(spec.eyebrow, 44, 1.3, "body", 0);
-    // 단계나 맞힌 개수는 결과 화면처럼 얼굴과 결과 이름 사이에 놓는다.
-    const label = spec.label ? [text(spec.label, 40, 1.3, "body", 20)] : [];
-    const title = text(spec.title, 116, 1.12, "title", label.length > 0 ? 8 : 20);
+    const title = text(spec.title, 116, 1.12, "title", 20);
     const say = text(spec.say, 50, 1.36, "body", 20);
+    // 단계나 맞힌 개수는 결과 화면처럼 한 줄 아래에 작게 놓는다. 낮게 나와도 결과 이름이 먼저 읽힌다.
+    const label = spec.label ? [text(spec.label, 36, 1.3, "body", 14)] : [];
     const brag = [inNote(BRAG_HEADING, 30, 1.3, 0, true), inNote(spec.brag, 44, 1.36, 4)];
     const picked =
       answer && keep !== "none"
@@ -207,7 +210,7 @@ export function layoutCard(spec: CardSpec, measure: Measure): CardLayout {
     const noteGap = 36;
     const ruleGap = 24;
     const noteHeight = NOTE.padY * 2 + heightOf(brag) + (picked.length > 0 ? ruleGap * 2 + heightOf(picked) : 0);
-    const rest = heightOf([eyebrow, ...label, title, say]) + faceGap + noteGap + noteHeight + NOTE.shadow;
+    const rest = heightOf([eyebrow, title, say, ...label]) + faceGap + noteGap + noteHeight + NOTE.shadow;
     const faceSize = Math.max(0, Math.min(MAX_FACE, available - rest));
 
     const draw = (): CardOp[] => {
@@ -225,9 +228,9 @@ export function layoutCard(spec: CardSpec, measure: Measure): CardLayout {
       y += faceGap;
       ops.push({ kind: "face", face: spec.face, x: center - faceSize / 2, y, size: faceSize });
       y += faceSize;
-      label.forEach(place);
       place(title);
       place(say);
+      label.forEach(place);
       y += noteGap;
       const { width, radius, border, shadow, padX, padY } = NOTE;
       ops.push({ kind: "note", x: center - width / 2, y, width, height: noteHeight, radius, border, shadow });

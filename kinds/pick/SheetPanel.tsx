@@ -9,7 +9,7 @@ import { buttonClass } from "@/components/ui";
 import type { CardSpec } from "@/lib/card/layout";
 import { countHits, encodeQuiz, encodeSheet, QUESTIONS, type Sheet, type Side } from "@/lib/pick/code";
 import { readDevice, remember, restoreDevice } from "@/lib/pick/device";
-import { makeQuiz, makeSheet, type Role, sheetMessage, sheetPath, sheetRole } from "@/lib/pick/flow";
+import { hitLabel, makeQuiz, makeSheet, type Role, sheetMessage, sheetPath, sheetRole } from "@/lib/pick/flow";
 import { addSaved, readSaved, restoreSaved } from "@/lib/play/saved";
 import { type PickData, type Stages, useDevice } from "./state";
 
@@ -88,7 +88,7 @@ export function SheetPanel({
           <ShareActions
             key={code}
             slug={item.slug}
-            card={{ ...card, label: `친구 답 ${QUESTIONS}개 중 ${hits}개 맞힘` }}
+            card={{ ...card, label: hitLabel(hits, role) }}
             shareUrl={sheetPath(item.slug, results, sheet, item.version)}
             shareText={sheetMessage(sheet)}
             label="채점표 보내 주기"
