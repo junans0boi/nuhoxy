@@ -3,8 +3,9 @@
  * errors가 하나라도 있으면 빌드가 멈춘다. warnings는 사람이 문맥을 보고 판단할 것이다.
  */
 import { FACE_PARTS } from "../face/index.ts";
+import { BANNER_LIMIT, type BannerEntry, inWindow, isUpcoming, itemSlugOf } from "../home/banners.ts";
 import { SCHEDULE } from "../../content/schedule.ts";
-import { dayStart, isDate, parseTime, publishTime, type Schedule } from "./publish.ts";
+import { DAY, dayStart, isDate, parseTime, publishTime, type Schedule } from "./publish.ts";
 import { stageFor, typeResult } from "./score.ts";
 import { COLORS, type Face, type Item, type LevelItem, type Result, type TypeItem } from "./types.ts";
 
@@ -74,6 +75,25 @@ export function spicyBannedIn(text: string): string[] {
   return SPICY_BANNED.filter((word) => compact.includes(word.toLowerCase()));
 }
 
+/** 얼굴과 그 바탕색의 오류. 콘텐츠와 알림판이 함께 쓴다. */
+function lookErrors(face: Face, background: string, name: string): string[] {
+  const errors: string[] = [];
+  const need = (ok: boolean, message: string) => {
+    if (!ok) errors.push(message);
+  };
+  need(background in COLORS, `${name}: 없는 바탕색 "${background}"`);
+  need(face.color === "white" || face.color in COLORS, `${name}: 없는 얼굴 몸 색 "${face.color}"`);
+  need(face.color !== background, `${name}: 얼굴 몸 색과 바탕색이 같습니다(${background})`);
+  const extras = face.extras ?? [];
+  need(FACE_PARTS.shape.includes(face.shape), `${name}: 없는 얼굴 모양 "${face.shape}"`);
+  need(FACE_PARTS.eyes.includes(face.eyes), `${name}: 없는 눈 "${face.eyes}"`);
+  need(FACE_PARTS.mouth.includes(face.mouth), `${name}: 없는 입 "${face.mouth}"`);
+  for (const extra of extras) need(FACE_PARTS.extras.includes(extra), `${name}: 없는 소품 "${extra}"`);
+  need(extras.length <= 2, `${name}: 소품이 ${extras.length}개입니다(최대 2개)`);
+  need(new Set(extras).size === extras.length, `${name}: 같은 소품이 두 번 있습니다`);
+  return errors;
+}
+
 // analytics의 slug 규칙과 같다.
 const SLUG = /^[a-z][a-z0-9-]{0,31}$/;
 const KEY = /^[a-z0-9][a-z0-9-]{0,31}$/;
@@ -101,18 +121,7 @@ export function checkItem(item: Item): Report {
     const length = paragraphs.reduce((sum, paragraph) => sum + textLength(paragraph), 0);
     need(length >= MIN_READING, `${name}이(가) 모두 ${length}자입니다(${MIN_READING}자 이상)`);
   };
-  const look = (face: Face, background: string, name: string) => {
-    need(background in COLORS, `${name}: 없는 바탕색 "${background}"`);
-    need(face.color === "white" || face.color in COLORS, `${name}: 없는 얼굴 몸 색 "${face.color}"`);
-    need(face.color !== background, `${name}: 얼굴 몸 색과 바탕색이 같습니다(${background})`);
-    const extras = face.extras ?? [];
-    need(FACE_PARTS.shape.includes(face.shape), `${name}: 없는 얼굴 모양 "${face.shape}"`);
-    need(FACE_PARTS.eyes.includes(face.eyes), `${name}: 없는 눈 "${face.eyes}"`);
-    need(FACE_PARTS.mouth.includes(face.mouth), `${name}: 없는 입 "${face.mouth}"`);
-    for (const extra of extras) need(FACE_PARTS.extras.includes(extra), `${name}: 없는 소품 "${extra}"`);
-    need(extras.length <= 2, `${name}: 소품이 ${extras.length}개입니다(최대 2개)`);
-    need(new Set(extras).size === extras.length, `${name}: 같은 소품이 두 번 있습니다`);
-  };
+  const look = (face: Face, background: string, name: string) => errors.push(...lookErrors(face, background, name));
 
   // 공통
   need(SLUG.test(item.slug), `slug 형식이 틀렸습니다: "${item.slug}"`);
@@ -379,6 +388,71 @@ export function checkSchedule(items: readonly Pick<Item, "slug" | "publishAt">[]
       warnings.push(`${item.slug}: 콘텐츠 파일의 publishAt이 우선하므로 schedule의 날짜는 쓰이지 않습니다`);
     }
     if (!listed && item.publishAt === undefined) warnings.push(`${item.slug}: schedule에 없어 승인하면 바로 열립니다`);
+  }
+  return { errors, warnings };
+}
+
+/**
+ * 홈 알림판(content/banners.ts) 검사. 주소, 길이, 날짜, 얼굴, 금칙어가 틀리면 오류다.
+ * @param items 지금 있는 콘텐츠 전부. /t/<slug>는 승인된 편을 가리켜야 한다.
+ * @param routes 사이트에 있는 화면 주소(예: "/", "/feedback")
+ */
+export function checkBanners(
+  banners: readonly BannerEntry[],
+  items: readonly Pick<Item, "slug" | "review">[],
+  routes: readonly string[],
+  now = Date.now(),
+): Report {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const need = (ok: boolean, message: string) => {
+    if (!ok) errors.push(message);
+  };
+  const short = (text: string | undefined, name: string, max: number) => {
+    const length = textLength(text ?? "");
+    need(typeof text === "string" && text.trim() !== "", `${name}이(가) 비었습니다`);
+    need(length <= max, `${name}이(가) ${length}자입니다(${max}자 안쪽): "${text}"`);
+    if (typeof text !== "string") return;
+    for (const [pattern, reason] of BANNED) need(!pattern.test(text), `${name}에 쓰지 않는 말(${reason}): "${text}"`);
+    for (const [pattern, reason] of SUSPECT) if (pattern.test(text)) warnings.push(`${name}: ${reason}: "${text}"`);
+  };
+  const ids = banners.map((banner) => banner.id);
+  for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) errors.push(`알림판 id "${id}"가 두 번 있습니다`);
+  need(banners.filter(isUpcoming).length <= 1, "공개 예정 자리는 하나만 둡니다");
+
+  for (const banner of banners) {
+    const name = `알림판 ${banner.id}`;
+    need(SLUG.test(banner.id), `${name}: id 형식이 틀렸습니다(소문자, 숫자, 하이픈, 32자 안쪽)`);
+
+    const { href } = banner;
+    const path = href.replace(/[?#].*$/, "");
+    const slug = itemSlugOf(href);
+    if (!href.startsWith("/") || href.startsWith("//")) errors.push(`${name}: 사이트 안 주소(/로 시작)만 씁니다: "${href}"`);
+    else if (slug !== undefined) {
+      const item = items.find((entry) => entry.slug === slug);
+      need(item !== undefined, `${name}: 없는 콘텐츠를 가리킵니다: "${href}"`);
+      need(!item || Boolean(item.review), `${name}: 승인 전인 콘텐츠를 가리킵니다: "${href}"`);
+    } else need(routes.includes(path), `${name}: 없는 화면을 가리킵니다: "${href}"`);
+
+    for (const [field, day] of [["from", banner.from], ["to", banner.to]] as const) {
+      need(day === undefined || isDate(day), `${name}: ${field}는 YYYY-MM-DD 날짜여야 합니다: "${day}"`);
+    }
+    if (banner.from && banner.to && isDate(banner.from) && isDate(banner.to)) {
+      need(banner.from <= banner.to, `${name}: to(${banner.to})가 from(${banner.from})보다 앞입니다`);
+    }
+    const end = banner.to === undefined ? null : dayStart(banner.to);
+    if (end !== null && now >= end + DAY) warnings.push(`${name}: 기간(${banner.to}까지)이 지나 보이지 않습니다. 지워도 됩니다`);
+    else if (!inWindow(banner, now) && banner.from && isDate(banner.from)) warnings.push(`${name}: ${banner.from}부터 보입니다`);
+
+    if (banner.tag !== undefined) short(banner.tag, `${name}의 tag`, BANNER_LIMIT.tag);
+    if (isUpcoming(banner)) continue;
+    const lines = typeof banner.title === "string" ? banner.title.split("\n") : [];
+    need(lines.length >= 1 && lines.length <= BANNER_LIMIT.titleLines, `${name}: 제목이 ${lines.length}줄입니다(${BANNER_LIMIT.titleLines}줄까지)`);
+    lines.forEach((line, i) => short(line, `${name}의 제목 ${i + 1}번째 줄`, BANNER_LIMIT.titleLine));
+    short(banner.sub, `${name}의 sub`, BANNER_LIMIT.sub);
+    const faces = Array.isArray(banner.faces) ? banner.faces : [];
+    need(faces.length >= 1 && faces.length <= BANNER_LIMIT.faces, `${name}: 얼굴이 ${faces.length}개입니다(1~${BANNER_LIMIT.faces}개)`);
+    faces.forEach((face, i) => errors.push(...lookErrors(face, banner.color, `${name}의 ${i + 1}번째 얼굴`)));
   }
   return { errors, warnings };
 }

@@ -6,6 +6,7 @@
  * save, share에도 함께 센다(그 안의 몇 번인지).
  * vs_view: 친구의 대결 링크(?vs=)로 와서 "친구는 ○○ 나왔대. 너는?"을 본 것(탭마다 한 번).
  * vs_complete: 그 탭에서 같은 편을 끝내 두 결과가 한 장에 나온 것. 둘 다 lib/play/versus.ts
+ * banner_click: 홈 맨 위 알림판의 포스터를 누른 것. slug 자리에 포스터 id(content/banners.ts)를 넣는다.
  */
 export const EVENTS = [
   "daily_visit",
@@ -22,6 +23,7 @@ export const EVENTS = [
   "spicy_share",
   "vs_view",
   "vs_complete",
+  "banner_click",
 ] as const;
 export const SOURCES = ["instagram", "kakao", "search", "direct", "other"] as const;
 

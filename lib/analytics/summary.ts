@@ -7,9 +7,10 @@ interface Count {
   count: number;
 }
 
-type SpicyEvent = "spicy_open" | "spicy_save" | "spicy_share";
+/** 콘텐츠별 표에 넣지 않고 따로 보는 이벤트 */
+type SeparateEvent = "spicy_open" | "spicy_save" | "spicy_share" | "banner_click";
 
-const COLUMNS: Record<Exclude<EventName, SpicyEvent>, string> = {
+const COLUMNS: Record<Exclude<EventName, SeparateEvent>, string> = {
   daily_visit: "접속자",
   return_visit: "다시 온",
   pageview: "방문",
@@ -97,4 +98,18 @@ export function byDay(rows: readonly (Count & { day: string })[], days: readonly
       },
     ]),
   );
+}
+
+/**
+ * 알림판 칸. 포스터(id)마다 누른 횟수와 홈 방문 가운데 몇 번 눌렀는지, 많은 것부터, 끝에 합계.
+ * 누른 적이 없으면 빈 표
+ */
+export function summarizeBanners(rows: readonly (Count & { slug: string })[]): Record<string, Record<string, string | number>> {
+  const homeViews = rows.reduce((total, row) => (row.slug === "home" && row.event === "pageview" ? total + row.count : total), 0);
+  const clicks = new Map<string, number>();
+  for (const row of rows) if (row.event === "banner_click") clicks.set(row.slug, (clicks.get(row.slug) ?? 0) + row.count);
+  if (clicks.size === 0) return {};
+  const lineOf = (count: number) => ({ 누름: count, "누름÷홈 방문": percent(count, homeViews) });
+  const lines = [...clicks].sort(([, a], [, b]) => b - a).map(([id, count]) => [id, lineOf(count)] as const);
+  return Object.fromEntries([...lines, ["합계", lineOf([...clicks.values()].reduce((a, b) => a + b, 0))]]);
 }
