@@ -52,7 +52,7 @@ export default {
       ],
     },
     {
-      text: "새로 짜인 조의 첫 모임. 어색하니까 가벼운 게임을 하자고 한다",
+      text: "새로 짜인 조의 첫 모임. 어색하니까 게임을 하자고 한다",
       choices: [
         { text: "“잠깐, 규칙부터 정확히 하자”", weights: { rps: 3, notebook: 1 } },
         { text: "구경하며 한마디씩 던진다. 다들 못 일어난다", weights: { mute: 3, friend: 1 } },
