@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { buttonClass } from "@/components/ui";
 import { track } from "@/lib/analytics/track";
 import { stageFor } from "@/lib/content/score";
-import type { Face } from "@/lib/content/types";
+import { COLORS, type Face } from "@/lib/content/types";
 import { countHits, encodeQuiz, encodeSheet, QUESTIONS, type Quiz, type Side } from "@/lib/pick/code";
 import { parseDevice, readDevice, remember } from "@/lib/pick/device";
 import { type Challenge, makeQuiz, makeSheet, sheetPath } from "@/lib/pick/flow";
@@ -13,6 +13,7 @@ import { clearResume, saveResume } from "@/lib/pick/resume";
 import { saveAnswers, saveOutcome } from "@/lib/play/store";
 import { QuestionScreen, Turn, TwoChoices } from "./QuestionScreen";
 import { type PickData, pushStep, type Stages, useAdvance, useProgress } from "./state";
+import { keepQuotes } from "@/lib/design/text";
 
 /** 내 답을 건너뛴 문항 */
 const SKIPPED = 2;
@@ -138,7 +139,7 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
     <QuestionScreen
       item={item}
       index={index}
-      lead={<span className="block leading-[1.4] font-bold">{question.text}</span>}
+      lead={<span className="block leading-[1.4] font-bold">{keepQuotes(question.text)}</span>}
       title={hit ? "맞혔어요!" : "틀렸어요"}
       note={
         known === undefined ? `${topic} ${say(answer)}` : known === answer ? `친구도 나도 ${say(answer)}` : `친구는 ${say(answer)}, 나는 ${say(known)}`
@@ -148,17 +149,22 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
     >
       <div className="mt-6">
         {asks ? (
-          <>
-            <h2 className="mb-3 text-center">
+          // 맞히는 보기와 모양, 바탕, 놓는 방향을 달리해 다음 문제로 착각해 누르지 않게 한다.
+          <section aria-labelledby="own-turn" className="rounded-[22px] border-[3px] border-ink bg-paper px-4 pt-4 pb-1.5 text-center">
+            <h2 id="own-turn">
               <Turn>그럼 나는?</Turn>
+              <span className="mt-1.5 block text-[0.9375rem] leading-[1.4] font-bold text-muted">이번엔 내 답을 골라요</span>
             </h2>
-            <TwoChoices
-              key={`own-${index}`}
-              question={question}
-              selected={pending?.index === index ? pending.side : own[index]}
-              onChoose={chooseOwn}
-            />
-            <p className="mt-2 text-center">
+            <div className="mt-3">
+              <TwoChoices
+                key={`own-${index}`}
+                question={question}
+                selected={pending?.index === index ? pending.side : own[index]}
+                onChoose={chooseOwn}
+                tone={COLORS[item.color]}
+              />
+            </div>
+            <p className="mt-1">
               <button
                 type="button"
                 onClick={(event) => skip(event.timeStamp)}
@@ -167,7 +173,7 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
                 맞히기만 할래요
               </button>
             </p>
-          </>
+          </section>
         ) : (
           <button type="button" onClick={(event) => advance(event.timeStamp, () => go(own))} className={buttonClass("ink")}>
             {last ? "채점표 보기" : "다음 문제"}

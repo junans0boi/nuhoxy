@@ -5,6 +5,7 @@ import { PlayFrame } from "@/components/play/PlayFrame";
 import type { PlayState } from "@/components/play/usePlay";
 import { CHOICE, useQuestion } from "@/components/play/useQuestion";
 import type { ColorKey, Face as FaceSpec } from "@/lib/content/types";
+import { keepQuotes } from "@/lib/design/text";
 
 /** 한 화면에 한 문항, 보기를 누르면 바로 다음. level과 type이 같이 쓴다. 상태는 usePlay가 갖는다. */
 export function ChoicePlayer({
@@ -33,7 +34,7 @@ export function ChoicePlayer({
           tabIndex={-1}
           className="font-title mt-3 mb-5 flex min-h-[2.4em] items-center justify-center text-center text-[1.75rem]"
         >
-          {question.text}
+          {keepQuotes(question.text)}
         </h1>
         <ol className="flex flex-col gap-2.5">
           {question.choices.map((choice, i) => (

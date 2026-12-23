@@ -8,6 +8,7 @@ import { COLUMN } from "@/components/ui";
 import { COLORS, type ColorKey, type Face as FaceSpec } from "@/lib/content/types";
 import type { Side } from "@/lib/pick/code";
 import { goBack, type PickData } from "./state";
+import { keepQuotes } from "@/lib/design/text";
 
 const FACE = "mx-auto mt-4 w-[clamp(96px,18dvh,150px)]";
 
@@ -54,8 +55,8 @@ export function QuestionScreen({
         <Face face={face} className={FACE} />
         <h1 ref={heading} tabIndex={-1} className="mt-3 mb-5 text-center">
           {lead}
-          <span className="font-title mt-2 block text-[1.75rem]">{title}</span>
-          {note && <span className="mt-1.5 block text-lg leading-[1.4] font-bold text-balance">{note}</span>}
+          <span className="font-title mt-2 block text-[1.75rem]">{keepQuotes(title)}</span>
+          {note && <span className="mt-1.5 block text-lg leading-[1.4] font-bold text-balance">{keepQuotes(note)}</span>}
         </h1>
         {children}
       </div>
@@ -68,25 +69,35 @@ export const Turn = ({ children }: { children: string }) => (
   <span className="inline-block rounded-full bg-ink px-4 py-1.5 text-base leading-[1.4] font-extrabold text-paper">{children}</span>
 );
 
-/** 둘 중 하나 */
+/**
+ * 둘 중 하나. 친구 답을 맞히는 보기는 색 바탕 위의 흰 칸을 위아래로 놓는다.
+ * 내 답을 고르는 보기(tone)는 흰 종이 안에 콘텐츠 색 칸을 나란히 놓아, 바로 다음 문제로 착각해 누르지 않게 한다.
+ * @param tone 내 답을 고를 때 칸의 바탕색. 좁거나 글자가 크면 위아래로 놓인다.
+ */
 export function TwoChoices({
   question,
   selected,
   onChoose,
+  tone,
 }: {
   question: { a: string; b: string };
   selected: number | undefined;
   onChoose: (side: Side, timeStamp: number) => void;
+  tone?: string;
 }) {
+  const shape = tone
+    ? "min-h-[60px] flex-1 basis-[8.5rem] rounded-[16px] border-[3px] border-ink px-3 py-2.5 text-[1.0625rem]"
+    : "min-h-[68px] w-full rounded-[18px] bg-paper px-[18px] py-3 text-[1.1875rem]";
   return (
-    <div data-choices className="flex flex-col gap-2.5">
+    <div data-choices className={tone ? "flex flex-wrap gap-2.5" : "flex flex-col gap-2.5"}>
       {([question.a, question.b] as const).map((text, side) => (
         <button
           key={text}
           type="button"
           aria-pressed={selected === side}
           onClick={(event) => onChoose(side as Side, event.timeStamp)}
-          className="flex min-h-[68px] w-full items-center justify-center rounded-[18px] bg-paper px-[18px] py-3 text-center text-[1.1875rem] leading-[1.35] font-bold transition-transform duration-100 active:scale-[0.98] aria-pressed:bg-ink aria-pressed:text-paper"
+          style={tone && selected !== side ? { backgroundColor: tone } : undefined}
+          className={`flex items-center justify-center text-center leading-[1.35] font-bold transition-transform duration-100 active:scale-[0.98] aria-pressed:bg-ink aria-pressed:text-paper ${shape}`}
         >
           {text}
         </button>

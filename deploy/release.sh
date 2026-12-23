@@ -2,7 +2,7 @@
 # 빌드하고 바꿔 끼운다. 어느 단계에서 실패해도 지금 도는 버전이 계속 돈다.
 #
 #   deploy/release.sh            빌드하고 바꾼다
-#   deploy/release.sh --if-due   공개 시각이 지난 콘텐츠가 있을 때만 (매일 도는 예약용)
+#   deploy/release.sh --if-due   공개 시각이 지난 콘텐츠가 있거나 홈 맨 위 고정이 바뀌었을 때만 (매일 도는 예약용)
 #   deploy/release.sh --back     바로 앞 버전으로 되돌린다. 다시 하면 돌아온다.
 #
 # 서버는 .next-live로 돈다. 바로 앞 버전은 .next-previous에 있다. git pull과 npm ci는 하지 않는다.
