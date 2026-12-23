@@ -13,6 +13,7 @@ const MORE = 2;
  * 맨 앞 편은 큰 칸으로, 그 뒤 편은 한 줄씩 날짜와 함께 보인다.
  * 홈은 빌드 때 만들고 매일 18:05에 다시 만들므로, 편이 열리면 목록에서 빠진다.
  * 미리보기 빌드에서는 모든 편이 이미 보이니 예고하지 않는다.
+ * 홈 알림판의 "공개 예정" 포스터가 #upcoming으로 이리 온다.
  */
 export function NextUp() {
   if (isPreview()) return null;
@@ -20,7 +21,7 @@ export function NextUp() {
   if (!next) return null;
   const { item } = next;
   return (
-    <section aria-labelledby="upcoming-title" className="mx-auto w-full max-w-[560px] px-[18px] pt-8">
+    <section id="upcoming" aria-labelledby="upcoming-title" className="scroll-mt-4 mx-auto w-full max-w-[560px] px-[18px] pt-8">
       <h2 id="upcoming-title" className="font-title mb-3 text-[1.25rem]">
         공개 예정
       </h2>

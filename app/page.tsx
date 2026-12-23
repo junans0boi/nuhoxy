@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Face } from "@/components/Face";
+import { HomeBanner } from "@/components/HomeBanner";
 import { ItemBoard } from "@/components/ItemBoard";
 import { NextUp } from "@/components/NextUp";
 import { SiteFrame } from "@/components/SiteFrame";
@@ -17,6 +18,7 @@ export default function HomePage() {
     <SiteFrame>
       {/* 이름이 머리막대에 있으므로 제목은 화면 읽기 프로그램에만 */}
       <h1 className="sr-only">{SITE_NAME} 테스트 목록</h1>
+      <HomeBanner />
       {items.length > 0 ? (
         <ItemBoard items={items} />
       ) : (

@@ -1,9 +1,10 @@
 /**
  * 콘텐츠 검사. 사용: npm run content:check [-- <slug> ...]
- * 이름을 주면 그 콘텐츠만 본다. 공개 순서(content/schedule.ts)는 늘 본다. 오류가 있으면 종료 코드 1이라 빌드(prebuild)도 멈춘다.
+ * 이름을 주면 그 콘텐츠만 본다. 공개 순서(content/schedule.ts)와 홈 알림판(content/banners.ts)은 늘 본다. 오류가 있으면 종료 코드 1이라 빌드(prebuild)도 멈춘다.
  */
-import { checkItem, checkSchedule, type Report } from "../lib/content/check.ts";
-import { itemFiles, readItem } from "../lib/content/files.ts";
+import { BANNERS } from "../content/banners.ts";
+import { checkBanners, checkItem, checkSchedule, type Report } from "../lib/content/check.ts";
+import { appRoutes, itemFiles, readItem } from "../lib/content/files.ts";
 import { isPreview } from "../lib/content/publish.ts";
 
 const wanted = process.argv.slice(2);
@@ -43,8 +44,14 @@ for (const message of schedule.warnings) console.warn(`  경고 ${message}`);
 for (const message of schedule.errors) console.error(`  오류 ${message}`);
 if (schedule.errors.length > 0) failed++;
 
+const banners = checkBanners(BANNERS, all, appRoutes());
+console.log(`${banners.errors.length > 0 ? "실패" : "통과"} 홈 알림판(content/banners.ts)`);
+for (const message of banners.warnings) console.warn(`  경고 ${message}`);
+for (const message of banners.errors) console.error(`  오류 ${message}`);
+if (banners.errors.length > 0) failed++;
+
 if (process.env.CONTENT_PREVIEW && isPreview()) {
   console.warn("경고 CONTENT_PREVIEW가 켜져 있어 승인 전인 콘텐츠까지 보입니다. 운영에서는 비워 두세요.");
 }
-console.log(`콘텐츠 ${files.length}개와 공개 순서 중 ${failed}개 실패`);
+console.log(`콘텐츠 ${files.length}개와 공개 순서, 알림판 중 ${failed}개 실패`);
 if (failed > 0) process.exitCode = 1;
