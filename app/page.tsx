@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Face } from "@/components/Face";
 import { ItemBoard } from "@/components/ItemBoard";
 import { SiteFrame } from "@/components/SiteFrame";
+import { VisitorCount } from "@/components/VisitorCount";
 import { COLUMN } from "@/components/ui";
 import { getItems } from "@/lib/content/registry";
 import { pageMetadata } from "@/lib/share/metadata";
@@ -24,6 +25,7 @@ export default function HomePage() {
           <p className="mt-3 leading-[1.7]">첫 테스트가 곧 여기에 올라와요.</p>
         </div>
       )}
+      <VisitorCount />
     </SiteFrame>
   );
 }

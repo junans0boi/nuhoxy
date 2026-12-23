@@ -2,7 +2,7 @@
  * 측정용 SQLite 파일.
  * 이전 버전의 nuhoxy.db에는 이용자가 쓴 글이 남아 있을 수 있어 열지도 바꾸지도 않는다(정리는 deploy/DEPLOY.md).
  */
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
@@ -39,4 +39,9 @@ const shared = globalThis as typeof globalThis & { metricsDb?: Db };
 export function getDb(): Db {
   shared.metricsDb ??= openDb(dbPath());
   return shared.metricsDb;
+}
+
+/** 파일이 이미 있을 때만 공유 연결을 연다. 읽기만 하는 곳에서 빈 파일을 만들지 않으려고 쓴다. */
+export function existingDb(): Db | null {
+  return shared.metricsDb ?? (existsSync(dbPath()) ? getDb() : null);
 }

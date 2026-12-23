@@ -15,16 +15,20 @@ const FRIEND_KEY = "visit:friend";
 
 let source: Source | undefined;
 
-function send(event: EventName, slug: string): void {
+/** 보낸다. 돌려받는 약속은 응답이 오거나 실패하면 끝나고, 실패해도 거부되지 않는다. */
+function send(event: EventName, slug: string): Promise<void> {
   // 첫 호출 때의 유입 경로를 방문 내내 쓴다.
   source ??= detectSource(document.referrer, navigator.userAgent, window.location.host);
-  fetch("/api/track", {
+  return fetch("/api/track", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ event, slug, source }),
     keepalive: true,
     referrerPolicy: "no-referrer",
-  }).catch(() => {});
+  }).then(
+    () => {},
+    () => {},
+  );
 }
 
 /**
@@ -58,7 +62,18 @@ const dayMark = {
   write: (day: string) => write("localStorage", DAY_KEY, day),
 };
 
+let firstChecked: () => void;
+/** 문서를 연 뒤 첫 trackDailyVisit이 끝나면(셀 것을 서버가 받았거나 셀 것이 없으면) 풀린다. */
+const firstCheck = new Promise<void>((done) => (firstChecked = done));
+
 /** 화면을 열 때마다 부른다. 한국 시간으로 날짜가 바뀐 뒤 처음이면 지금 화면으로 한 번 센다. */
 export function trackDailyVisit(now = new Date()): void {
-  if (firstToday(dayMark, now)) send("daily_visit", slugFromPath(window.location.pathname));
+  if (firstToday(dayMark, now)) send("daily_visit", slugFromPath(window.location.pathname)).then(firstChecked);
+  else firstChecked();
 }
+
+/**
+ * 이 문서의 하루 접속자 셈이 서버에 닿은 뒤 풀린다. 접속자 수가 내 방문까지 담게 이것을 기다린 뒤 묻는다.
+ * 화면의 효과(effect)가 레이아웃의 측정보다 먼저 돌아도 기다릴 수 있게, 셈을 시작하기 전에 불러도 된다.
+ */
+export const dailyVisitCounted = (): Promise<void> => firstCheck;
