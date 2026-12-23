@@ -3,9 +3,9 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { adsLoaded, type GuardedItems, isAdFree } from "@/lib/ads";
-import { track, trackArrival } from "@/lib/analytics/track";
+import { track, trackArrival, trackDailyVisit } from "@/lib/analytics/track";
 
-/** 주소가 바뀔 때마다 pageview 한 번, 문서를 열 때 친구 링크로 왔는지 한 번 */
+/** 주소가 바뀔 때마다 pageview 한 번, 문서를 열 때 친구 링크로 왔는지 한 번, 그날 처음이면 접속자 한 번 */
 export function PageViews({ items }: { items: GuardedItems }) {
   const pathname = usePathname();
   const sent = useRef<string | null>(null);
@@ -19,6 +19,8 @@ export function PageViews({ items }: { items: GuardedItems }) {
     }
     if (sent.current === null) trackArrival();
     sent.current = pathname;
+    // 탭을 열어 둔 채 자정을 넘기면 다음 화면에서 센다.
+    trackDailyVisit();
     track("pageview");
   }, [pathname, items]);
 

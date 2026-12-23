@@ -1,4 +1,5 @@
 /** 집계를 사람이 읽을 표로 바꾼다. scripts/stats.ts가 쓴다. */
+import { kstDate } from "../time.ts";
 import type { EventName } from "./events.ts";
 
 interface Count {
@@ -7,6 +8,7 @@ interface Count {
 }
 
 const COLUMNS: Record<EventName, string> = {
+  daily_visit: "접속자",
   pageview: "방문",
   start: "시작",
   complete: "완료",
@@ -36,4 +38,19 @@ export function summarize<T extends Count>(rows: readonly T[], nameOf: (row: T) 
   const lines = [...groups].map(([name, group]) => [name, line(group)] as const);
   lines.sort(([, a], [, b]) => Number(b["시작"]) - Number(a["시작"]) || Number(b["방문"]) - Number(a["방문"]));
   return Object.fromEntries([...lines, ["합계", line(rows)]]);
+}
+
+/** now(KST)까지 count일의 날짜. 오래된 날부터 */
+export function lastDays(count: number, now = new Date()): string[] {
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  return Array.from({ length: count }, (_, index) => kstDate(new Date(now.getTime() - (count - 1 - index) * DAY_MS)));
+}
+
+/** 날짜마다 접속자, 방문, 완료. 집계가 없는 날은 0 */
+export function byDay(rows: readonly (Count & { day: string })[], days: readonly string[]): Record<string, Record<string, number>> {
+  const sum = (day: string, event: EventName) =>
+    rows.reduce((total, row) => (row.day === day && row.event === event ? total + row.count : total), 0);
+  return Object.fromEntries(
+    days.map((day) => [day, { [COLUMNS.daily_visit]: sum(day, "daily_visit"), [COLUMNS.pageview]: sum(day, "pageview"), [COLUMNS.complete]: sum(day, "complete") }]),
+  );
 }
