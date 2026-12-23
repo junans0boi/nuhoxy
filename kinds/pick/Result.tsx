@@ -5,6 +5,7 @@ import { Face } from "@/components/Face";
 import { MoreItems } from "@/components/ItemBoard";
 import { ResultNote } from "@/components/result/ResultNote";
 import { RESULT_FACE, SCORE_LINE } from "@/components/result/ResultScreen";
+import { SourceMark } from "@/components/result/SourceMark";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { COLUMN } from "@/components/ui";
@@ -38,6 +39,7 @@ export function Result({ item, result }: { item: PickItem; result: PickItem["res
             </Suspense>
           </p>
           <ResultNote brag={result.brag} />
+          <SourceMark />
         </div>
         <div className="min-h-[60dvh] rounded-t-[26px] bg-paper pt-6 pb-12">
           <div className={COLUMN}>

@@ -39,7 +39,7 @@ export default async function IntroPage({ params }: PageProps<"/t/[slug]">) {
       <SiteHeader />
       <main>
         <div className={`${COLUMN} pb-9 text-center`}>
-          <Face face={item.face} className="mx-auto w-[min(226px,58vw)]" />
+          <Face face={item.face} className="sticker mx-auto w-[min(226px,58vw)] rotate-[4deg]" />
           <h1 className="font-title mt-3 text-[2.5rem]">{item.title}</h1>
           <p className="mt-2 text-lg leading-[1.45] font-bold text-balance">{item.tagline}</p>
           <ul className="mt-3 mb-5 flex justify-center gap-4 font-bold">

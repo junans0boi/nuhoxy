@@ -45,12 +45,13 @@ function assertSafe({ ops }: CardLayout, name: string) {
   let note: NoteOp | undefined;
   for (const op of ops) {
     const [top, bottom] =
-      op.kind === "face" ? [op.y, op.y + op.size] : op.kind === "note" ? [op.y, op.y + op.border] : op.kind === "rule" ? [op.y - 2, op.y + 2] : [op.y - op.size / 2, op.y + op.size / 2];
+      op.kind === "face" ? [op.y, op.y + op.size] : op.kind === "note" ? [op.y - op.cut, op.y + op.border] : op.kind === "rule" ? [op.y - 2, op.y + 2] : [op.y - op.size / 2, op.y + op.size / 2];
     assert.ok(top >= above - 1e-6 && bottom <= SAFE_BOTTOM, `${name}: ${JSON.stringify(op)}`);
     above = bottom;
     if (op.kind === "note") {
       note = op;
-      assert.ok(op.x >= 0 && op.x + op.width + op.shadow <= CARD_WIDTH && op.y + op.height + op.shadow <= SAFE_BOTTOM, `${name}: 쪽지`);
+      assert.ok(op.x - op.cut >= 0 && op.x + op.width + op.cut <= CARD_WIDTH && op.y + op.height + op.shadow <= SAFE_BOTTOM, `${name}: 쪽지`);
+      assert.ok(op.shadow >= op.cut, `${name}: 칼선은 비워 둔 그림자 자리 안에 든다`);
     } else if (note && bottom <= note.y + note.height) {
       const width = op.kind === "text" ? measure(op.text, op.size, op.font) : op.kind === "rule" ? op.width : Infinity;
       assert.ok(width <= note.width - note.border * 2, `${name}: ${JSON.stringify(op)}`);

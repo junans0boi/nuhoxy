@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef } from "react";
 import { Face } from "@/components/Face";
+import { Peek } from "@/components/play/Peek";
 import { PlayFrame } from "@/components/play/PlayFrame";
 import { usePlay } from "@/components/play/usePlay";
 import { CHOICE, useQuestion } from "@/components/play/useQuestion";
@@ -44,7 +45,7 @@ export function ExamPlayer({
     finish: (answers) => ({ key: examResult({ questions, results }, answers), score: examScore({ questions }, answers) }),
     stay: true,
   });
-  const { index, total, selected, choose, next, back } = play;
+  const { index, total, selected, choose, next, back, peeking, skipPeek } = play;
   const { text, choices, answer, note } = questions[index];
   const answered = selected !== undefined;
   const right = selected === answer;
@@ -152,6 +153,7 @@ export function ExamPlayer({
           ))}
         </ol>
       </div>
+      {peeking && <Peek color={color} face={face} onSkip={skipPeek} />}
     </PlayFrame>
   );
 }

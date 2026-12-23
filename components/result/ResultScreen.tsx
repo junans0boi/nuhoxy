@@ -7,6 +7,7 @@ import { OwnReason } from "@/components/result/OwnReason";
 import { ResultActions, VisitorLink } from "@/components/result/ResultActions";
 import { ResultNote } from "@/components/result/ResultNote";
 import { ResultPaper } from "@/components/result/ResultPaper";
+import { SourceMark } from "@/components/result/SourceMark";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { COLUMN } from "@/components/ui";
@@ -14,8 +15,11 @@ import { cardSpec, stageLabel } from "@/lib/card/spec";
 import { COLORS, type Item, type Result } from "@/lib/content/types";
 import { scoreRange } from "@/lib/play/exam";
 
-/** 색 칸의 얼굴. 쪽지까지 한 화면에 들어오게 화면 높이에도 맞춘다. */
-export const RESULT_FACE = "w-[min(200px,50vw,24dvh)]";
+/**
+ * 색 칸의 얼굴. 쪽지까지 한 화면에 들어오게 화면 높이에도 맞춘다.
+ * 흰 칼선을 두른 스티커가 비뚤게 붙어 있다. animate-pop과 같이 쓰면 더 기울어진 채 떨어져 이 기울기로 "탁" 붙는다.
+ */
+export const RESULT_FACE = "sticker -rotate-[5deg] w-[min(200px,50vw,24dvh)]";
 
 /**
  * 단계나 맞힌 개수. 결과 이름과 한 줄이 먼저 읽히게 그 아래에 작게 둔다.
@@ -24,7 +28,7 @@ export const RESULT_FACE = "w-[min(200px,50vw,24dvh)]";
 export const SCORE_LINE = "mt-1.5 text-[0.9375rem] leading-[1.5] font-extrabold text-balance";
 
 /**
- * 결과 화면. 위의 색 칸은 그대로 캡처해도 한 장이 되게 얼굴, 이름, 한 줄, 쪽지만 담고 버튼은 아래 흰 종이에 둔다.
+ * 결과 화면. 위의 색 칸은 그대로 캡처해도 한 장이 되게 얼굴, 이름, 한 줄, 쪽지, 주소만 담고 버튼은 아래 흰 종이에 둔다.
  * 이 기기에서 한 사람과 링크로 온 사람의 차이는 OwnReason과 ResultActions가 맡는다.
  */
 export function ResultScreen({
@@ -74,6 +78,7 @@ export function ResultScreen({
           <ResultNote brag={result.brag}>
             <OwnReason {...who} />
           </ResultNote>
+          <SourceMark />
         </div>
         <ResultPaper slug={item.slug} resultKey={result.key}>
           <div className={COLUMN}>

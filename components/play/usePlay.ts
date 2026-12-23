@@ -19,6 +19,11 @@ import {
 const SELECT_DELAY = 180;
 /** 문항이 바뀐 직후의 두 번째 터치가 다음 문항에 들어가지 않게 막는 시간(ms) */
 const TAP_LOCK = 300;
+/**
+ * 마지막 답 뒤 "다 봤다…"를 보여 주는 시간(ms). 결과를 그리는 시간까지 더해 1초를 넘기지 않게 잡는다.
+ * 기다림이 되지 않게 누르면 바로 넘어간다.
+ */
+export const PEEK_TIME = 700;
 /** pushState는 popstate를 일으키지 않아 따로 알린다. */
 const STEP_EVENT = "play:step";
 
@@ -92,6 +97,10 @@ export interface PlayState {
   next: (timeStamp: number) => void;
   /** 앞 문항으로 */
   back: () => void;
+  /** 마지막 답 뒤 결과로 넘어가기 전 "다 봤다…"를 보여 주는 중. 움직임을 줄인 기기에서는 늘 false */
+  peeking: boolean;
+  /** "다 봤다…"를 건너뛰고 바로 결과로 */
+  skipPeek: () => void;
 }
 
 /**
@@ -123,6 +132,9 @@ export function usePlay({
   // 결과로 가려고 기록을 되감는 동안에는 마지막 문항을 그대로 보여 준다.
   const [leaving, setLeaving] = useState(false);
   const index = leaving ? total - 1 : Math.min(step, answers.length, total - 1);
+
+  const [peeking, setPeeking] = useState(false);
+  const endPeek = useRef<() => void>(() => {});
 
   const [pending, setPending] = useState<{ index: number; choice: number } | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -160,7 +172,18 @@ export function usePlay({
     const outcome = finish(all);
     saveOutcome(slug, outcome);
     setLeaving(true);
-    rewind(() => router.replace(resultPath(outcome.key)));
+    // 기록을 되감는 동안 "다 봤다…"를 보여 주고, 둘 다 끝나면 결과로 간다. 움직임을 줄인 기기에서는 기다리지 않는다.
+    const peek = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const peeked = new Promise<void>((done) => {
+      if (!peek) return done();
+      setPeeking(true);
+      const timer = window.setTimeout(done, PEEK_TIME);
+      endPeek.current = () => {
+        window.clearTimeout(timer);
+        done();
+      };
+    });
+    rewind(() => void peeked.then(() => router.replace(resultPath(outcome.key))));
   }
 
   function choose(choice: number, timeStamp: number) {
@@ -195,5 +218,7 @@ export function usePlay({
       goNext(answers);
     },
     back: () => goBack(index),
+    peeking,
+    skipPeek: () => endPeek.current(),
   };
 }

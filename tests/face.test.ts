@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import sharp from "sharp";
-import { FACE_PARTS, faceDataUrl, faceSvg } from "../lib/face/index.ts";
+import type { Face } from "../lib/content/types.ts";
+import { FACE_PARTS, faceDataUrl, faceSvg, GHOST, peekingFace, startledFace } from "../lib/face/index.ts";
 
 /** 200×200 틀의 사방에 여백 10을 두고 그렸을 때, 여백에 칠해진 점의 수 */
 async function paintedOutside(svg: string): Promise<number> {
@@ -72,4 +73,19 @@ test("data 주소에는 크기가 적혀 있고 다시 풀면 같은 그림이�
   const svg = decodeURIComponent(url.slice("data:image/svg+xml,".length));
   assert.match(svg, /^<svg width="640" height="640" /);
   assert.equal(svg.replace(' width="640" height="640"', ""), faceSvg({ ...face, extras: ["phone"] }));
+});
+
+test("고른 순간과 다 본 순간의 얼굴은 같은 얼굴에서 눈만 바뀐다", () => {
+  const face: Face = { shape: "blob", color: "blue", eyes: "side", mouth: "flat", extras: ["phone", "sweat"] };
+  assert.deepEqual(startledFace({ ...face, eyes: "dot" }), { ...face, eyes: "wide" });
+  assert.deepEqual(startledFace(face), { ...face, eyes: "happy" }, "흰자가 보이는 곁눈이면 웃는 눈");
+  assert.deepEqual(startledFace({ ...face, eyes: "wide" }), { ...face, eyes: "happy" }, "원래 크게 뜬 눈이면 웃는 눈");
+  assert.deepEqual(peekingFace({ ...face, eyes: "dot" }), { ...face, eyes: "side" });
+  for (const eyes of FACE_PARTS.eyes) {
+    const startled = startledFace({ ...face, eyes });
+    assert.notEqual(startled.eyes, eyes, `${eyes}: 고르면 눈이 바뀐다`);
+    assert.ok(FACE_PARTS.eyes.includes(startled.eyes));
+  }
+  assert.equal(face.eyes, "side", "원래 얼굴은 그대로");
+  assert.ok(faceSvg(GHOST).startsWith("<svg"));
 });
