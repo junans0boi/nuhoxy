@@ -3,7 +3,8 @@
  * errors가 하나라도 있으면 빌드가 멈춘다. warnings는 사람이 문맥을 보고 판단할 것이다.
  */
 import { FACE_PARTS } from "../face/index.ts";
-import { isReviewDate, publishTime } from "./publish.ts";
+import { SCHEDULE } from "../../content/schedule.ts";
+import { dayStart, isDate, parseTime, publishTime, type Schedule } from "./publish.ts";
 import { stageFor, typeResult } from "./score.ts";
 import { COLORS, type Face, type Item, type LevelItem, type Result, type TypeItem } from "./types.ts";
 
@@ -81,9 +82,9 @@ export function checkItem(item: Item): Report {
   filled(item.shareText, "shareText");
   reading(item.about, "about");
   look(item.face, item.color, "대표 얼굴");
-  need(publishTime(item.publishAt) !== null, `publishAt은 시간대가 붙은 시각이어야 합니다: "${item.publishAt}"`);
+  need(item.publishAt === undefined || publishTime(item) !== null, `publishAt은 시간대가 붙은 시각이어야 합니다: "${item.publishAt}"`);
   if (item.review === undefined) warnings.push("review가 없어 운영 목록에 나오지 않습니다");
-  else need(isReviewDate(item.review), `review는 YYYY-MM-DD 날짜여야 합니다: "${item.review}"`);
+  else need(isDate(item.review), `review는 YYYY-MM-DD 날짜여야 합니다: "${item.review}"`);
 
   // 결과
   const results: readonly Result[] = item.results;
@@ -257,6 +258,58 @@ function answerSkew(questions: readonly { answer: number; choices: readonly stri
     }
   }
   return problems;
+}
+
+/**
+ * 공개 순서(content/schedule.ts) 검사. 없는 콘텐츠, 두 번 적은 slug, 틀린 날짜는 오류다.
+ * 적어 둔 날짜가 쓰이지 않거나 어디에도 없어 바로 열리는 편은 경고로 알린다.
+ * @param items 지금 있는 콘텐츠 전부
+ */
+export function checkSchedule(items: readonly Pick<Item, "slug" | "publishAt">[], schedule: Schedule = SCHEDULE): Report {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const slugs = new Set(items.map((item) => item.slug));
+  const exists = (slug: string, where: string) => {
+    if (!slugs.has(slug)) errors.push(`${where}에 없는 콘텐츠가 있습니다: "${slug}"`);
+  };
+
+  if (!isDate(schedule.firstDay)) errors.push(`FIRST_DAY는 YYYY-MM-DD 날짜여야 합니다: "${schedule.firstDay}"`);
+
+  const weekly = schedule.weekly.filter((slug) => slug !== null);
+  const dated = [...schedule.first, ...weekly, ...Object.keys(schedule.fixed)];
+  for (const slug of schedule.first) exists(slug, "FIRST_BATCH");
+  for (const slug of weekly) exists(slug, "WEEKLY");
+  for (const [slug, time] of Object.entries(schedule.fixed)) {
+    exists(slug, "FIXED");
+    if (parseTime(time) === null) errors.push(`FIXED의 ${slug}는 시간대가 붙은 시각이어야 합니다: "${time}"`);
+  }
+  for (const slug of new Set(dated.filter((slug, i) => dated.indexOf(slug) !== i))) {
+    errors.push(`"${slug}"이(가) 두 번 적혀 있습니다(FIRST_BATCH, WEEKLY, FIXED를 통틀어 한 번만)`);
+  }
+
+  const spans = schedule.pins.map(({ slug, from, to }) => {
+    exists(slug, "PINS");
+    const [start, end] = [dayStart(from), dayStart(to)];
+    const name = `PINS의 ${slug}(${from}~${to})`;
+    if (start === null || end === null) errors.push(`${name}: 날짜는 YYYY-MM-DD여야 합니다`);
+    else if (start > end) errors.push(`${name}: 끝나는 날이 시작하는 날보다 앞입니다`);
+    return { name, start, end };
+  });
+  spans.forEach((a, i) => {
+    for (const b of spans.slice(i + 1)) {
+      if (a.start === null || a.end === null || b.start === null || b.end === null) continue;
+      if (a.start <= b.end && b.start <= a.end) errors.push(`${a.name}와 ${b.name}의 기간이 겹칩니다`);
+    }
+  });
+
+  for (const item of items) {
+    const listed = dated.includes(item.slug);
+    if (listed && item.publishAt !== undefined) {
+      warnings.push(`${item.slug}: 콘텐츠 파일의 publishAt이 우선하므로 schedule의 날짜는 쓰이지 않습니다`);
+    }
+    if (!listed && item.publishAt === undefined) warnings.push(`${item.slug}: schedule에 없어 승인하면 바로 열립니다`);
+  }
+  return { errors, warnings };
 }
 
 /** 보기를 고르게 고를 때 단계별 확률. 점수 분포를 문항마다 더해 가며 정확히 구한다. */

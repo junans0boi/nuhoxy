@@ -2,42 +2,33 @@
  * 홈과 "이것도 해 보기"의 칸 판을 짜는 규칙. 순서, 칸 크기, 색 배치를 정하고 그리지는 않는다.
  * 판은 모바일 2열, PC 4열이고 콘텐츠가 몇 개든 빈칸 없이 끝난다.
  */
-import { publishTime } from "../content/publish.ts";
+import { SCHEDULE } from "../../content/schedule.ts";
+import { DAY, dayStart, publishTime, type Schedule } from "../content/publish.ts";
 import type { ColorKey, Item } from "../content/types.ts";
 
-/**
- * 공개 시각을 비운 콘텐츠끼리의 순서. 맨 앞이 홈의 첫 칸이 된다.
- * publishAt이 있는 새 콘텐츠가 열리면 그것이 저절로 앞에 오므로, 평소에는 고칠 일이 없다.
- * 여기에 없는 콘텐츠는 이들 뒤에 이름순으로 온다.
- */
-export const LAUNCH_ORDER: readonly string[] = [
-  "fortune-2027",
-  "read-ignore",
-  "meme-2026",
-  "pick-me",
-  "groupchat",
-  "noonchi",
-  "kid-2000s",
-  "bought-or-not",
-  "homebody",
-  "procrastinate",
-  "order-for-me",
-  "dopamine",
-  "godlife",
-];
+/** 지금 홈 맨 위에 고정하는 편. 고정 기간이 아니면 undefined. 기간은 한국 날짜로 시작일 0시부터 끝나는 날 자정까지다. */
+export function pinnedSlug(now: number, pins: Schedule["pins"] = SCHEDULE.pins): string | undefined {
+  // 날짜가 틀린 기간은 NaN과의 비교가 늘 거짓이라 걸리지 않는다(검사에서 오류로 잡는다).
+  const start = (day: string) => dayStart(day) ?? NaN;
+  return pins.find(({ from, to }) => start(from) <= now && now < start(to) + DAY)?.slug;
+}
 
 /**
- * 최근에 공개한 것부터, 공개 시각이 없는 것은 뒤에.
+ * 홈의 순서. 고정 기간이면 그 편이 맨 위고, 그사이 새 편이 열려도 밀리지 않는다.
+ * 나머지는 최근에 공개한 것부터, 같은 때 열린 것끼리는 schedule의 첫 묶음 순서, 그다음 이름순이다.
  * 아직 안 열린 것은 미리보기에서만 보이고, 지금 홈이 어떤 모습인지 가리지 않게 맨 뒤에 곧 열릴 순서로 둔다.
  */
 export function homeOrder<T extends Pick<Item, "slug" | "publishAt">>(
   items: readonly T[],
   now = Date.now(),
-  launchOrder: readonly string[] = LAUNCH_ORDER,
+  schedule: Schedule = SCHEDULE,
 ): T[] {
-  const time = (item: T) => publishTime(item.publishAt) ?? -Infinity;
-  const rank = (item: T) => (launchOrder.includes(item.slug) ? launchOrder.indexOf(item.slug) : launchOrder.length);
+  const time = (item: T) => publishTime(item, schedule) ?? -Infinity;
+  const rank = (item: T) => (schedule.first.includes(item.slug) ? schedule.first.indexOf(item.slug) : schedule.first.length);
+  const pinned = pinnedSlug(now, schedule.pins);
+  const top = (item: T) => item.slug === pinned && time(item) <= now;
   return items.toSorted((a, b) => {
+    if (top(a) !== top(b)) return top(a) ? -1 : 1;
     const [x, y] = [time(a), time(b)];
     if (x > now !== y > now) return x > now ? 1 : -1;
     if (x !== y) return (x > now ? x > y : x < y) ? 1 : -1;
