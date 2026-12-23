@@ -204,8 +204,11 @@ test("운영 홈: 날짜마다 화면에 놓이는 순서. 고정은 1번째, �
     ...["godlife", "bought-or-not", "order-for-me", "procrastinate", "first-day", "exam-week", "dopamine"],
   ];
   assert.deepEqual(slugs("2026-12-23"), now);
-  // 운세 고정이 풀린 뒤에도 순서는 같다(모두 같은 때 열렸으므로).
-  assert.deepEqual(slugs("2027-01-11"), now);
+  // 새 편은 주마다 수요일 18시에 열린다. 고정 기간에는 운세 다음에 가장 최근 편이 온다.
+  assert.deepEqual(slugs("2026-12-30").slice(0, 4), ["fortune-2027", "crime-record", "meme-2026", "read-ignore"]);
+  // 고정이 풀리면 가장 최근 편부터.
+  assert.deepEqual(slugs("2027-01-11").slice(0, 5), ["phone-age", "crime-record", "meme-2026", "read-ignore", "fortune-2027"]);
+  assert.deepEqual(slugs("2027-01-20").slice(0, 3), ["ex-files", "crush-tell", "phone-age"]);
 
   // 편이 열리거나 고정이 바뀌는 모든 날
   const days = [...new Set(items.map((item) => publishTime(item)!).filter(Number.isFinite))].map((time) => new Date(time + 9 * 3600_000).toISOString().slice(0, 10));
