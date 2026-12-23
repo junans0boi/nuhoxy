@@ -100,7 +100,7 @@ export default function PrivacyPage() {
       </p>
 
       <h2>변경</h2>
-      <p>내용이 바뀌면 이 페이지에 알립니다. 시행일: 2026년 12월 22일</p>
+      <p>내용이 바뀌면 이 페이지에 알립니다. 시행일: 2026년 12월 23일</p>
     </PolicyPage>
   );
 }

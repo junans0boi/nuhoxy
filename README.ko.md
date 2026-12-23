@@ -30,7 +30,7 @@ npm run dev
 | `npm run content:check` | 글 길이, 결과 분포, 출처 검사. 빌드 전에도 저절로 돈다 |
 | `npm run lint`, `npm run typecheck`, `npm test` | 코드 검사 |
 | `CONTENT_PREVIEW=1 npm run build` | 승인 전 콘텐츠까지 넣어 빌드 |
-| `npm run stats` | 방문 집계 보기 |
+| `npm run stats` | 하루 접속자와 방문 집계 보기 |
 
 운영 빌드에는 사람이 읽고 승인했고(`review`) 공개 시각(`publishAt`)이 지난 콘텐츠만 나온다.
 

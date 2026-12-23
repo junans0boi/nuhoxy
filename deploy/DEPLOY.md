@@ -185,5 +185,5 @@ sudo systemctl reload caddy
 ## 방문 집계
 
 ```bash
-npm run stats      # [해 봄] 최근 7일과 전체를 콘텐츠별로
+npm run stats      # [해 봄] 최근 14일 날짜별 접속자, 최근 7일과 전체를 콘텐츠별로
 ```

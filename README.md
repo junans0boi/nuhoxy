@@ -30,7 +30,7 @@ No environment variables are needed for development. The optional ones are liste
 | `npm run content:check` | Checks lengths, result distribution and sources; also runs before every build |
 | `npm run lint`, `npm run typecheck`, `npm test` | Code checks |
 | `CONTENT_PREVIEW=1 npm run build` | Builds with unreviewed content included |
-| `npm run stats` | Prints visit totals |
+| `npm run stats` | Prints daily visitors and visit totals |
 
 A production build shows only content that a person has read and approved (`review`) and whose `publishAt` has passed.
 
