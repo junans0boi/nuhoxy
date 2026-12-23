@@ -11,8 +11,10 @@ import { SITE_DESCRIPTION } from "../site.ts";
 
 export interface OgCard {
   title: string;
-  /** 제목 아래 한 줄 */
+  /** 제목 아래 한 줄. say가 있으면 그림 맨 아래로 내려간다. */
   line: string;
+  /** 결과의 한 줄. 결과 이름 바로 아래에 놓인다. */
+  say?: string;
   color: ColorKey;
   face: Face;
 }
@@ -36,6 +38,7 @@ export const itemCard = (item: Item): OgCard => ({ title: item.title, line: item
 export const resultCard = (item: Item, result: Result): OgCard => ({
   title: result.title,
   line: [item.title, stageLabel(item, result)].filter(Boolean).join(", "),
+  say: result.say,
   color: result.color,
   face: result.face,
 });
@@ -44,6 +47,14 @@ export const resultCard = (item: Item, result: Result): OgCard => ({
 const TEXT_WIDTH = 580;
 const MAX_TITLE = 128;
 const LINE_SIZE = 38;
+/** 결과 그림 맨 아래의 콘텐츠 제목 */
+const FOOT_SIZE = 32;
+export const TITLE_LEADING = 1.12;
+export const LINE_LEADING = 1.35;
+/** 제목과 그 아래 한 줄 사이 */
+export const TITLE_GAP = 20;
+/** 제목부터 맨 아랫줄까지 쓸 수 있는 높이. 그림 높이에서 위아래 여백, 사이트 이름, 사이 틈을 뺀 값이다. */
+const TEXT_HEIGHT = 630 - 56 * 2 - 44 - 16 * 2;
 
 /** 글자 폭 어림(em). 생성기에는 재는 기능이 없다. 두 글꼴 모두 한글이 0.88em을 넘지 않는다. */
 const widthOf = (text: string): number =>
@@ -72,7 +83,26 @@ export function fitTitle(title: string): OgText {
   return { lines, size };
 }
 
-export const fitLine = (line: string): OgText => ({
-  size: LINE_SIZE,
-  lines: balanceText(line, TEXT_WIDTH / LINE_SIZE, widthOf),
-});
+const lines = (text: string, size: number): OgText => ({ size, lines: balanceText(text, TEXT_WIDTH / size, widthOf) });
+
+export const fitLine = (line: string): OgText => lines(line, LINE_SIZE);
+
+export interface OgLayout {
+  title: OgText;
+  /** 제목 바로 아래 */
+  under: OgText;
+  /** 그림 맨 아래. 결과 그림에만 있다. */
+  foot?: OgText;
+}
+
+/** 그림에 들어가는 글의 줄과 크기. 결과 그림은 이름 아래에 한 줄이, 맨 아래에 콘텐츠 제목이 놓인다. */
+export function layoutOg(card: OgCard): OgLayout {
+  const title = fitTitle(ogText(card.title));
+  if (card.say === undefined) return { title, under: fitLine(ogText(card.line)) };
+  const under = fitLine(ogText(card.say));
+  const foot = lines(ogText(card.line), FOOT_SIZE);
+  // 이름이 두 줄이고 한 줄도 길면 이름을 조금 줄여 자리를 낸다.
+  const heightOf = (text: OgText) => text.lines.length * text.size * LINE_LEADING;
+  const room = TEXT_HEIGHT - heightOf(foot) - heightOf(under) - TITLE_GAP;
+  return { title: { ...title, size: Math.min(title.size, Math.floor(room / (title.lines.length * TITLE_LEADING))) }, under, foot };
+}

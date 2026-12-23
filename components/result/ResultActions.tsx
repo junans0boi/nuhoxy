@@ -35,7 +35,7 @@ const PlayLink = ({ slug, kind, forYou }: { slug: string; kind: ItemKind; forYou
 );
 
 /**
- * 이 기기에서 나온 결과면 공유, 저장, 이유 한 줄, 다시 하기를 보여 준다.
+ * 이 기기에서 나온 결과면 공유, 저장, 다시 하기를 보여 준다. 저장 이미지에는 내가 고른 답과 맞힌 개수가 더 들어간다.
  * 링크로 온 사람에게는 "나도 해 보기"가 먼저다. 서버는 누구인지 모르므로 이쪽으로 그린다.
  */
 export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: Props & { shareText: string; card: CardSpec }) {
@@ -63,7 +63,7 @@ export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: 
       {own.savedOn && <p className="mb-3 text-center font-bold">{monthAndDay(own.savedOn)}에 내가 받은 결과예요.</p>}
       <ShareActions
         slug={slug}
-        card={scored ? { ...card, label: `${scored.label}, ${card.label}` } : card}
+        card={{ ...card, ...(scored && { label: scored.label }), ...(own.reason && { answer: own.reason }) }}
         shareUrl={scored?.path ?? path}
         shareText={scored ? `${scored.label}. ${shareText}` : shareText}
         fileName={fileName}
@@ -77,13 +77,6 @@ export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: 
           다시 하기
         </Link>
       </p>
-      {own.reason && (
-        <section className="mt-4 rounded-[18px] bg-soft px-[18px] py-4 leading-[1.5]">
-          <h2 className="text-sm font-extrabold">이 답 때문에 나왔어요</h2>
-          <p className="mt-1 text-muted">{own.reason.question}</p>
-          <p className="font-bold">{own.reason.choice}</p>
-        </section>
-      )}
     </>
   );
 }

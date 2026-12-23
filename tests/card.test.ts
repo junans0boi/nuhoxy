@@ -1,18 +1,23 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  ANSWER_HEADING,
   balanceText,
+  BRAG_HEADING,
   CARD_WIDTH,
+  type CardLayout,
   type CardSpec,
   layoutCard,
   MAX_TEXT_WIDTH,
   type Measure,
+  MIN_FACE,
+  type NoteOp,
   SAFE_BOTTOM,
   SAFE_TOP,
-  type TextOp,
   wrapText,
 } from "../lib/card/layout.ts";
 import { cardSpec, stageLabel } from "../lib/card/spec.ts";
+import { itemFiles, readItem } from "../lib/content/files.ts";
 import { COLORS } from "../lib/content/types.ts";
 import { SITE_HOST } from "../lib/site.ts";
 import { examItem, levelItem, typeItem } from "./fixtures.ts";
@@ -24,9 +29,41 @@ const spec: CardSpec = {
   eyebrow: "도파민력 테스트",
   title: "딱 하나만 협회장",
   say: "하나만 보고 잔다고 했다. 하나가 좀 길었다.",
+  brag: "하나만 본다는 약속을 매일 새로 한다.",
   color: "yellow",
   face: { shape: "bread", color: "orange", eyes: "side", mouth: "wavy" },
 };
+const answer = { question: "자기 전에 영상 하나만 보기로 했다", choice: "하나가 끝나면 다음 하나를 본다" };
+
+/** 그린 순서대로 읽은 글. 얼굴, 쪽지, 점선은 자리만 적는다. */
+const read = ({ ops }: CardLayout) => ops.map((op) => (op.kind === "text" ? op.text : { face: "[얼굴]", note: "[쪽지]", rule: "[점선]" }[op.kind])).join(" ");
+const faceSize = ({ ops }: CardLayout) => ops.flatMap((op) => (op.kind === "face" ? [op.size] : []))[0];
+
+/** 위에서 아래로 겹치지 않고, 주소까지 스토리 버튼이 덮지 않는 자리에 들고, 쪽지 글은 쪽지 안에 있다. */
+function assertSafe({ ops }: CardLayout, name: string) {
+  let above = SAFE_TOP;
+  let note: NoteOp | undefined;
+  for (const op of ops) {
+    const [top, bottom] =
+      op.kind === "face" ? [op.y, op.y + op.size] : op.kind === "note" ? [op.y, op.y + op.border] : op.kind === "rule" ? [op.y - 2, op.y + 2] : [op.y - op.size / 2, op.y + op.size / 2];
+    assert.ok(top >= above - 1e-6 && bottom <= SAFE_BOTTOM, `${name}: ${JSON.stringify(op)}`);
+    above = bottom;
+    if (op.kind === "note") {
+      note = op;
+      assert.ok(op.x >= 0 && op.x + op.width + op.shadow <= CARD_WIDTH && op.y + op.height + op.shadow <= SAFE_BOTTOM, `${name}: 쪽지`);
+    } else if (note && bottom <= note.y + note.height) {
+      const width = op.kind === "text" ? measure(op.text, op.size, op.font) : op.kind === "rule" ? op.width : Infinity;
+      assert.ok(width <= note.width - note.border * 2, `${name}: ${JSON.stringify(op)}`);
+    } else if (note) {
+      // 쪽지 아래에는 주소만 온다. 쪽지와 그 그림자를 벗어나 있다.
+      assert.ok(top >= note.y + note.height + note.shadow, `${name}: ${JSON.stringify(op)}`);
+    }
+    if (op.kind === "text") {
+      assert.equal(op.x, CARD_WIDTH / 2);
+      assert.ok(measure(op.text, op.size, op.font) <= MAX_TEXT_WIDTH, `${name}: ${op.text}`);
+    }
+  }
+}
 
 test("띄어쓰기에서 줄을 바꾸고 긴 낱말만 자른다", () => {
   const width = (text: string) => [...text].length;
@@ -51,37 +88,76 @@ test("두 줄이면 문장이 끝나는 곳에서 나눈다. 한쪽이 너무 �
   assert.deepEqual(balanceText("말 많은 애, 안 보이는 애, 방 잘못 찾은 애", 20, width), ["말 많은 애, 안 보이는 애,", "방 잘못 찾은 애"]);
 });
 
-test("콘텐츠 제목, 얼굴, 결과 이름, 한 줄, 주소가 위에서 아래로 놓인다", () => {
-  const { background, ops } = layoutCard(spec, measure);
-  assert.equal(background, COLORS.yellow);
-  const joined = ops.map((op) => (op.kind === "face" ? "[얼굴]" : op.text)).join(" ");
-  assert.equal(joined, `${spec.eyebrow} [얼굴] ${spec.title} ${spec.say} ${SITE_HOST}`);
-  const tops = ops.map((op) => op.y);
-  assert.deepEqual(tops, [...tops].sort((a, b) => a - b));
+test("콘텐츠 제목, 얼굴, 결과 이름, 한 줄, 쪽지, 주소가 위에서 아래로 놓인다", () => {
+  const layout = layoutCard(spec, measure);
+  assert.equal(layout.background, COLORS.yellow);
+  assert.equal(read(layout), `${spec.eyebrow} [얼굴] ${spec.title} ${spec.say} [쪽지] ${BRAG_HEADING} ${spec.brag} ${SITE_HOST}`);
+  assertSafe(layout, "답 없음");
+});
+
+test("내가 고른 답은 쪽지의 자랑할 점 아래에 질문과 함께 들어간다", () => {
+  const short = { ...spec, title: "협회장", say: "하나가 좀 길었다." };
+  const layout = layoutCard({ ...short, answer }, measure);
+  assert.ok(read(layout).endsWith(`[쪽지] ${BRAG_HEADING} ${spec.brag} [점선] ${answer.question} ${answer.choice} ${SITE_HOST}`), read(layout));
+  assertSafe(layout, "답 있음");
+  // 빈 답은 없는 것과 같다.
+  assert.equal(read(layoutCard({ ...short, answer: { question: "질문", choice: "" } }, measure)), read(layoutCard(short, measure)));
+});
+
+test("글이 길어 얼굴이 작아지면 질문부터, 그다음 답을 뺀다", () => {
+  const withoutQuestion = layoutCard({ ...spec, answer }, measure);
+  assert.ok(read(withoutQuestion).endsWith(`[점선] ${ANSWER_HEADING} ${answer.choice} ${SITE_HOST}`), read(withoutQuestion));
+
+  const long = { ...spec, label: "5단계 중 4단계", say: "하나만 보고 잔다고 했다. 하나가 좀 길었다. 그래서 하나를 더 봤다." };
+  const withoutAnswer = layoutCard({ ...long, answer: { ...answer, choice: "하나가 끝나면 다음 하나를 보고 그다음 하나도 본다" } }, measure);
+  assert.ok(read(withoutAnswer).endsWith(`${BRAG_HEADING} ${spec.brag} ${SITE_HOST}`), read(withoutAnswer));
+
+  for (const [name, layout] of Object.entries({ withoutQuestion, withoutAnswer })) {
+    assert.ok(faceSize(layout) >= MIN_FACE, `${name}: ${faceSize(layout)}`);
+    assertSafe(layout, name);
+  }
 });
 
 test("길이 규칙을 꽉 채운 글도 겹치지 않고, 주소까지 스토리 버튼이 덮지 않는 자리에 든다", () => {
   const word = (length: number) => "가나다 ".repeat(20).slice(0, length - 1) + "끝";
-  const { ops } = layoutCard({ ...spec, eyebrow: word(16), label: "15문항 중 14개 맞힘, 5등급 중 1등급", title: word(12), say: word(45) }, measure);
-  let above = SAFE_TOP;
-  for (const op of ops) {
-    const [top, bottom] = op.kind === "face" ? [op.y, op.y + op.size] : [op.y - op.size / 2, op.y + op.size / 2];
-    assert.ok(top >= above && bottom <= SAFE_BOTTOM, JSON.stringify(op));
-    above = bottom;
-  }
-  for (const op of ops.filter((op): op is TextOp => op.kind === "text")) {
-    assert.equal(op.x, CARD_WIDTH / 2);
-    assert.ok(measure(op.text, op.size, op.font) <= MAX_TEXT_WIDTH, op.text);
+  const full = { ...spec, eyebrow: word(16), label: "15문항 중 14개 맞힘", title: word(12), say: word(45), brag: word(45) };
+  for (const [name, card] of Object.entries({ "답 없음": full, "답 있음": { ...full, answer: { question: word(60), choice: word(30) } } })) {
+    const layout = layoutCard(card, measure);
+    assertSafe(layout, name);
+    assert.ok(faceSize(layout) >= MIN_FACE, `${name}: 얼굴 ${faceSize(layout)}`);
   }
 });
 
-test("단계나 등급은 얼굴과 결과 이름 사이에, 전체가 몇 개인지까지 적는다", () => {
+test("모든 콘텐츠의 모든 결과가, 가장 긴 답을 골랐어도 안전 영역 안에 있고 얼굴이 작아지지 않는다", async () => {
+  const longest = (texts: readonly string[]) => texts.reduce((a, b) => ([...b].length > [...a].length ? b : a), "");
+  for (const item of await Promise.all(itemFiles().map(readItem))) {
+    // 이유로 뽑힐 수 있는 답 가운데 가장 긴 질문과 가장 긴 보기를 짝지은 것. 실제로는 이보다 길 수 없다.
+    const asked = item.kind === "level" || item.kind === "type" ? item.questions : [];
+    const worst = { question: longest(asked.map((question) => question.text)), choice: longest(asked.flatMap((question) => question.choices.map((choice) => choice.text))) };
+    for (const result of item.results) {
+      const card = cardSpec(item, result);
+      const cards: Record<string, CardSpec> = { "링크로 온 사람": card };
+      if (asked.length > 0) cards["가장 긴 답"] = { ...card, answer: worst };
+      if (item.kind === "exam") cards["맞힌 개수"] = { ...card, label: `${item.questions.length}문항 중 ${item.questions.length}개 맞힘` };
+      if (item.kind === "pick") cards["채점표"] = { ...card, label: `친구 답 ${item.questions.length}개 중 ${item.questions.length}개 맞힘` };
+      for (const [who, each] of Object.entries(cards)) {
+        const name = `${item.slug}/${result.key} ${who}`;
+        const layout = layoutCard(each, measure);
+        assertSafe(layout, name);
+        assert.ok(faceSize(layout) >= MIN_FACE, `${name}: 얼굴 ${faceSize(layout)}`);
+        // 자랑할 점은 어떤 경우에도 빠지지 않는다.
+        assert.ok(read(layout).includes(`${BRAG_HEADING} ${result.brag}`), name);
+      }
+    }
+  }
+});
+
+test("단계는 얼굴과 결과 이름 사이에, 전체가 몇 개인지까지 적는다. 모의고사는 등수를 적지 않는다", () => {
   const [level, exam, type] = [levelItem(), examItem(), typeItem()];
   assert.deepEqual([0, 3].map((i) => stageLabel(level, level.results[i])), ["5단계 중 1단계", "5단계 중 4단계"]);
-  assert.deepEqual([0, 4].map((i) => stageLabel(exam, exam.results[i])), ["5등급 중 5등급", "5등급 중 1등급"]);
+  assert.equal(stageLabel(exam, exam.results[4]), undefined);
   assert.equal(stageLabel(type, type.results[0]), undefined);
 
-  const { ops } = layoutCard(cardSpec(level, level.results[3]), measure);
-  const joined = ops.map((op) => (op.kind === "face" ? "[얼굴]" : op.text)).join(" ");
-  assert.equal(joined, `견본 테스트 [얼굴] 5단계 중 4단계 결과 3 3번이 나왔다 ${SITE_HOST}`);
+  assert.equal(read(layoutCard(cardSpec(level, level.results[3]), measure)), `견본 테스트 [얼굴] 5단계 중 4단계 결과 3 3번이 나왔다 [쪽지] ${BRAG_HEADING} 3번이라 좋다 ${SITE_HOST}`);
+  assert.ok(!read(layoutCard(cardSpec(exam, exam.results[4]), measure)).includes("등급"));
 });

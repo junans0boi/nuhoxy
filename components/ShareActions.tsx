@@ -46,7 +46,7 @@ export function ShareActions({
   label?: string;
   /** 저장 파일 이름(확장자 제외) */
   fileName: string;
-  /** 저장한 뒤 스토리에 링크를 거는 법을 알려 준다. */
+  /** 스토리에 링크를 거는 법을 알려 준다. 저장하기 전에도 보인다. */
   storyHint?: boolean;
 }) {
   const key = JSON.stringify(card);
@@ -54,8 +54,8 @@ export function ShareActions({
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [showImage, setShowImage] = useState(false);
-  /** 저장을 한 번 눌러 봤다. saved는 저장됐거나 내려받기가 시작됐다. */
-  const [tried, setTried] = useState<"" | "closed" | "saved">("");
+  /** 저장을 한 번 눌러 봤다. 공유 창을 그냥 닫은 것도 센다. */
+  const [tried, setTried] = useState(false);
 
   // 공유 창은 누른 직후에만 열 수 있어 이미지를 미리 만들어 둔다.
   useEffect(() => {
@@ -72,7 +72,7 @@ export function ShareActions({
   const ready = prepared?.key === key ? prepared : null;
 
   function finish() {
-    setTried("saved");
+    setTried(true);
     track("save", slug);
   }
 
@@ -93,7 +93,7 @@ export function ShareActions({
         return finish();
       } catch (error) {
         // 닫은 것은 오류가 아니다. 저장할 다른 길만 아래에 보여 준다.
-        if (isClosed(error)) return setTried((before) => before || "closed");
+        if (isClosed(error)) return setTried(true);
       }
     }
     setShowImage(true);
@@ -113,9 +113,11 @@ export function ShareActions({
           </button>
         }
       />
-      <p className="mt-2.5 text-center text-sm leading-normal text-balance text-muted empty:mt-0" aria-live="polite">
-        {storyHint && tried === "saved" && "스토리에 올릴 때는 ‘링크 복사’를 누른 다음 링크 스티커에 붙여 넣어 주세요."}
-      </p>
+      {storyHint && (
+        <p className="mt-2.5 text-center text-sm leading-normal text-balance text-muted">
+          스토리에 올릴 때는 ‘링크 복사’를 누른 다음 링크 스티커에 붙여 넣어 주세요.
+        </p>
+      )}
       {/* 인앱 브라우저는 공유 창이 성공으로 끝나도 저장되지 않을 수 있어 직접 저장할 길을 남긴다. */}
       {tried && ready && (
         <p className="text-center">

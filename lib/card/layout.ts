@@ -1,4 +1,5 @@
-/** 저장 이미지(1080×1920)의 배치. 캔버스 없이 계산해 테스트할 수 있다. 결과 화면 위쪽과 같은 그림이다. */
+/** 저장 이미지(1080×1920)의 배치. 캔버스 없이 계산해 테스트할 수 있다. 결과 화면의 색 칸과 같은 그림이다. */
+import type { Reason } from "../content/score.ts";
 import { COLORS, type ColorKey, type Face } from "../content/types.ts";
 import { BASE } from "../design/colors.ts";
 import { SITE_HOST } from "../site.ts";
@@ -12,6 +13,10 @@ export interface CardSpec {
   title: string;
   /** 결과의 한 줄 */
   say: string;
+  /** 자랑할 점. 흰 쪽지에 들어간다. */
+  brag: string;
+  /** 이 결과를 가른 내 답. 이 기기에서 한 사람에게만 있다. 자리가 모자라면 질문부터 빠진다. */
+  answer?: Reason;
   color: ColorKey;
   face: Face;
 }
@@ -22,10 +27,15 @@ export const CARD_HEIGHT = 1920;
 export const SAFE_TOP = 250;
 export const SAFE_BOTTOM = 1580;
 /** 사이트 주소 한 줄의 자리 */
-const HOST = { y: 1540, size: 48 };
-/** 나머지 글과 얼굴은 주소 위에서 끝난다. */
-const CONTENT_BOTTOM = 1460;
+const HOST = { y: 1542, size: 44 };
+/** 나머지 글과 얼굴, 쪽지는 주소 위에서 끝난다. */
+const CONTENT_BOTTOM = 1480;
 export const MAX_TEXT_WIDTH = 920;
+/** 글이 길어도 얼굴은 이보다 작아지지 않는다. 대신 쪽지의 질문, 답, 글자 크기 순으로 줄인다. */
+export const MIN_FACE = 280;
+const MAX_FACE = 480;
+/** 흰 쪽지. 테두리는 안쪽에 그리고 그림자는 오른쪽 아래로 SHADOW만큼 나온다. */
+const NOTE = { width: MAX_TEXT_WIDTH, padX: 44, padY: 32, radius: 36, border: 6, shadow: 10 };
 
 export type FontRole = "title" | "body";
 
@@ -37,6 +47,8 @@ export interface TextOp {
   y: number;
   size: number;
   font: FontRole;
+  /** 쪽지 안의 작은 글자는 옅게 쓴다. */
+  muted?: boolean;
 }
 
 /** x, y는 왼쪽 위 */
@@ -48,10 +60,34 @@ export interface FaceOp {
   size: number;
 }
 
+/** 흰 쪽지의 종이. x, y는 왼쪽 위이고 그림자는 이 크기 밖에 그린다. */
+export interface NoteOp {
+  kind: "note";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  radius: number;
+  border: number;
+  shadow: number;
+}
+
+/** 쪽지 안의 점선. x는 왼쪽 끝, y는 선의 세로 중앙 */
+export interface RuleOp {
+  kind: "rule";
+  x: number;
+  y: number;
+  width: number;
+}
+
+export type CardOp = TextOp | FaceOp | NoteOp | RuleOp;
+
 export interface CardLayout {
   background: string;
   ink: string;
-  ops: (TextOp | FaceOp)[];
+  paper: string;
+  muted: string;
+  ops: CardOp[];
 }
 
 export type Measure = (text: string, size: number, font: FontRole) => number;
@@ -112,44 +148,105 @@ export function balanceText(text: string, maxWidth: number, measure: (text: stri
   return best;
 }
 
-/** 글이 길면 얼굴이 이보다 작아진다. */
-const MAX_FACE = 640;
+export const BRAG_HEADING = "자랑할 점";
+/** 질문을 뺐을 때 답 위에 적는다. */
+export const ANSWER_HEADING = "내가 고른 답";
+
+/** 쪽지에 무엇을 얼마나 크게 넣을지. 앞에서부터 해 보고 얼굴이 MIN_FACE 이상 남는 첫 번째를 쓴다. */
+const FITS: readonly { answer: "full" | "choice" | "none"; scale: number }[] = [
+  { answer: "full", scale: 1 },
+  { answer: "choice", scale: 1 },
+  { answer: "choice", scale: 0.9 },
+  { answer: "none", scale: 1 },
+  { answer: "none", scale: 0.9 },
+  { answer: "none", scale: 0.8 },
+];
+
+interface Block {
+  lines: string[];
+  size: number;
+  font: FontRole;
+  muted: boolean;
+  /** 위 요소와의 간격 */
+  gap: number;
+  lineHeight: number;
+  height: number;
+}
+
+const heightOf = (blocks: readonly Block[]) => blocks.reduce((sum, block) => sum + block.gap + block.height, 0);
 
 export function layoutCard(spec: CardSpec, measure: Measure): CardLayout {
   const center = CARD_WIDTH / 2;
-  const text = (value: string, size: number, leading: number, font: FontRole, gap: number) => {
-    const lines = balanceText(value, MAX_TEXT_WIDTH, (line) => measure(line, size, font));
-    return { lines, size, font, gap, lineHeight: size * leading, height: lines.length * size * leading };
-  };
-  const eyebrow = text(spec.eyebrow, 48, 1.3, "body", 0);
-  // 단계나 등급은 결과 화면처럼 얼굴과 결과 이름 사이에 놓는다.
-  const label = spec.label ? [text(spec.label, 44, 1.3, "body", 32)] : [];
-  const title = text(spec.title, 136, 1.15, "title", label.length > 0 ? 12 : 40);
-  const say = text(spec.say, 62, 1.4, "body", 32);
-  const faceGap = 48;
-
   const available = CONTENT_BOTTOM - SAFE_TOP;
-  const textHeight = [eyebrow, ...label, title, say].reduce((sum, block) => sum + block.gap + block.height, faceGap);
-  const faceSize = Math.min(MAX_FACE, available - textHeight);
-  let y = SAFE_TOP + (available - textHeight - faceSize) / 2;
+  const answer = spec.answer?.choice ? spec.answer : undefined;
 
-  const ops: CardLayout["ops"] = [];
-  const place = (block: typeof eyebrow) => {
-    y += block.gap;
-    for (const line of block.lines) {
-      ops.push({ kind: "text", text: line, x: center, y: y + block.lineHeight / 2, size: block.size, font: block.font });
-      y += block.lineHeight;
-    }
+  const attempt = ({ answer: keep, scale }: (typeof FITS)[number]) => {
+    const text = (value: string, size: number, leading: number, font: FontRole, gap: number, width = MAX_TEXT_WIDTH, muted = false): Block => {
+      const scaled = Math.round(size * scale);
+      const lines = balanceText(value, width, (line) => measure(line, scaled, font));
+      return { lines, size: scaled, font, muted, gap, lineHeight: scaled * leading, height: lines.length * scaled * leading };
+    };
+    const inNote = (value: string, size: number, leading: number, gap: number, muted = false) =>
+      text(value, size, leading, "body", gap, NOTE.width - NOTE.padX * 2, muted);
+
+    const eyebrow = text(spec.eyebrow, 44, 1.3, "body", 0);
+    // 단계나 맞힌 개수는 결과 화면처럼 얼굴과 결과 이름 사이에 놓는다.
+    const label = spec.label ? [text(spec.label, 40, 1.3, "body", 20)] : [];
+    const title = text(spec.title, 116, 1.12, "title", label.length > 0 ? 8 : 20);
+    const say = text(spec.say, 50, 1.36, "body", 20);
+    const brag = [inNote(BRAG_HEADING, 30, 1.3, 0, true), inNote(spec.brag, 44, 1.36, 4)];
+    const picked =
+      answer && keep !== "none"
+        ? [
+            keep === "full" ? inNote(answer.question, 34, 1.34, 0, true) : inNote(ANSWER_HEADING, 30, 1.3, 0, true),
+            inNote(answer.choice, 44, 1.36, 4),
+          ]
+        : [];
+
+    const faceGap = 28;
+    const noteGap = 36;
+    const ruleGap = 24;
+    const noteHeight = NOTE.padY * 2 + heightOf(brag) + (picked.length > 0 ? ruleGap * 2 + heightOf(picked) : 0);
+    const rest = heightOf([eyebrow, ...label, title, say]) + faceGap + noteGap + noteHeight + NOTE.shadow;
+    const faceSize = Math.max(0, Math.min(MAX_FACE, available - rest));
+
+    const draw = (): CardOp[] => {
+      const ops: CardOp[] = [];
+      let y = SAFE_TOP + (available - rest - faceSize) / 2;
+      const place = (block: Block) => {
+        y += block.gap;
+        for (const line of block.lines) {
+          ops.push({ kind: "text", text: line, x: center, y: y + block.lineHeight / 2, size: block.size, font: block.font, ...(block.muted && { muted: true }) });
+          y += block.lineHeight;
+        }
+      };
+
+      place(eyebrow);
+      y += faceGap;
+      ops.push({ kind: "face", face: spec.face, x: center - faceSize / 2, y, size: faceSize });
+      y += faceSize;
+      label.forEach(place);
+      place(title);
+      place(say);
+      y += noteGap;
+      const { width, radius, border, shadow, padX, padY } = NOTE;
+      ops.push({ kind: "note", x: center - width / 2, y, width, height: noteHeight, radius, border, shadow });
+      y += padY;
+      brag.forEach(place);
+      if (picked.length > 0) {
+        y += ruleGap;
+        ops.push({ kind: "rule", x: center - width / 2 + padX, y, width: width - padX * 2 });
+        y += ruleGap;
+        picked.forEach(place);
+      }
+      ops.push({ kind: "text", text: SITE_HOST, x: center, ...HOST, font: "body" });
+      return ops;
+    };
+    return { faceSize, draw };
   };
 
-  place(eyebrow);
-  y += faceGap;
-  ops.push({ kind: "face", face: spec.face, x: center - faceSize / 2, y, size: faceSize });
-  y += faceSize;
-  label.forEach(place);
-  place(title);
-  place(say);
-  ops.push({ kind: "text", text: SITE_HOST, x: center, ...HOST, font: "body" });
-
-  return { background: COLORS[spec.color], ink: BASE.ink, ops };
+  // 답이 없으면 답을 줄이는 단계는 건너뛴다. 끝까지 안 맞으면 마지막 것을 쓰고 얼굴이 MIN_FACE보다 작아진다.
+  const fits = FITS.filter((fit) => (answer ? true : fit.answer === "none")).map(attempt);
+  const { draw } = fits.find((fit) => fit.faceSize >= MIN_FACE) ?? fits[fits.length - 1];
+  return { background: COLORS[spec.color], ink: BASE.ink, paper: BASE.paper, muted: BASE.muted, ops: draw() };
 }
