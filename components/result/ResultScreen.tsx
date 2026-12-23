@@ -8,10 +8,12 @@ import { ResultActions, VisitorLink } from "@/components/result/ResultActions";
 import { ResultNote } from "@/components/result/ResultNote";
 import { ResultPaper } from "@/components/result/ResultPaper";
 import { SourceMark } from "@/components/result/SourceMark";
+import { SpicyPicker } from "@/components/result/Spicy";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { COLUMN } from "@/components/ui";
 import { cardSpec, stageLabel } from "@/lib/card/spec";
+import { visibleSpicy } from "@/lib/content/publish";
 import { COLORS, type Item, type Result } from "@/lib/content/types";
 import { scoreRange } from "@/lib/play/exam";
 
@@ -48,6 +50,8 @@ export function ResultScreen({
   children?: React.ReactNode;
 }) {
   const stage = stageLabel(item, result);
+  // 매운맛이 있고 승인된 편에서만 맵기를 고른다. 다른 편의 화면은 그대로다.
+  const spicy = visibleSpicy(item, result);
   const who = {
     slug: item.slug,
     kind: item.kind,
@@ -78,6 +82,7 @@ export function ResultScreen({
           <ResultNote brag={result.brag}>
             <OwnReason {...who} />
           </ResultNote>
+          {spicy && <SpicyPicker slug={item.slug} spicy={spicy} />}
           <SourceMark />
         </div>
         <ResultPaper slug={item.slug} resultKey={result.key}>
