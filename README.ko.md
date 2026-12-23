@@ -39,7 +39,7 @@ npm run dev
 - [docs/spec.md](docs/spec.md): 무엇을 만들고 무엇을 지키는가
 - [docs/handoff.md](docs/handoff.md): 새 콘텐츠 올리는 순서
 - [CONTEXT.md](CONTEXT.md): 폴더와 용어
-- [deploy/DEPLOY.md](deploy/DEPLOY.md): 배포
+- [deploy/DEPLOY.md](deploy/DEPLOY.md): 배포(우분투 서버 한 대에 PM2, Caddy, systemd 타이머)
 - [docs/human-todo.md](docs/human-todo.md): 사람이 할 일
 
 결과는 재미로 보는 것이며 진단이 아니다. 라이선스 파일이 없으므로 글과 그림을 가져다 쓰려면 먼저 물어봐 주세요.

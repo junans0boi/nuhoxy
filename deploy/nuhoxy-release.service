@@ -1,0 +1,24 @@
+# 예약 공개: 공개 시각이 지난 콘텐츠가 있거나 홈 맨 위 고정이 바뀌었으면 다시 빌드한다.
+# nuhoxy-release.timer가 매일 켠다. 설치와 확인: DEPLOY.md의 "예약 공개".
+# 저장소를 /home/ubuntu/nuhoxy가 아닌 곳에 받았으면 WorkingDirectory와 ExecStart를 함께 고친다.
+[Unit]
+Description=nuhoxy 예약 공개
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/nuhoxy
+ExecStart=/home/ubuntu/nuhoxy/deploy/release.sh --if-due
+# node, npm, pm2가 /usr/bin에 있다. 다른 곳에 깔았으면(which node npm pm2) 그 폴더를 더한다.
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=HOME=/home/ubuntu
+# NODE_ENV=production을 두지 않는다. npm ci가 빌드에 필요한 devDependencies를 빼고 깐다.
+# 빌드가 오래 걸려도 끊지 않되, 멈춰 버리면 30분 뒤에 끝낸다. 끊겨도 다음 실행이 마저 끝낸다.
+TimeoutStartSec=30min
+# pm2 데몬(pm2 startup으로 따로 돈다)이 꺼져 있으면 release.sh의 pm2가 데몬을 새로 띄운다. 그 데몬과 앱이
+# 이 작업이 끝날 때 함께 꺼지지 않게, 끝날 때는 release.sh만 정리한다.
+KillMode=process
+# 같은 서버의 다른 서비스보다 CPU를 덜 쓴다.
+Nice=10

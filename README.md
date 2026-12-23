@@ -39,6 +39,6 @@ A production build shows only content that a person has read and approved (`revi
 - [docs/spec.md](docs/spec.md): what the site is and the promises it keeps
 - [docs/handoff.md](docs/handoff.md): how to publish a new quiz
 - [CONTEXT.md](CONTEXT.md): folders and terms
-- [deploy/DEPLOY.md](deploy/DEPLOY.md): deployment
+- [deploy/DEPLOY.md](deploy/DEPLOY.md): deployment (one Ubuntu server with PM2, Caddy and a systemd timer)
 
 The results are for fun and are not a diagnosis. There is no license file; please ask before reusing the text or artwork.

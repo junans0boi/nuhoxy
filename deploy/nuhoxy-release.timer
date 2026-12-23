@@ -1,0 +1,12 @@
+# 매일 한국 시간 18:05에 nuhoxy-release.service를 켠다. 콘텐츠의 공개 시각이 18시라서다.
+# 서버 시간대와 상관없이 한국 시간으로 돈다(systemd 255는 OnCalendar 끝에 시간대를 받는다).
+# 그 시각에 서버가 꺼져 있었으면 켜진 뒤 바로 한 번 돈다(Persistent).
+[Unit]
+Description=nuhoxy 예약 공개를 매일 18:05(한국 시간)에
+
+[Timer]
+OnCalendar=*-*-* 18:05:00 Asia/Seoul
+Persistent=true
+
+[Install]
+WantedBy=timers.target
