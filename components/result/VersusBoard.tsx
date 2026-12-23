@@ -48,7 +48,7 @@ export function VersusBoard({
           {versus.headline}
         </h2>
         {/* 글자를 키워 칸이 좁아지면 위아래로 놓인다. */}
-        <ul className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-2.5">
+        <ul className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-2.5">
           {sides.map(({ who, result }) => (
             <li key={who} className="rounded-[14px] border-2 border-ink px-2 pt-3 pb-3" style={{ backgroundColor: COLORS[result.color] }}>
               <Face face={result.face} className="sticker mx-auto w-[min(112px,28vw)]" />
