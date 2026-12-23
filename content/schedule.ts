@@ -35,12 +35,13 @@ const WEEKLY = [
   "dopamine",
   null,
   null,
+  null, // 이 주에는 first-day가 열린다(콘텐츠 파일의 publishAt)
   "bought-or-not",
 ];
 
 /** 날짜를 못 박은 편(시간대까지 적는다). 콘텐츠 파일에 publishAt이 있는 편(first-day, exam-week)은 적지 않아도 된다. */
 const FIXED = {
-  godlife: "2027-01-01T00:00:00+09:00",
+  godlife: "2026-12-31T18:00:00+09:00", // 새해 첫날에 맞춰 전날 저녁 예약 작업에서 연다
 };
 
 /** 홈 맨 위 칸에 고정하는 기간. from의 0시부터 to의 자정까지다. 그사이 새 편이 열려도 맨 위는 바뀌지 않는다. */
