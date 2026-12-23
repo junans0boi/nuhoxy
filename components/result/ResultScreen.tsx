@@ -6,6 +6,7 @@ import { ExamLabel } from "@/components/result/ExamLabel";
 import { OwnReason } from "@/components/result/OwnReason";
 import { ResultActions, VisitorLink } from "@/components/result/ResultActions";
 import { ResultNote } from "@/components/result/ResultNote";
+import { ResultPaper } from "@/components/result/ResultPaper";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { COLUMN } from "@/components/ui";
@@ -15,6 +16,12 @@ import { scoreRange } from "@/lib/play/exam";
 
 /** 색 칸의 얼굴. 쪽지까지 한 화면에 들어오게 화면 높이에도 맞춘다. */
 export const RESULT_FACE = "w-[min(200px,50vw,24dvh)]";
+
+/**
+ * 단계나 맞힌 개수. 결과 이름과 한 줄이 먼저 읽히게 그 아래에 작게 둔다.
+ * 낮게 나온 사람도 숫자보다 이름을 먼저 보게 해 캡처를 숨기지 않게 한다. 저장 이미지와 미리보기 그림도 같은 순서다.
+ */
+export const SCORE_LINE = "mt-1.5 text-[0.9375rem] leading-[1.5] font-extrabold text-balance";
 
 /**
  * 결과 화면. 위의 색 칸은 그대로 캡처해도 한 장이 되게 얼굴, 이름, 한 줄, 쪽지만 담고 버튼은 아래 흰 종이에 둔다.
@@ -29,7 +36,7 @@ export function ResultScreen({
 }: {
   item: Item;
   result: Result;
-  /** 결과 이름 위의 짧은 글. 단계와 맞힌 개수는 저절로 나오므로 그 밖의 형식만 쓴다. 예: "2027년 총운" */
+  /** 결과 이름 위의 짧은 글. 단계와 맞힌 개수는 한 줄 아래에 저절로 나오므로 그 밖의 형식만 쓴다. 예: "2027년 총운" */
   label?: string;
   /** 버튼 바로 아래에 넣는 짧은 결과. 예: 운세의 돈, 일, 연애 */
   highlights?: React.ReactNode;
@@ -53,21 +60,22 @@ export function ResultScreen({
       <main>
         <div className={`${COLUMN} pb-7 text-center`}>
           <Face face={result.face} className={`mx-auto ${RESULT_FACE} animate-pop`} />
+          {label && <p className="mt-1 font-extrabold text-balance">{label}</p>}
+          <h1 className="font-title mt-1 text-[2.25rem]">{result.title}</h1>
+          <p className="mt-1.5 text-lg leading-[1.4] font-bold text-balance">{result.say}</p>
           {who.exam ? (
             // 맞힌 개수는 브라우저에서 붙는다. 붙을 때 아래가 밀리지 않게 한 줄 자리를 잡아 둔다.
-            <p className="mt-1 min-h-[1.5em] font-extrabold text-balance">
+            <p className={`${SCORE_LINE} min-h-[1.5em]`}>
               <ExamLabel slug={who.slug} resultKey={who.resultKey} exam={who.exam} />
             </p>
           ) : (
-            (stage ?? label) && <p className="mt-1 font-extrabold text-balance">{stage ?? label}</p>
+            stage && <p className={SCORE_LINE}>{stage}</p>
           )}
-          <h1 className="font-title mt-1 text-[2.25rem]">{result.title}</h1>
-          <p className="mt-1.5 text-lg leading-[1.4] font-bold text-balance">{result.say}</p>
           <ResultNote brag={result.brag}>
             <OwnReason {...who} />
           </ResultNote>
         </div>
-        <div className="rounded-t-[26px] bg-paper pt-6 pb-12">
+        <ResultPaper slug={item.slug} resultKey={result.key}>
           <div className={COLUMN}>
             <ResultActions {...who} shareText={item.shareText} card={cardSpec(item, result)} />
             <div className="mt-5 empty:hidden">{highlights}</div>
@@ -81,7 +89,7 @@ export function ResultScreen({
             <AdSlot />
           </div>
           <MoreItems except={item.slug} />
-        </div>
+        </ResultPaper>
       </main>
       <SiteFooter />
     </div>
