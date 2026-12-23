@@ -8,6 +8,7 @@ test("콘텐츠별 합과 비율, 끝에 합계", () => {
   const table = summarize(
     [
       row("few", "start", 2),
+      row("many", "daily_visit", 30),
       row("many", "pageview", 50),
       row("many", "start", 6),
       row("many", "start", 4),
@@ -21,6 +22,7 @@ test("콘텐츠별 합과 비율, 끝에 합계", () => {
   );
   assert.deepEqual(Object.keys(table), ["many", "few", "합계"]);
   assert.deepEqual(table.many, {
+    접속자: 30,
     방문: 50,
     시작: 10,
     완료: 8,
