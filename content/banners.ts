@@ -40,7 +40,7 @@ export const BANNERS: readonly BannerEntry[] = [
     id: "suggest",
     tag: "의견 받아요",
     title: "이런 테스트\n만들어 줘",
-    sub: "해 보고 싶은 거 적어 줘. 진짜 만든다",
+    sub: "적어 주면 진짜 만든다",
     color: "green",
     faces: [
       { shape: "cloud", color: "white", eyes: "happy", mouth: "laugh", extras: ["sprout"] },
