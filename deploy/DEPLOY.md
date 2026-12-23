@@ -167,7 +167,7 @@ deploy/release.sh --back      # [해 봄: 흉내 낸 pm2로] 바로 앞 빌드�
 
 ## 백업
 
-방문 집계는 `data/metrics.db`(`.env.local`의 `DATA_DIR`을 정했으면 그 폴더)에 쌓인다. `cp`로 복사하면 최근 내용이 빠질 수 있어 아래처럼 한다. [맥에서 해 봄, 서버에서는 안 해 봄]
+방문 집계와 의견은 `data/metrics.db`(`.env.local`의 `DATA_DIR`을 정했으면 그 폴더)에 쌓인다. `cp`로 복사하면 최근 내용이 빠질 수 있어 아래처럼 한다. [맥에서 해 봄, 서버에서는 안 해 봄]
 
 ```bash
 command -v sqlite3 || sudo apt install sqlite3
@@ -209,4 +209,20 @@ PM2 기록은 `~/.pm2/logs`에 쌓이기만 한다. 같은 서버의 다른 앱�
 
 ```bash
 npm run stats      # [해 봄] 최근 14일 날짜별 접속자, 최근 7일과 전체를 콘텐츠별로
+```
+
+## 의견 보기
+
+방문자가 `/feedback`에서 남긴 의견은 같은 `data/metrics.db`의 `feedback` 표에 쌓인다(종류, 테스트, 글, 한국 시각만. IP와 이름은 없다).
+
+```bash
+cd ~/nuhoxy && npm run feedback                        # 최근 50개(최근 것부터)와 종류별 개수
+cd ~/nuhoxy && npm run feedback -- --since 2026-12-20  # 그날(한국 날짜)부터만
+```
+
+지워 달라는 메일이 오면 날짜와 글의 일부로 찾아 지운다. 되돌릴 수 없으니 먼저 위 "백업"을 뜬다.
+
+```bash
+sqlite3 ~/nuhoxy/data/metrics.db "SELECT id, created_at, substr(body, 1, 40) FROM feedback WHERE created_at LIKE '2026-12-23%'"
+sqlite3 ~/nuhoxy/data/metrics.db "DELETE FROM feedback WHERE id = <번호>"
 ```

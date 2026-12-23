@@ -106,7 +106,7 @@ export function ResultScreen({
           <MoreItems except={item.slug} />
         </ResultPaper>
       </main>
-      <SiteFooter />
+      <SiteFooter feedbackFrom={item.slug} />
     </div>
   );
 }

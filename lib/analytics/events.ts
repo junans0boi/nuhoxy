@@ -36,7 +36,7 @@ export interface Hit {
 }
 
 export const SLUG = /^[a-z][a-z0-9-]{0,31}$/;
-const PAGES = ["saved", "about", "privacy", "terms", "contact"];
+const PAGES = ["saved", "about", "privacy", "terms", "contact", "feedback"];
 
 /** 주소에서 콘텐츠 이름만 남긴다. */
 export function slugFromPath(pathname: string): string {
