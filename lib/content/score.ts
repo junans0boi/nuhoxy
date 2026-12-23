@@ -48,19 +48,38 @@ export function levelReason(item: LevelScoring, answers: Answers): Reason {
   return reasonAt(item.questions, answers, pulls.indexOf(Math.max(...pulls)));
 }
 
+const typeScores = (item: TypeScoring, answers: Answers): number[] =>
+  item.results.map(({ key }) => item.questions.reduce((sum, { choices }, i) => sum + (choices[answers[i]]?.weights[key] ?? 0), 0));
+
 /** 가중치 합이 가장 큰 결과. 같으면 results에서 앞에 있는 것 */
 export function typeResult(item: TypeScoring, answers: Answers): string {
-  const scores = item.results.map(({ key }) =>
-    item.questions.reduce((sum, { choices }, i) => sum + (choices[answers[i]]?.weights[key] ?? 0), 0),
-  );
+  const scores = typeScores(item, answers);
   return item.results[scores.indexOf(Math.max(...scores))].key;
 }
 
-/** 나온 결과에 가장 큰 가중치를 준 답 */
+/**
+ * 나온 결과를 가장 뚜렷하게 가른 답. 고른 보기가 이 결과에 준 점수에서, 다른 결과들 가운데 이 결과를 가장 바짝 쫓은
+ * 결과(2등)에 준 점수를 뺀 차가 가장 큰 문항이다. 같으면 그 보기가 다른 결과 누구에게든 준 가장 큰 점수를 뺀 차로,
+ * 그래도 같으면 뒤쪽 문항으로 정한다. 같은 답이면 늘 같은 문항이다.
+ */
 export function typeReason(item: TypeScoring, answers: Answers): Reason {
-  const key = typeResult(item, answers);
-  const pulls = item.questions.map(({ choices }, i) => choices[answers[i]]?.weights[key] ?? 0);
-  return reasonAt(item.questions, answers, pulls.indexOf(Math.max(...pulls)));
+  const scores = typeScores(item, answers);
+  const winner = scores.indexOf(Math.max(...scores));
+  const key = item.results[winner].key;
+  const others = item.results.filter((_, i) => i !== winner).map((result) => result.key);
+  const runnerUp = Math.max(...scores.filter((_, i) => i !== winner));
+  const chasers = others.filter((other) => scores[item.results.findIndex((result) => result.key === other)] === runnerUp);
+  const margins = item.questions.map(({ choices }, i) => {
+    const weights = choices[answers[i]]?.weights ?? {};
+    const mine = weights[key] ?? 0;
+    return [mine - Math.max(...chasers.map((other) => weights[other] ?? 0)), mine - Math.max(0, ...others.map((other) => weights[other] ?? 0))];
+  });
+  let best = 0;
+  margins.forEach(([first, second], i) => {
+    const [x, y] = margins[best];
+    if (first > x || (first === x && second >= y)) best = i;
+  });
+  return reasonAt(item.questions, answers, best);
 }
 
 /** 맞힌 개수 */
@@ -69,10 +88,6 @@ export const examScore = ({ questions }: Pick<ExamScoring, "questions">, answers
 
 /** 맞힌 개수가 속한 등급 */
 export const examResult = (item: ExamScoring, answers: Answers): string => stageFor(item.results, examScore(item, answers)).key;
-
-/** 등급 숫자. results는 낮은 점수부터 놓여 있고, 시험 등급은 1이 가장 높다. */
-export const examGrade = (results: readonly { key: string }[], key: string): number =>
-  results.length - results.findIndex((result) => result.key === key);
 
 function reasonAt(
   questions: readonly { text: string; choices: readonly { text: string }[] }[],
