@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Schedule } from "../lib/content/publish.ts";
+import { nextUp, whenLabel } from "../lib/home/next.ts";
+
+const at = (value: string) => Date.parse(value);
+
+const PLAN: Schedule = {
+  firstDay: "2026-12-23",
+  first: ["a"],
+  weekly: ["b", "c"],
+  fixed: { d: "2026-12-31T18:00:00+09:00" },
+  pins: [],
+};
+
+const item = (slug: string, review?: string, publishAt?: string) => ({ slug, review, publishAt });
+
+test("승인된 편 가운데 가장 먼저 열리는 것", () => {
+  const items = [item("a", "x"), item("b", "x"), item("c", "x"), item("d", "x")];
+  assert.equal(nextUp(items, at("2026-12-24T00:00:00+09:00"), PLAN)?.item.slug, "b");
+  assert.equal(nextUp(items, at("2026-12-30T18:00:00+09:00"), PLAN)?.item.slug, "d");
+  assert.equal(nextUp(items, at("2027-01-07T00:00:00+09:00"), PLAN), undefined);
+});
+
+test("승인 전인 편은 예고하지 않는다", () => {
+  const items = [item("b"), item("d", "x")];
+  assert.equal(nextUp(items, at("2026-12-24T00:00:00+09:00"), PLAN)?.item.slug, "d");
+});
+
+test("publishAt이 있으면 그 시각", () => {
+  const items = [item("b", "x"), item("e", "x", "2026-12-25T09:30:00+09:00")];
+  const next = nextUp(items, at("2026-12-24T00:00:00+09:00"), PLAN);
+  assert.equal(next?.item.slug, "e");
+  assert.equal(whenLabel(next!.time), "12월 25일(금) 오전 9시 30분");
+});
+
+test("때를 한국 시간으로 적는다", () => {
+  assert.equal(whenLabel(at("2026-12-30T18:00:00+09:00")), "12월 30일(수) 저녁 6시");
+  assert.equal(whenLabel(at("2027-01-06T00:00:00+09:00")), "1월 6일(수) 0시");
+  assert.equal(whenLabel(at("2027-01-06T14:00:00+09:00")), "1월 6일(수) 오후 2시");
+  assert.equal(whenLabel(at("2027-01-06T12:00:00+09:00")), "1월 6일(수) 낮 12시");
+});

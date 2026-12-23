@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Face } from "@/components/Face";
+import { COLORS } from "@/lib/content/types";
 import { SITE_NAME } from "@/lib/site";
 
 /**
@@ -8,7 +10,11 @@ import { SITE_NAME } from "@/lib/site";
 export function SiteHeader({ children }: { children?: React.ReactNode }) {
   return (
     <header className="flex min-h-14 items-center justify-between gap-4 px-[18px] py-1 lg:min-h-[72px] lg:px-10">
-      <Link href="/" className="font-title inline-flex min-h-11 flex-none items-center text-[1.625rem] lg:text-[2rem]">
+      <Link href="/" className="font-title inline-flex min-h-11 flex-none items-center gap-2 text-[1.625rem] lg:text-[2rem]">
+        {/* 로고: 탭 아이콘과 같은 보라 바탕의 곁눈질하는 유령 */}
+        <span aria-hidden="true" className="grid size-8 place-items-center rounded-[9px] lg:size-10" style={{ background: COLORS.purple }}>
+          <Face face={{ shape: "ghost", color: "sky", eyes: "side", mouth: "smirk" }} className="w-[88%] translate-y-[6%]" />
+        </span>
         {SITE_NAME}
       </Link>
       <div className="min-w-0 text-right leading-tight font-bold">

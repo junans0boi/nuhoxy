@@ -4,6 +4,7 @@
  */
 import { itemModules } from "@/content/modules";
 import { kindOf } from "@/kinds/registry";
+import { nextUp, type NextUp } from "../home/next.ts";
 import { collectItems } from "./collect.ts";
 import { isPreview, visibleItems } from "./publish.ts";
 import type { Item } from "./types.ts";
@@ -18,5 +19,9 @@ export function getItems(): readonly Item[] {
   items ??= visibleItems(collectItems(itemModules), Date.now(), isPreview()).filter((item) => kindOf(item) !== undefined);
   return items;
 }
+
+/** 홈의 "다음 편" 예고: 승인됐지만 아직 열리지 않은 편 가운데 가장 먼저 열리는 것. 화면이 있는 형식만. */
+export const getNextUp = (): NextUp<Item> | undefined =>
+  nextUp(collectItems(itemModules).filter((item) => kindOf(item) !== undefined), Date.now());
 
 export const getItem = (slug: string): Item | undefined => getItems().find((item) => item.slug === slug);

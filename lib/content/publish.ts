@@ -27,7 +27,7 @@ export interface Schedule {
 const ISO_WITH_ZONE = /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$/;
 const DATE = /^\d{4}-\d\d-\d\d$/;
 
-const HOUR = 60 * 60 * 1000;
+export const HOUR = 60 * 60 * 1000;
 export const DAY = 24 * HOUR;
 /** 주 1편을 여는 시각(한국 시간) */
 const WEEKLY_HOUR = 18;

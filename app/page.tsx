@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Face } from "@/components/Face";
 import { ItemBoard } from "@/components/ItemBoard";
+import { NextUp } from "@/components/NextUp";
 import { SiteFrame } from "@/components/SiteFrame";
 import { VisitorCount } from "@/components/VisitorCount";
 import { COLUMN } from "@/components/ui";
@@ -25,6 +26,7 @@ export default function HomePage() {
           <p className="mt-3 leading-[1.7]">첫 테스트가 곧 여기에 올라와요.</p>
         </div>
       )}
+      <NextUp />
       <VisitorCount />
     </SiteFrame>
   );
