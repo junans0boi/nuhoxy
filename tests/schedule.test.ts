@@ -4,7 +4,7 @@ import { SCHEDULE } from "../content/schedule.ts";
 import { checkSchedule } from "../lib/content/check.ts";
 import { itemFiles, readItem } from "../lib/content/files.ts";
 import { isPublished, publishTime, visibleItems, type Schedule } from "../lib/content/publish.ts";
-import { homeBoard, homeOrder, pinnedSlug, touchingPairs } from "../lib/home/board.ts";
+import { homeBoard, homeOrder, pinnedSlug, timeBadges, touchingPairs } from "../lib/home/board.ts";
 
 const at = (value: string) => Date.parse(value);
 
@@ -211,4 +211,40 @@ test("운영 홈: 날짜마다 화면에 놓이는 순서. 고정은 1번째, �
       if (Math.max(a, b) >= fixed) assert.notEqual(placed[a].color, placed[b].color, `${day}: ${placed[a].slug}, ${placed[b].slug}`);
     }
   }
+});
+
+test("홈 딱지: 새로 나옴은 공개하고 7일 안, 첫 공개일에 함께 연 편과 아직 안 열린 편에는 없다", () => {
+  const badges = (slug: string, when: string, item: { slug: string; publishAt?: string } = { slug }) =>
+    timeBadges(item, at(when), PLAN).map((badge) => badge.text);
+  // kid는 2027-01-04 18시에 연다.
+  assert.deepEqual(badges("kid", "2027-01-04T17:59:59+09:00"), [], "열리기 전");
+  assert.deepEqual(badges("kid", "2027-01-04T18:00:00+09:00"), ["새로 나옴"]);
+  assert.deepEqual(badges("kid", "2027-01-11T17:59:59.999+09:00"), ["새로 나옴"], "7일 되기 직전");
+  assert.deepEqual(badges("kid", "2027-01-11T18:00:00+09:00"), [], "꼭 7일");
+  assert.deepEqual(badges("first-day", "2027-02-23T09:00:00+09:00", { slug: "first-day", publishAt: "2027-02-22T18:00:00+09:00" }), ["새로 나옴"]);
+  assert.deepEqual(badges("meme", "2026-12-28T00:00:00+09:00"), [], "첫 묶음은 모두 같은 날 열려 새것이 아니다");
+  assert.deepEqual(badges("anytime", "2026-12-28T00:00:00+09:00"), [], "공개 시각이 없는 편");
+});
+
+test("홈 딱지: 맨 위 고정 기간에는 고정이 끝나는 날을 적는다", () => {
+  const badges = (slug: string, when: string) => timeBadges({ slug }, at(when), PLAN);
+  assert.deepEqual(badges("fortune", "2026-12-28T00:00:00+09:00"), [{ kind: "season", text: "1월 10일까지" }]);
+  assert.deepEqual(badges("fortune", "2027-01-10T23:59:59.999+09:00"), [{ kind: "season", text: "1월 10일까지" }]);
+  assert.deepEqual(badges("fortune", "2027-01-11T00:00:00+09:00"), [], "고정이 끝나면");
+  assert.deepEqual(badges("fortune", "2027-02-05T00:00:00+09:00"), [{ kind: "season", text: "2월 9일까지" }], "두 번째 기간");
+  assert.deepEqual(badges("meme", "2027-01-01T00:00:00+09:00"), [], "고정이 아닌 편");
+  // 고정 기간 안에 새로 연 편은 두 딱지를 같이 단다.
+  const both = { ...PLAN, pins: [{ slug: "kid", from: "2027-01-04", to: "2027-01-31" }] };
+  assert.deepEqual(
+    timeBadges({ slug: "kid" }, at("2027-01-05T00:00:00+09:00"), both).map((badge) => badge.text),
+    ["1월 31일까지", "새로 나옴"],
+  );
+  // 고정 기간이어도 아직 안 열렸으면 붙이지 않는다.
+  assert.deepEqual(timeBadges({ slug: "kid" }, at("2027-01-04T09:00:00+09:00"), both), []);
+});
+
+test("운영 순서의 고정 딱지는 content/schedule.ts의 기간에서 나온다", () => {
+  const [first] = SCHEDULE.pins;
+  const [, month, day] = first.to.split("-").map(Number);
+  assert.deepEqual(timeBadges({ slug: first.slug }, at(`${first.from}T12:00:00+09:00`))[0], { kind: "season", text: `${month}월 ${day}일까지` });
 });

@@ -53,10 +53,16 @@ export async function renderCard(spec: CardSpec): Promise<HTMLCanvasElement> {
     if (op.kind === "face") {
       context.drawImage(await loadImage(faceDataUrl(op.face, op.size)), op.x, op.y, op.size, op.size);
     } else if (op.kind === "note") {
-      // 그림자를 먼저 깔고, 그 위에 테두리 두른 흰 종이를 놓는다.
-      context.fillStyle = ink;
-      roundedPath(context, op.x + op.shadow, op.y + op.shadow, op.width, op.height, op.radius);
+      // 바닥 그림자를 드리운 흰 칼선을 먼저 깔고, 그 위에 테두리 두른 흰 종이를 놓는다. 결과 화면의 sticker-box와 같은 모양이다.
+      context.save();
+      context.shadowColor = `${ink}38`; // 잉크의 22%
+      context.shadowBlur = 18;
+      context.shadowOffsetY = 14;
+      context.fillStyle = paper;
+      roundedPath(context, op.x - op.cut, op.y - op.cut, op.width + op.cut * 2, op.height + op.cut * 2, op.radius + op.cut);
       context.fill();
+      context.restore();
+      context.fillStyle = ink;
       roundedPath(context, op.x, op.y, op.width, op.height, op.radius);
       context.fill();
       context.fillStyle = paper;

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Face } from "@/components/Face";
 import { getItems } from "@/lib/content/registry";
 import { COLORS, type Item } from "@/lib/content/types";
-import { boardSizes, homeBoard, homeOrder, spreadColors, type TileSize } from "@/lib/home/board";
+import { boardSizes, homeBoard, homeOrder, spreadColors, type TileSize, timeBadges } from "@/lib/home/board";
 
 const SPAN: Record<TileSize, string> = {
   one: "",
@@ -20,7 +20,28 @@ const FACE: Record<TileSize, string> = {
 };
 
 /** 형식에서 정해지는 딱지. 콘텐츠 파일에 따로 적지 않는다. */
-const BADGE: Partial<Record<Item["kind"], string>> = { pick: "친구랑" };
+const KIND_BADGE: Partial<Record<Item["kind"], string>> = { pick: "친구랑" };
+
+/** 흰 칼선을 두른 스티커 딱지. 읽는 글이라 ±3° 안에서만 기운다. */
+const BADGE = "block rounded-full border-[2.5px] border-ink px-2.5 text-[0.8125rem] leading-[1.45] font-extrabold sticker-box [--cut:3px]";
+const BADGE_TILT = ["-rotate-3", "rotate-2", "-rotate-1"];
+
+/** 칸의 딱지들. 맨 위 고정의 끝나는 날은 잉크 바탕, 나머지는 흰 바탕이다. 칸의 색과 관계없이 읽힌다. */
+function Badges({ item }: { item: Item }) {
+  const kind = KIND_BADGE[item.kind];
+  const badges = [...timeBadges(item), ...(kind ? [{ kind: "kind", text: kind }] : [])];
+  if (badges.length === 0) return null;
+  return (
+    // 제목 앞에 있어 "1월 10일까지, 제목"처럼 읽힌다.
+    <span className="mb-2 flex flex-wrap gap-x-2 gap-y-1.5 pt-0.5 pl-0.5">
+      {badges.map(({ kind, text }, i) => (
+        <span key={text} className={`${BADGE} ${BADGE_TILT[i % BADGE_TILT.length]} ${kind === "season" ? "bg-ink text-paper" : "bg-paper text-ink"}`}>
+          {text}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 /** 색 칸 하나. 얼굴이 칸 아래에서 내다본다. */
 function Tile({ item, size, lead }: { item: Item; size: TileSize; lead: boolean }) {
@@ -32,12 +53,7 @@ function Tile({ item, size, lead }: { item: Item; size: TileSize; lead: boolean 
         style={{ backgroundColor: COLORS[item.color] }}
       >
         <span>
-          {/* 칸의 색과 관계없이 읽히게 잉크 바탕에 흰 글자다. 제목 앞에 있어 "친구랑, 제목"으로 읽힌다. */}
-          {BADGE[item.kind] && (
-            <span className="bg-ink text-paper mb-1.5 block w-fit rounded-full px-2.5 py-0.5 text-[0.8125rem] leading-[1.5] font-bold">
-              {BADGE[item.kind]}
-            </span>
-          )}
+          <Badges item={item} />
           <span className={`font-title block ${lead ? "text-[2rem] lg:text-[3rem]" : "text-2xl lg:text-[1.75rem]"}`}>{item.title}</span>
           <span className={`mt-1 block leading-[1.4] font-bold text-balance ${lead ? "lg:text-lg" : "text-[0.9375rem]"}`}>
             {item.tagline}

@@ -37,8 +37,11 @@ export const MAX_TEXT_WIDTH = 920;
  */
 export const MIN_FACE = 280;
 const MAX_FACE = 480;
-/** 흰 쪽지. 테두리는 안쪽에 그리고 그림자는 오른쪽 아래로 SHADOW만큼 나온다. */
-const NOTE = { width: MAX_TEXT_WIDTH, padX: 44, padY: 32, radius: 36, border: 6, shadow: 10 };
+/**
+ * 흰 쪽지. 결과 화면의 쪽지처럼 흰 칼선을 두른 스티커다. 테두리는 안쪽에 그리고, 칼선은 사방으로 cut만큼 나온다.
+ * shadow는 쪽지 아래로 비워 두는 자리다. 흐린 바닥 그림자는 그보다 조금 더 내려가 주소 위 빈자리에서 사라진다.
+ */
+const NOTE = { width: MAX_TEXT_WIDTH, padX: 44, padY: 32, radius: 36, border: 6, cut: 10, shadow: 12 };
 
 export type FontRole = "title" | "body";
 
@@ -63,7 +66,7 @@ export interface FaceOp {
   size: number;
 }
 
-/** 흰 쪽지의 종이. x, y는 왼쪽 위이고 그림자는 이 크기 밖에 그린다. */
+/** 흰 쪽지의 종이. x, y는 왼쪽 위이고 칼선과 그림자는 이 크기 밖에 그린다. */
 export interface NoteOp {
   kind: "note";
   x: number;
@@ -72,6 +75,9 @@ export interface NoteOp {
   height: number;
   radius: number;
   border: number;
+  /** 사방으로 두르는 흰 칼선의 너비 */
+  cut: number;
+  /** 아래로 비워 두는 바닥 그림자의 자리(칼선 포함) */
   shadow: number;
 }
 
@@ -232,8 +238,8 @@ export function layoutCard(spec: CardSpec, measure: Measure): CardLayout {
       place(say);
       label.forEach(place);
       y += noteGap;
-      const { width, radius, border, shadow, padX, padY } = NOTE;
-      ops.push({ kind: "note", x: center - width / 2, y, width, height: noteHeight, radius, border, shadow });
+      const { width, radius, border, cut, shadow, padX, padY } = NOTE;
+      ops.push({ kind: "note", x: center - width / 2, y, width, height: noteHeight, radius, border, cut, shadow });
       y += padY;
       brag.forEach(place);
       if (picked.length > 0) {
