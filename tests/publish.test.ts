@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isPreview, isPublished, visibleItems } from "../lib/content/publish.ts";
+import { isPreview, isPublished, spicyVisible, visibleItems, visibleSpicy } from "../lib/content/publish.ts";
 
 const at = (value: string) => Date.parse(value);
 const JAN_9 = "2027-01-09T00:00:00+09:00";
@@ -36,4 +36,18 @@ test("목록은 공개된 것만, 새것부터. 미리보기는 전부", () => {
   const slugs = (preview: boolean) => visibleItems(items, at("2027-01-10T00:00:00+09:00"), preview).map((item) => item.slug);
   assert.deepEqual(slugs(false), ["new", "old"]);
   assert.deepEqual(slugs(true), ["later", "new", "draft", "old"]);
+});
+
+test("매운맛은 spicyReview로만 열린다. 편의 review로는 열리지 않는다", () => {
+  const spicy = { lines: ["하나", "둘", "셋"] as [string, string, string], defense: "괜찮다" };
+  const approved = { review: "2026-12-23", spicyReview: "2026-12-24" };
+  const draft = { review: "2026-12-23", spicyReview: undefined };
+  assert.equal(spicyVisible(approved, false), true);
+  assert.equal(spicyVisible(draft, false), false, "이미 공개된 편이어도 매운맛 승인 전");
+  assert.equal(spicyVisible(draft, true), true, "미리보기");
+  assert.equal(spicyVisible(draft, isPreview({ NODE_ENV: "production" })), false, "운영 빌드");
+  assert.equal(spicyVisible(draft, isPreview({ NODE_ENV: "production", CONTENT_PREVIEW: "1" })), true, "CONTENT_PREVIEW=1");
+  assert.equal(visibleSpicy(approved, { spicy }, false), spicy);
+  assert.equal(visibleSpicy(draft, { spicy }, false), undefined);
+  assert.equal(visibleSpicy(approved, {}, true), undefined, "매운맛이 없는 결과");
 });

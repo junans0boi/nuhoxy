@@ -33,6 +33,20 @@ export interface Face {
   extras?: FaceExtra[];
 }
 
+/**
+ * 매운맛. 한 번 더 누른 사람에게만 보이고, 고르면 저장 그림에도 찍힌다(docs/spec.md 5절).
+ * 자기 행동만 구체적인 장면과 장난 숫자로 때리고, 변호 한 줄로 감싼다.
+ */
+export interface Spicy {
+  /**
+   * 들키는 줄 셋. 줄마다 32자 안쪽(저장 그림의 쪽지에서 두 줄).
+   * 1인칭이거나 주어 없이 쓴다. "너 혹시"는 화면 머리말에만 두고 줄 안에는 넣지 않는다.
+   */
+  lines: [string, string, string];
+  /** 바로 뒤에 붙는 변호 한 줄. 40자 안쪽 */
+  defense: string;
+}
+
 export interface Result {
   /** 주소에 쓴다. 소문자·숫자·하이픈. 공개한 뒤에는 바꾸지 않는다. */
   key: string;
@@ -47,6 +61,8 @@ export interface Result {
   /** 결과 화면 바탕 */
   color: ColorKey;
   face: Face;
+  /** 매운맛. 한 편 안에서 모든 결과에 있거나 모두 없어야 한다. 보이는 때는 Base.spicyReview가 정한다. */
+  spicy?: Spicy;
 }
 
 interface Base {
@@ -66,6 +82,11 @@ interface Base {
   publishAt?: string;
   /** 사람이 읽고 승인한 날짜(YYYY-MM-DD). 없으면 운영 목록에 나오지 않는다. 초안은 비워 둔다. */
   review?: string;
+  /**
+   * 사람이 매운맛을 읽고 승인한 날짜(YYYY-MM-DD). review와 따로 받는다. 이미 승인된 편에 새로 쓴 매운맛이
+   * 승인 없이 나가지 않게 하려는 것이다. 없으면 운영 빌드에서 매운맛이 보이지 않는다. 초안은 비워 둔다.
+   */
+  spicyReview?: string;
 }
 
 export interface LevelItem extends Base {

@@ -120,6 +120,14 @@ export default {
       ],
       color: "sky",
       face: { shape: "cloud", color: "white", eyes: "happy", mouth: "laugh" },
+      spicy: {
+        lines: [
+          "단톡방이 싸우는 중에 “저녁 뭐 먹어?”를 올렸다.",
+          "“아무거나”래서 진짜 아무거나 시켰다. 아무도 안 먹었다.",
+          "다들 조용해진 순간에 혼자 “근데 배고프다” 했다.",
+        ],
+        defense: "숨은 뜻을 몰라서, 누구 말도 나쁘게 듣지 않는다.",
+      },
     },
     {
       min: 11,
@@ -134,6 +142,14 @@ export default {
       ],
       color: "orange",
       face: { shape: "egg", color: "sky", eyes: "wide", mouth: "oh", extras: ["sweat"] },
+      spicy: {
+        lines: [
+          "“헐 그런 뜻이었어?”를 올해 23번 보냈다.",
+          "선생님 농담을 쉬는 시간에 알아듣고 혼자 웃었다.",
+          "친구 새 신발을 일주일 뒤에 알아봤다. 이미 흙투성이였다.",
+        ],
+        defense: "늦게 알아도 끝내 알아채고, 모른 척 넘기지 않는다.",
+      },
     },
     {
       min: 14,
@@ -148,6 +164,14 @@ export default {
       ],
       color: "green",
       face: { shape: "bread", color: "pink", eyes: "side", mouth: "smirk" },
+      spicy: {
+        lines: [
+          "“삭제된 메시지입니다” 뜨기 전에 이미 다 읽었다.",
+          "못 본 척 휴대폰을 봤는데, 화면이 꺼져 있었다.",
+          "모르는 척 올해 312번. 놀라는 연기는 이제 수준급이다.",
+        ],
+        defense: "다 보고도 입을 닫는 건 친구 편을 드는 방법이다.",
+      },
     },
     {
       min: 17,
@@ -162,6 +186,14 @@ export default {
       ],
       color: "yellow",
       face: { shape: "block", color: "blue", eyes: "glare", mouth: "flat", extras: ["glasses"] },
+      spicy: {
+        lines: [
+          "친구들 답장 평균 시간을 분 단위로 안다.",
+          "“ㅇㅋ.”를 캡처해 친구한테 “이거 화난 거임?” 물었다.",
+          "보낸 마침표가 차가워 보일까 봐 “ㅎㅎ”를 덧붙였다.",
+        ],
+        defense: "그렇게 들여다보니까 진짜 힘든 날의 친구를 놓치지 않는다.",
+      },
     },
     {
       min: 20,
@@ -176,6 +208,14 @@ export default {
       ],
       color: "purple",
       face: { shape: "ghost", color: "green", eyes: "wide", mouth: "smile", extras: ["sprout"] },
+      spicy: {
+        lines: [
+          "남 접시는 다 기억하는데 내가 뭘 먹었는지는 모른다.",
+          "단체 사진 37장, 나온 건 0장. 다 직접 찍었으니까.",
+          "모임 끝나고 집에 오면 말 한마디 없이 40분 누워 있다.",
+        ],
+        defense: "오늘은 남 말고 내 접시부터 채워도 된다.",
+      },
     },
   ],
 } satisfies Item;

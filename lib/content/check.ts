@@ -35,6 +35,44 @@ const SUSPECT: [RegExp, string][] = [
   [/·/, "가운뎃점"],
 ];
 
+/**
+ * 매운맛 길이. 저장 그림의 흰 쪽지(글자 44px, 안쪽 너비 832px)에서 두 줄 안에 들어가는 길이다.
+ * 쪽지에 넣는 brag가 45자인데, 매운맛은 줄 셋과 변호가 한 장에 함께 들어가야 해서 더 짧게 잡았다.
+ */
+export const SPICY_LIMIT = { line: 32, defense: 40 } as const;
+
+/**
+ * 매운맛에 쓰지 않는 말. 비하어, 진단처럼 읽히는 말, 외모와 몸, 술과 연애 수위.
+ * 매운맛은 자기 행동만 때리므로 사람을 판정하는 말이 들어갈 자리가 없다. 띄어쓰기를 빼고 찾는다.
+ * 매운맛의 줄과 변호에만 적용한다(다른 글에는 BANNED와 SUSPECT가 있다).
+ */
+export const SPICY_BANNED: readonly string[] = [
+  // 비하어
+  "찐따", "병신", "븅신", "등신", "또라이", "돌아이", "저능", "멍청", "한심", "노답", "루저", "패배자",
+  "쓰레기", "왕따", "은따", "아싸", "관종", "애자", "금쪽이", "고자", "호구", "찌질",
+  // 진단처럼 읽히는 말
+  "발달", "장애", "정신병", "정신과", "정신연령", "우울증", "조울", "공황", "강박", "분노조절", "조현",
+  "자폐", "ADHD", "사이코", "소시오", "멘헤라", "번아웃", "중독", "증후군", "진단", "치료", "환자",
+  "미친", "미쳤",
+  // 외모와 몸
+  "못생", "잘생", "뚱뚱", "살찐", "살쪘", "뱃살", "몸무게", "다이어트", "키작", "대머리", "탈모",
+  "여드름", "얼평", "외모",
+  // 술, 연애 수위
+  "술자리", "소주", "맥주", "취해", "취했", "숙취", "만취", "키스", "스킨십", "섹시", "야한",
+];
+
+/**
+ * 매운맛은 1인칭이거나 주어 없이 쓴다. 저장 그림이 퍼지면 2인칭은 받는 사람을 겨누는 말로 읽힌다.
+ * "너 혹시"는 화면의 머리말에만 쓰고 줄 안에는 넣지 않는다.
+ */
+const SECOND_PERSON = /너 ?혹시|(^|[\s“‘])(너|넌|너는|너도|너랑|너한테|네가|니가)(?=[\s,.?!”’]|$)/;
+
+/** 매운맛 글에 들어간 SPICY_BANNED 낱말 */
+export function spicyBannedIn(text: string): string[] {
+  const compact = text.normalize("NFC").replace(/\s+/g, "").toLowerCase();
+  return SPICY_BANNED.filter((word) => compact.includes(word.toLowerCase()));
+}
+
 // analytics의 slug 규칙과 같다.
 const SLUG = /^[a-z][a-z0-9-]{0,31}$/;
 const KEY = /^[a-z0-9][a-z0-9-]{0,31}$/;
@@ -114,8 +152,40 @@ export function checkItem(item: Item): Report {
     if (paragraphs.indexOf(text) !== i) errors.push(`읽을거리에 같은 문단이 두 번 있습니다: "${text.slice(0, 20)}…"`);
   }
 
+  // 매운맛. 편 안에서 모두 있거나 모두 없고, 승인은 spicyReview로 따로 받는다.
+  const spicy = results.filter((result) => result.spicy !== undefined);
+  if (spicy.length > 0 && spicy.length < results.length) {
+    const without = results.filter((result) => result.spicy === undefined).map((result) => result.key);
+    errors.push(`매운맛이 결과 일부에만 있습니다(없는 결과: ${without.join(", ")})`);
+  }
+  if (item.spicyReview !== undefined) {
+    need(isDate(item.spicyReview), `spicyReview는 YYYY-MM-DD 날짜여야 합니다: "${item.spicyReview}"`);
+    need(spicy.length > 0, "매운맛이 없는데 spicyReview가 있습니다");
+  } else if (spicy.length > 0) {
+    warnings.push("spicyReview가 없어 운영에서 매운맛이 보이지 않습니다");
+  }
+  const spicyTexts: string[] = [];
+  for (const result of results) {
+    if (!result.spicy) continue;
+    const name = `결과 ${result.key}의 매운맛`;
+    const { lines, defense } = result.spicy;
+    need(Array.isArray(lines) && lines.length === 3, `${name} 줄이 ${lines?.length ?? 0}개입니다(3개여야 합니다)`);
+    (lines ?? []).forEach((line, i) => short(line, `${name} ${i + 1}번째 줄`, SPICY_LIMIT.line));
+    short(defense, `${name} 변호`, SPICY_LIMIT.defense);
+    for (const text of [...(lines ?? []), defense]) {
+      if (typeof text !== "string") continue;
+      for (const word of spicyBannedIn(text)) errors.push(`${name}에 쓰지 않는 말("${word}"): "${text}"`);
+      if (SECOND_PERSON.test(text)) errors.push(`${name}은 1인칭이나 주어 없이 씁니다("너"로 겨누지 않기): "${text}"`);
+      if (text === result.say || text === result.brag) errors.push(`${name}이 say나 brag와 같습니다: "${text}"`);
+      spicyTexts.push(text);
+    }
+  }
+  for (const [i, text] of spicyTexts.entries()) {
+    if (spicyTexts.indexOf(text) !== i) errors.push(`매운맛에 같은 줄이 두 번 있습니다: "${text}"`);
+  }
+
   // 금칙어. source는 화면에 나오지 않는 주소라 뺀다.
-  for (const text of texts({ ...item, slug: "", publishAt: "", review: "" })) {
+  for (const text of texts({ ...item, slug: "", publishAt: "", review: "", spicyReview: "" })) {
     for (const [pattern, reason] of BANNED) need(!pattern.test(text), `쓰지 않는 말(${reason}): "${text}"`);
     for (const [pattern, reason] of SUSPECT) if (pattern.test(text)) warnings.push(`${reason}: "${text}"`);
   }

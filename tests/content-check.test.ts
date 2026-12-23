@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkItem, levelShares, textLength, typeShares } from "../lib/content/check.ts";
+import { checkItem, levelShares, SPICY_BANNED, SPICY_LIMIT, spicyBannedIn, textLength, typeShares } from "../lib/content/check.ts";
 import { collectItems } from "../lib/content/collect.ts";
-import type { Item } from "../lib/content/types.ts";
+import type { Item, Spicy } from "../lib/content/types.ts";
 import { examItem, fortuneItem, levelItem, pickItem, typeItem } from "./fixtures.ts";
 
 /** 견본을 한 군데 고친 뒤 나온 오류 */
@@ -125,4 +125,69 @@ test("파일 이름과 slug가 다르거나 default가 없으면 이름을 알�
   assert.throws(() => collectItems({ "./items/other.ts": levelItem() }), /other\.ts.*sample/);
   assert.throws(() => collectItems({ "./items/empty.ts": undefined }), /empty\.ts.*export default/);
   assert.throws(() => collectItems({}), /하나도 찾지 못했습니다/);
+});
+
+const spicy = (i: number): Spicy => ({
+  lines: [`${i}번 장면 하나`, `${i}번 장면 둘`, `${i}번 장면 셋`],
+  defense: `${i}번이라 괜찮다`,
+});
+/** 모든 결과에 매운맛이 있고 승인된 견본 */
+const spicyItem = () => {
+  const item = levelItem();
+  item.results.forEach((result, i) => (result.spicy = spicy(i)));
+  item.spicyReview = "2026-12-23";
+  return item;
+};
+
+test("매운맛: 모든 결과에 있으면 통과, 일부에만 있으면 없는 결과를 알려 준다", () => {
+  assert.deepEqual(checkItem(spicyItem()).errors, []);
+  assert.deepEqual(checkItem(spicyItem()).warnings, []);
+  assertOnly(errorsAfter(spicyItem(), (item) => delete item.results[3].spicy), /일부에만.*r3/);
+});
+
+test("매운맛: 승인 날짜는 따로 받고, 없으면 경고, 매운맛 없이 있으면 오류", () => {
+  const draft = spicyItem();
+  delete draft.spicyReview;
+  assert.deepEqual(checkItem(draft).errors, []);
+  assert.match(checkItem(draft).warnings.join(), /spicyReview가 없어/);
+  assertOnly(errorsAfter(spicyItem(), (item) => (item.spicyReview = "2026-13-01")), /spicyReview는 YYYY-MM-DD/);
+  assertOnly(errorsAfter(levelItem(), (item) => (item.spicyReview = "2026-12-23")), /매운맛이 없는데/);
+});
+
+test("매운맛: 줄은 셋, 길이는 저장 그림의 두 줄 안쪽", () => {
+  assert.deepEqual(SPICY_LIMIT, { line: 32, defense: 40 });
+  const long = (length: number) => "가".repeat(length);
+  assert.deepEqual(errorsAfter(spicyItem(), (item) => (item.results[0].spicy!.lines[0] = long(32))), []);
+  assertOnly(errorsAfter(spicyItem(), (item) => (item.results[0].spicy!.lines[0] = long(33))), /r0의 매운맛 1번째 줄.*33자.*32자/);
+  assertOnly(errorsAfter(spicyItem(), (item) => (item.results[1].spicy!.defense = long(41))), /r1의 매운맛 변호.*41자.*40자/);
+  assertOnly(errorsAfter(spicyItem(), (item) => (item.results[2].spicy!.lines[1] = " ")), /r2의 매운맛 2번째 줄.*비었습니다/);
+  const two = errorsAfter(spicyItem(), (item) => (item.results[0].spicy!.lines as string[]).pop());
+  assert.ok(two.some((error) => /r0의 매운맛 줄이 2개/.test(error)), two.join("\n"));
+});
+
+test("매운맛: 같은 줄을 두 번 쓰거나 say를 그대로 옮기면 오류", () => {
+  assertOnly(errorsAfter(spicyItem(), (item) => (item.results[1].spicy!.lines[0] = item.results[0].spicy!.lines[0])), /같은 줄이 두 번/);
+  assertOnly(errorsAfter(spicyItem(), (item) => (item.results[0].spicy!.lines[2] = item.results[0].say)), /say나 brag와 같습니다/);
+});
+
+test("매운맛 금지 낱말: 목록은 이 낱말들을 늘 포함하고, 띄어 써도 잡는다", () => {
+  const required = ["찐따", "발달", "장애", "정신병", "우울증", "ADHD", "사이코", "멘헤라", "관종", "못생", "뚱뚱"];
+  for (const word of required) assert.ok(SPICY_BANNED.includes(word), word);
+  for (const word of SPICY_BANNED) {
+    const errors = errorsAfter(spicyItem(), (item) => (item.results[0].spicy!.lines[0] = `어제 ${word} 얘기를 했다`));
+    assert.ok(errors.some((error) => error.includes(`("${word}")`)), `${word}: ${errors.join(" / ")}`);
+  }
+  assert.deepEqual(spicyBannedIn("못 생긴 척"), ["못생"]);
+  assert.deepEqual(spicyBannedIn("adhd"), ["ADHD"]);
+  assert.deepEqual(spicyBannedIn("속으로 보낸 답장 1,204통"), []);
+});
+
+test("매운맛은 1인칭이나 주어 없이 쓴다. 받는 사람을 겨누는 2인칭은 오류", () => {
+  for (const line of ["너 혹시 답장 안 하지?", "너혹시 그거지", "네가 걸었으면서", "9가 너", "넌 늘 그렇다"]) {
+    assertOnly(errorsAfter(spicyItem(), (item) => (item.results[0].spicy!.lines[1] = line)), /1인칭/);
+  }
+  assertOnly(errorsAfter(spicyItem(), (item) => (item.results[0].spicy!.defense = "너는 괜찮다")), /1인칭.*너는 괜찮다/);
+  for (const line of ["같은 질문이 네 번째 왔다", "대화방 말풍선 9 대 1. 9가 나다", "너구리 라면을 샀다"]) {
+    assert.deepEqual(errorsAfter(spicyItem(), (item) => (item.results[0].spicy!.lines[1] = line)), [], line);
+  }
 });

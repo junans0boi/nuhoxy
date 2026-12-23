@@ -3,7 +3,7 @@
  * 한 편이 언제 열리는지는 publishTime 하나가 정한다. 목록, 주소, sitemap, 홈 순서, 검사가 모두 이것을 쓴다.
  */
 import { SCHEDULE } from "../../content/schedule.ts";
-import type { Item } from "./types.ts";
+import type { Item, Result, Spicy } from "./types.ts";
 
 type Env = Record<string, string | undefined>;
 type Timed = Pick<Item, "slug" | "publishAt">;
@@ -102,4 +102,21 @@ export function visibleItems<T extends Publishable>(
       const [x, y] = [publishTime(a, schedule) ?? 0, publishTime(b, schedule) ?? 0];
       return x === y ? a.slug.localeCompare(b.slug) : y > x ? 1 : -1;
     });
+}
+
+/**
+ * 매운맛을 보여도 되는가. 편의 공개(review)와 따로, spicyReview로만 정한다.
+ * 이미 공개된 편에 새로 쓴 매운맛이 승인 없이 나가지 않게 하려는 것이다. 미리보기에서는 승인 전에도 보인다.
+ */
+export function spicyVisible(item: Pick<Item, "spicyReview">, preview: boolean = isPreview()): boolean {
+  return preview || Boolean(item.spicyReview);
+}
+
+/** 이 결과에서 보여 줄 매운맛. 없거나 아직 보이면 안 되면 undefined */
+export function visibleSpicy(
+  item: Pick<Item, "spicyReview">,
+  result: Pick<Result, "spicy">,
+  preview: boolean = isPreview(),
+): Spicy | undefined {
+  return result.spicy && spicyVisible(item, preview) ? result.spicy : undefined;
 }
