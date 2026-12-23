@@ -185,18 +185,15 @@ test("운영 홈: 날짜마다 화면에 놓이는 순서. 고정은 1번째, �
   /** 그날 예약 작업(18:05)이 빌드한 홈에 칸이 놓이는 순서 */
   const board = (day: string) => {
     const now = at(`${day}T18:05:00+09:00`);
-    return homeBoard(items.filter((item) => publishTime(item)! <= now), now);
+    return homeBoard(items.filter((item) => isPublished(item, now)), now);
   };
   const slugs = (day: string) => board(day).items.map((item) => item.slug);
 
-  // meme-2026과 read-ignore가 같은 노랑이라 read-ignore가 3번째에서 5번째로 간다.
-  assert.deepEqual(slugs("2026-12-23"), ["fortune-2027", "meme-2026", "pick-me", "groupchat", "read-ignore", "noonchi", "homebody"]);
-  assert.deepEqual(slugs("2026-12-31"), ["fortune-2027", "godlife", "kid-2000s", "meme-2026", "pick-me", "groupchat", "read-ignore", "noonchi", "homebody"]);
-  // 고정이 풀린 날. order-for-me와 kid-2000s가 같은 주황이라 kid-2000s가 맞닿지 않는 첫 자리(6번째)로 간다.
-  assert.deepEqual(slugs("2027-01-11"), [
-    ...["order-for-me", "godlife", "fortune-2027", "meme-2026", "pick-me", "kid-2000s"],
-    ...["read-ignore", "groupchat", "noonchi", "homebody"],
-  ]);
+  // 승인된 편은 날짜 없이 함께 열린다. 같은 색이 맞닿지 않게 뒤의 편이 밀린다.
+  const now = ["fortune-2027", "meme-2026", "pick-me", "groupchat", "read-ignore", "noonchi", "kid-2000s", "order-for-me", "homebody", "godlife"];
+  assert.deepEqual(slugs("2026-12-23"), now);
+  // 운세 고정이 풀린 뒤에도 순서는 같다(모두 같은 때 열렸으므로).
+  assert.deepEqual(slugs("2027-01-11"), now);
 
   // 편이 열리거나 고정이 바뀌는 모든 날
   const days = [...new Set(items.map((item) => publishTime(item)!).filter(Number.isFinite))].map((time) => new Date(time + 9 * 3600_000).toISOString().slice(0, 10));

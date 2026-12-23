@@ -13,7 +13,6 @@ export default {
   shareText: "지금 이 링크 누르면 너도 시험기간 맞음",
   color: "orange",
   face: { shape: "egg", color: "sky", eyes: "sleepy", mouth: "wavy", extras: ["coffee", "band"] },
-  publishAt: "2027-04-05T18:00:00+09:00",
   questions: [
     {
       text: "시험 일주일 전. 책을 폈는데 첫 줄부터 모르는 말이다",

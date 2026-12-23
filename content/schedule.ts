@@ -24,29 +24,28 @@ import type { Schedule } from "../lib/content/publish.ts";
 export const FIRST_DAY = "2026-12-23";
 
 /**
- * 첫 공개일 0시에 함께 여는 편. 같은 때 열린 편끼리는 적은 순서대로 놓되, 맞닿은 칸이 같은 색이면
- * 뒤의 편이 맞닿지 않는 자리로 밀린다(lib/home/board.ts의 homeBoard). 맨 위 고정과 가장 최근 편의 자리는 움직이지 않는다.
- * 예: 첫 공개일에는 meme-2026과 read-ignore가 같은 노랑이라 read-ignore가 5번째에 놓인다. 실제 순서는 tests/schedule.test.ts에 있다.
+ * 2026-12-23부터는 날짜를 두지 않는다: 승인(review)된 편은 다음 배포에서 바로 열린다.
+ * 여기 적힌 편은 첫 공개일 0시로 치고, 적히지 않은 편은 "바로 공개"다. 같은 때 열린 편끼리는 적은 순서대로 놓되,
+ * 맞닿은 칸이 같은 색이면 뒤의 편이 맞닿지 않는 자리로 밀린다(lib/home/board.ts의 homeBoard). 실제 순서는 tests/schedule.test.ts에 있다.
  */
-const FIRST_BATCH = ["fortune-2027", "meme-2026", "read-ignore", "pick-me", "groupchat", "noonchi", "homebody"];
-
-/** 그 뒤 주 1편. 첫 줄이 첫 공개일 + 7일, 다음 줄이 + 14일 … 매번 18시에 연다. null은 쉬는 주 */
-const WEEKLY = [
+const FIRST_BATCH = [
+  "fortune-2027",
+  "meme-2026",
+  "read-ignore",
+  "pick-me",
+  "groupchat",
+  "noonchi",
+  "homebody",
   "kid-2000s",
+  "godlife",
   "order-for-me",
-  "procrastinate",
-  null, // 새 편 자리
-  "dopamine",
-  null,
-  null,
-  null, // 이 주에는 first-day가 열린다(콘텐츠 파일의 publishAt)
-  "bought-or-not",
 ];
 
-/** 날짜를 못 박은 편(시간대까지 적는다). 콘텐츠 파일에 publishAt이 있는 편(first-day, exam-week)은 적지 않아도 된다. */
-const FIXED = {
-  godlife: "2026-12-31T18:00:00+09:00", // 새해 첫날에 맞춰 전날 저녁 예약 작업에서 연다
-};
+/** 주 1편 순서. 지금은 쓰지 않는다(위 설명). 다시 쓰려면 첫 줄이 첫 공개일 + 7일, 다음 줄이 + 14일 … 매번 18시. null은 쉬는 주 */
+const WEEKLY: (string | null)[] = [];
+
+/** 날짜를 못 박은 편(시간대까지 적는다). 지금은 쓰지 않는다. */
+const FIXED: Record<string, string> = {};
 
 /** 홈 맨 위 칸에 고정하는 기간. from의 0시부터 to의 자정까지다. 그사이 새 편이 열려도 맨 위는 바뀌지 않는다. */
 const PINS = [

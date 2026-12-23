@@ -13,7 +13,6 @@ export default {
   shareText: "나 처음 봤을 때랑 지금이랑 얼마나 다른지 봐",
   color: "sky",
   face: { shape: "bread", color: "pink", eyes: "wide", mouth: "wavy", extras: ["sprout", "sweat"] },
-  publishAt: "2027-02-22T18:00:00+09:00",
   questions: [
     {
       text: "새 학기 첫 수업. 도착해 보니 문이 닫혀 있다",
