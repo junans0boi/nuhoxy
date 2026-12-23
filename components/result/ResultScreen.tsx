@@ -8,12 +8,14 @@ import { ResultActions, VisitorLink } from "@/components/result/ResultActions";
 import { ResultNote } from "@/components/result/ResultNote";
 import { ResultPaper } from "@/components/result/ResultPaper";
 import { SourceMark } from "@/components/result/SourceMark";
+import { VersusBoard } from "@/components/result/VersusBoard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { COLUMN } from "@/components/ui";
 import { cardSpec, stageLabel } from "@/lib/card/spec";
 import { COLORS, type Item, type Result } from "@/lib/content/types";
 import { scoreRange } from "@/lib/play/exam";
+import { canVersus, versusResults } from "@/lib/play/versus";
 
 /**
  * 색 칸의 얼굴. 쪽지까지 한 화면에 들어오게 화면 높이에도 맞춘다.
@@ -62,6 +64,9 @@ export function ResultScreen({
         </Link>
       </SiteHeader>
       <main>
+        {canVersus(item.kind) && (
+          <VersusBoard slug={item.slug} kind={item.kind} resultKey={result.key} eyebrow={item.title} results={versusResults(item)} />
+        )}
         <div className={`${COLUMN} pb-7 text-center`}>
           <Face face={result.face} className={`mx-auto ${RESULT_FACE} animate-pop`} />
           {label && <p className="mt-1 font-extrabold text-balance">{label}</p>}

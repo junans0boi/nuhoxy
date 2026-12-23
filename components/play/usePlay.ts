@@ -14,6 +14,7 @@ import {
   saveOutcome,
   subscribe,
 } from "@/lib/play/store";
+import { readVersus } from "@/lib/play/versus";
 
 /** 고른 답을 검게 보여 준 뒤 다음 문항으로 넘어가기까지(ms) */
 const SELECT_DELAY = 180;
@@ -168,7 +169,11 @@ export function usePlay({
       window.scrollTo(0, 0);
       return;
     }
-    if (readOutcome(slug) === null) track("complete", slug);
+    if (readOutcome(slug) === null) {
+      track("complete", slug);
+      // 친구의 대결 링크로 와서 끝냈다. 결과 화면 맨 위에 두 결과가 한 장으로 나온다.
+      if (readVersus(slug) !== null) track("vs_complete", slug);
+    }
     const outcome = finish(all);
     saveOutcome(slug, outcome);
     setLeaving(true);
