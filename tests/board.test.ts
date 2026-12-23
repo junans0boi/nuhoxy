@@ -57,6 +57,11 @@ test("같은 색이 맞닿지 않게 하되 순서는 꼭 필요한 만큼만 �
   assert.equal(new Set(spread).size, 8, "빠지거나 겹치는 것이 없다");
   for (const [a, b] of touchingPairs(boardSizes(8))) assert.notEqual(spread[a].color, spread[b].color);
 
+  // 앞의 두 칸을 고정하면 같은 색이어도 그 자리에 두고, 뒤의 칸만 옮긴다.
+  const kept = spreadColors(colors("orange orange green purple yellow pink sky red"), boardSizes(8), 2);
+  assert.deepEqual(kept.map((item) => item.id).slice(0, 2), [0, 1]);
+  for (const [a, b] of touchingPairs(boardSizes(8))) if (Math.max(a, b) >= 2) assert.notEqual(kept[a].color, kept[b].color);
+
   // 8가지 색이 두 번 넘게 돌아와도 5~20개 모두 풀린다.
   const palette = "red red orange orange sky purple purple green green yellow yellow pink blue";
   for (let count = 5; count <= 20; count++) {
