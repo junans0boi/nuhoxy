@@ -180,6 +180,15 @@ test("운영 순서 파일: 오류가 없고 모든 콘텐츠의 공개 시각�
   assert.equal(homeBoard(items.filter((item) => publishTime(item)! <= firstDay), firstDay).items[0].slug, pinnedSlug(firstDay) ?? SCHEDULE.first[0]);
 });
 
+test("운영 순서 파일: 새 편 넷은 12월 30일부터 매주 수요일 18시에 열린다", () => {
+  assert.equal(publishTime({ slug: "crime-record" }), at("2026-12-30T18:00:00+09:00"));
+  assert.equal(publishTime({ slug: "phone-age" }), at("2027-01-06T18:00:00+09:00"));
+  assert.equal(publishTime({ slug: "crush-tell" }), at("2027-01-13T18:00:00+09:00"));
+  assert.equal(publishTime({ slug: "ex-files" }), at("2027-01-20T18:00:00+09:00"));
+  // 승인 전에는 날짜가 지나도 열리지 않는다.
+  assert.equal(isPublished({ slug: "crime-record" }, at("2027-02-01T00:00:00+09:00")), false);
+});
+
 test("운영 홈: 날짜마다 화면에 놓이는 순서. 고정은 1번째, 가장 최근 편은 그다음에 있고 나머지만 색 때문에 움직인다", async () => {
   const items = await Promise.all(itemFiles().map(readItem));
   /** 그날 예약 작업(18:05)이 빌드한 홈에 칸이 놓이는 순서 */
@@ -195,8 +204,11 @@ test("운영 홈: 날짜마다 화면에 놓이는 순서. 고정은 1번째, �
     ...["godlife", "bought-or-not", "order-for-me", "procrastinate", "first-day", "exam-week", "dopamine"],
   ];
   assert.deepEqual(slugs("2026-12-23"), now);
-  // 운세 고정이 풀린 뒤에도 순서는 같다(모두 같은 때 열렸으므로).
-  assert.deepEqual(slugs("2027-01-11"), now);
+  // 새 편은 주마다 수요일 18시에 열린다. 고정 기간에는 운세 다음에 가장 최근 편이 온다.
+  assert.deepEqual(slugs("2026-12-30").slice(0, 4), ["fortune-2027", "crime-record", "meme-2026", "read-ignore"]);
+  // 고정이 풀리면 가장 최근 편부터.
+  assert.deepEqual(slugs("2027-01-11").slice(0, 5), ["phone-age", "crime-record", "meme-2026", "read-ignore", "fortune-2027"]);
+  assert.deepEqual(slugs("2027-01-20").slice(0, 3), ["ex-files", "crush-tell", "phone-age"]);
 
   // 편이 열리거나 고정이 바뀌는 모든 날
   const days = [...new Set(items.map((item) => publishTime(item)!).filter(Number.isFinite))].map((time) => new Date(time + 9 * 3600_000).toISOString().slice(0, 10));
