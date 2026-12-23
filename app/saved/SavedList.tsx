@@ -1,25 +1,62 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Face } from "@/components/Face";
 import { buttonClass, COLUMN, TEXT_BUTTON } from "@/components/ui";
 import { COLORS, type Result } from "@/lib/content/types";
 import { showMine } from "@/lib/fortune/lines";
-import { clearSaved, lookUp, parseSaved, readSaved, removeSaved, restoreSaved, subscribeSaved } from "@/lib/play/saved";
+import { clearSaved, lookUp, parseSaved, readSaved, removeSaved, restoreSaved, type SavedResult, subscribeSaved } from "@/lib/play/saved";
 import { fitScore, type ScoreRange, scoreLabel } from "@/lib/play/exam";
+import { encodeSavedLink, importSavedLink, type Known } from "@/lib/play/saved-link";
 import { canKeep } from "@/lib/play/storage";
+import { copyText } from "@/lib/share/clipboard";
 
 /** 콘텐츠 slug → 제목과 결과(key → 보여 줄 칸). pick은 친구 맞히기, exam은 모의고사 등급의 점수 범위 */
 export type Catalog = Record<string, { title: string; pick?: boolean; results: Record<string, Pick<Result, "title" | "color" | "face"> & { exam?: ScoreRange }> }>;
 
 const formatDate = (date: string) => date.split("-").map(Number).join(". ");
 
+/** 보관함 링크를 열었을 때 알리는 말 */
+function importMessage(result: { found: number; added: number } | null): string {
+  if (!result || result.found === 0) return "링크에서 가져올 결과를 찾지 못했어요.";
+  return result.added > 0 ? `${result.added}개를 가져왔어요.` : "이미 다 있어요.";
+}
+
+/** 링크를 열자마자 # 뒤를 지워 새로고침하거나 주소를 옮겨 적어도 다시 들어오지 않게 한다. */
+function takeLink(known: Known): string | null {
+  const text = window.location.hash.slice(1);
+  if (!text) return null;
+  const result = importSavedLink(text, known);
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  return importMessage(result);
+}
+
 export function SavedList({ catalog }: { catalog: Catalog }) {
   // 서버와 첫 그림에서는 undefined다. 비어 있다고 잘못 보여 주지 않게 아무것도 그리지 않는다.
   const raw = useSyncExternalStore<string | null | undefined>(subscribeSaved, readSaved, () => undefined);
   const [undo, setUndo] = useState<{ message: string; before: string | null; after: string | null } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+
+  // 다른 브라우저에서 복사한 보관함 링크로 들어왔으면 합친다. 이 화면에서 링크를 또 열 때도.
+  useEffect(() => {
+    const known: Known = (slug, key) => {
+      const item = lookUp(catalog, slug);
+      const result = item && lookUp(item.results, key);
+      return result && { pick: item.pick, range: result.exam };
+    };
+    const take = () => {
+      const message = takeLink(known);
+      if (message) {
+        setUndo(null);
+        setNotice(message);
+      }
+    };
+    take();
+    window.addEventListener("hashchange", take);
+    return () => window.removeEventListener("hashchange", take);
+  }, [catalog]);
 
   // 사라진 콘텐츠나 결과는 조용히 빠진다.
   const entries = parseSaved(raw ?? null).flatMap((entry) => {
@@ -34,6 +71,7 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
   function remove(message: string, action: () => void) {
     const before = readSaved();
     action();
+    setNotice(null);
     setUndo({ message, before, after: readSaved() });
   }
 
@@ -62,7 +100,7 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
         <>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
             <p className="leading-[1.5] text-muted">
-              {canKeep() ? "이 기기에만 남아 있어요." : "저장이 막힌 브라우저라 창을 닫으면 사라져요."}
+              {canKeep() ? "이 브라우저에만 남아 있어요." : "저장이 막힌 브라우저라 창을 닫으면 사라져요."}
             </p>
             <button type="button" onClick={() => remove("모두 지웠어요.", clearSaved)} className={`${TEXT_BUTTON} flex-none`}>
               모두 지우기
@@ -106,11 +144,24 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
               </li>
             ))}
           </ul>
+          <CopySavedLink entries={entries} raw={raw ?? null} />
         </>
       )}
 
       {/* 되돌린 뒤나 다른 곳에서 목록이 바뀐 뒤에는 옛 목록으로 덮지 않는다. */}
       <div role="status" className="sticky bottom-4 mt-4">
+        {notice && !undo && (
+          <div className="flex items-center justify-between gap-3 rounded-[18px] bg-ink py-1.5 pr-3 pl-[18px] text-paper">
+            <p className="font-bold">{notice}</p>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              className="min-h-11 flex-none px-2 font-extrabold underline underline-offset-4 focus-visible:outline-paper focus-visible:-outline-offset-4"
+            >
+              닫기
+            </button>
+          </div>
+        )}
         {undo && undo.after === raw && (
           <div className="flex items-center justify-between gap-3 rounded-[18px] bg-ink py-1.5 pr-3 pl-[18px] text-paper">
             <p className="font-bold">{undo.message}</p>
@@ -132,3 +183,43 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
     </div>
   );
 }
+
+/** 보이는 목록 전체를 담은 링크를 복사한다. 복사가 막힌 브라우저는 주소를 보여 주고 직접 고르게 한다. */
+function CopySavedLink({ entries, raw }: { entries: readonly SavedResult[]; raw: string | null }) {
+  // 복사한 뒤 목록이 바뀌면 앞의 안내를 거둔다.
+  const [copied, setCopied] = useState<{ raw: string | null; url: string; manual: boolean } | null>(null);
+  const shown = copied?.raw === raw ? copied : null;
+
+  async function copy() {
+    const url = new URL(`/saved#${encodeSavedLink(entries)}`, window.location.origin).href;
+    setCopied({ raw, url, manual: !(await copyText(url)) });
+  }
+
+  return (
+    <div className="mt-6">
+      <button type="button" onClick={copy} className={buttonClass("soft")}>
+        내 보관함 링크 복사
+      </button>
+      <p className="mt-2.5 text-center text-sm leading-normal text-balance text-muted">
+        카톡 나와의 채팅에 보내 두면 다른 브라우저에서도 이어서 볼 수 있어요.
+      </p>
+      {/* 비어 있어도 접근성 트리에 있어야 글이 들어올 때 읽힌다. */}
+      <p aria-live="polite" className="mt-2.5 text-center leading-[1.45] font-bold text-balance empty:mt-0">
+        {shown && (shown.manual ? "아래 주소를 길게 눌러 복사해 주세요." : "복사했어요. 나와의 채팅에 붙여 넣어 주세요.")}
+      </p>
+      {shown?.manual && (
+        <input
+          readOnly
+          aria-label="내 보관함 링크"
+          value={shown.url}
+          ref={selectAll}
+          onFocus={(event) => event.target.select()}
+          className="mt-2 min-h-12 w-full rounded-[14px] border border-muted bg-paper px-3.5 text-base text-ink"
+        />
+      )}
+    </div>
+  );
+}
+
+/** 렌더 때마다 새로 만들지 않아 칸이 처음 나타날 때 한 번만 불린다. */
+const selectAll = (input: HTMLInputElement | null) => input?.select();

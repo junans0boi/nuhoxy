@@ -56,6 +56,9 @@ export const addSaved = (result: Omit<SavedResult, "date">, now?: Date): void =>
 
 export const removeSaved = (kept: Kept): void => write("localStorage", KEY, JSON.stringify(without(kept)));
 
+/** 목록을 통째로 바꾼다. 보관함 링크를 합칠 때 쓴다. */
+export const replaceSaved = (list: readonly SavedResult[]): void => write("localStorage", KEY, JSON.stringify(list));
+
 export const clearSaved = (): void => write("localStorage", KEY, null);
 
 /** 지우기 전의 값(readSaved)으로 되돌린다. */
