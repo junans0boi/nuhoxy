@@ -3,6 +3,7 @@ import type { Item } from "../../lib/content/types.ts";
 export default {
   kind: "level",
   slug: "homebody",
+  review: "2026-12-23",
   title: "집콕력 테스트",
   tagline: "약속이 취소된 순간, 입꼬리는 어디에 있었나",
   about: [

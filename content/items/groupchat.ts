@@ -3,6 +3,7 @@ import type { TypeItem } from "../../lib/content/types.ts";
 export default {
   kind: "type",
   slug: "groupchat",
+  review: "2026-12-23",
   title: "단톡방 유형 테스트",
   tagline: "말 많은 애, 안 보이는 애, 방 잘못 찾은 애",
   about: [

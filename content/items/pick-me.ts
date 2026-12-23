@@ -3,6 +3,7 @@ import type { Item } from "../../lib/content/types";
 export default {
   kind: "pick",
   slug: "pick-me",
+  review: "2026-12-23",
   title: "나를 맞혀 봐",
   tagline: "둘 중 하나 5번, 친구가 내 답을 맞힌다",
   about: [

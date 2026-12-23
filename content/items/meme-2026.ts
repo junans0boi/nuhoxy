@@ -3,6 +3,7 @@ import type { Item } from "../../lib/content/types";
 export default {
   kind: "exam",
   slug: "meme-2026",
+  review: "2026-12-23",
   title: "2026 밈 모의고사",
   tagline: "2026년 인터넷에 얼마나 살았는지 15문항으로 확인",
   about: [

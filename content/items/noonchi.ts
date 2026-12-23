@@ -3,6 +3,7 @@ import type { Item } from "../../lib/content/types.ts";
 export default {
   kind: "level",
   slug: "noonchi",
+  review: "2026-12-23",
   title: "눈치력 테스트",
   tagline: "“넵.”의 마침표에서 뭔가를 느꼈다면",
   about: [

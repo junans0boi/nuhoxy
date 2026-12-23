@@ -3,6 +3,7 @@ import type { TypeItem } from "../../lib/content/types.ts";
 export default {
   kind: "type",
   slug: "read-ignore",
+  review: "2026-12-23",
   title: "읽씹 유형 테스트",
   tagline: "읽고 답 안 한 데는 다 사정이 있다",
   about: [

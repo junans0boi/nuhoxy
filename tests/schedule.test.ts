@@ -190,8 +190,8 @@ test("운영 홈: 날짜마다 화면에 놓이는 순서. 고정은 1번째, �
   const slugs = (day: string) => board(day).items.map((item) => item.slug);
 
   // meme-2026과 read-ignore가 같은 노랑이라 read-ignore가 3번째에서 5번째로 간다.
-  assert.deepEqual(slugs("2026-12-28"), ["fortune-2027", "meme-2026", "pick-me", "groupchat", "read-ignore", "noonchi", "homebody"]);
-  assert.deepEqual(slugs("2027-01-04"), ["fortune-2027", "kid-2000s", "godlife", "meme-2026", "pick-me", "groupchat", "read-ignore", "noonchi", "homebody"]);
+  assert.deepEqual(slugs("2026-12-23"), ["fortune-2027", "meme-2026", "pick-me", "groupchat", "read-ignore", "noonchi", "homebody"]);
+  assert.deepEqual(slugs("2026-12-31"), ["fortune-2027", "godlife", "kid-2000s", "meme-2026", "pick-me", "groupchat", "read-ignore", "noonchi", "homebody"]);
   // 고정이 풀린 날. order-for-me와 kid-2000s가 같은 주황이라 kid-2000s가 맞닿지 않는 첫 자리(6번째)로 간다.
   assert.deepEqual(slugs("2027-01-11"), [
     ...["order-for-me", "godlife", "fortune-2027", "meme-2026", "pick-me", "kid-2000s"],

@@ -21,12 +21,12 @@
 import type { Schedule } from "../lib/content/publish.ts";
 
 /** 첫 공개일(YYYY-MM-DD) */
-export const FIRST_DAY = "2026-12-28";
+export const FIRST_DAY = "2026-12-23";
 
 /**
  * 첫 공개일 0시에 함께 여는 편. 같은 때 열린 편끼리는 적은 순서대로 놓되, 맞닿은 칸이 같은 색이면
  * 뒤의 편이 맞닿지 않는 자리로 밀린다(lib/home/board.ts의 homeBoard). 맨 위 고정과 가장 최근 편의 자리는 움직이지 않는다.
- * 예: 12-28에는 meme-2026과 read-ignore가 같은 노랑이라 read-ignore가 5번째에 놓인다. 실제 순서는 tests/schedule.test.ts에 있다.
+ * 예: 첫 공개일에는 meme-2026과 read-ignore가 같은 노랑이라 read-ignore가 5번째에 놓인다. 실제 순서는 tests/schedule.test.ts에 있다.
  */
 const FIRST_BATCH = ["fortune-2027", "meme-2026", "read-ignore", "pick-me", "groupchat", "noonchi", "homebody"];
 

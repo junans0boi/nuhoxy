@@ -3,6 +3,7 @@ import type { Item } from "../../lib/content/types";
 export default {
   kind: "fortune",
   slug: "fortune-2027",
+  review: "2026-12-23",
   title: "2027 신년운세",
   tagline: "용하진 않지만 눈치는 빠른 새해 운세",
   about: [
