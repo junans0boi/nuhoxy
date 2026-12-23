@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { summarize } from "../lib/analytics/summary.ts";
+import { summarize, summarizeSpicy } from "../lib/analytics/summary.ts";
 
 const row = (slug: string, event: string, count: number) => ({ slug, event, count });
 
@@ -39,4 +39,35 @@ test("콘텐츠별 합과 비율, 끝에 합계", () => {
   });
   assert.equal(table.few["저장+공유÷완료"], "-");
   assert.equal(table["합계"]["시작"], 12);
+});
+
+test("매운맛 칸: 연 콘텐츠만, 매운맛을 고른 채 한 저장·공유와 나머지", () => {
+  const rows = [
+    row("hot", "complete", 20),
+    row("hot", "spicy_open", 10),
+    row("hot", "save", 5),
+    row("hot", "spicy_save", 3),
+    row("hot", "share", 4),
+    row("hot", "spicy_share", 1),
+    row("warm", "complete", 4),
+    row("warm", "spicy_open", 12),
+    row("mild", "complete", 9),
+    row("mild", "save", 2),
+  ];
+  const table = summarizeSpicy(rows, ({ slug }) => slug);
+  assert.deepEqual(Object.keys(table), ["warm", "hot", "합계"]);
+  assert.deepEqual(table.hot, {
+    완료: 20,
+    "매운맛 연": 10,
+    "매운맛 저장": 3,
+    "매운맛 공유": 1,
+    "순한맛 저장+공유": 5,
+    "매운맛 연÷완료": "50%",
+    "매운맛 저장+공유÷연": "40%",
+  });
+  // 합계는 매운맛을 연 콘텐츠끼리만 더한다.
+  assert.equal(table["합계"]["완료"], 24);
+  assert.deepEqual(summarizeSpicy([row("mild", "complete", 9)], ({ slug }) => slug), {});
+  // 매운맛 이벤트는 위 표에 칸을 늘리지 않는다.
+  assert.ok(!Object.keys(summarize(rows, ({ slug }) => slug).hot).some((name) => name.includes("매운맛")));
 });
