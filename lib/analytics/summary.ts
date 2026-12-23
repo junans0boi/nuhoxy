@@ -9,6 +9,7 @@ interface Count {
 
 const COLUMNS: Record<EventName, string> = {
   daily_visit: "접속자",
+  return_visit: "다시 온",
   pageview: "방문",
   start: "시작",
   complete: "완료",
@@ -26,6 +27,7 @@ function line(rows: readonly Count[]): Record<string, string | number> {
   const counts = Object.fromEntries(Object.entries(COLUMNS).map(([event, name]) => [name, sum(event as EventName)]));
   return {
     ...counts,
+    "다시 온÷접속자": percent(sum("return_visit"), sum("daily_visit")),
     "완료÷시작": percent(sum("complete"), sum("start")),
     "저장+공유÷완료": percent(sum("save") + sum("share"), sum("complete")),
     "친구 시작÷완료": percent(sum("friend_start"), sum("complete")),
@@ -46,11 +48,20 @@ export function lastDays(count: number, now = new Date()): string[] {
   return Array.from({ length: count }, (_, index) => kstDate(new Date(now.getTime() - (count - 1 - index) * DAY_MS)));
 }
 
-/** 날짜마다 접속자, 방문, 완료. 집계가 없는 날은 0 */
-export function byDay(rows: readonly (Count & { day: string })[], days: readonly string[]): Record<string, Record<string, number>> {
+/** 날짜마다 접속자, 다시 온, 다시 온÷접속자, 방문, 완료. 집계가 없는 날은 0 */
+export function byDay(rows: readonly (Count & { day: string })[], days: readonly string[]): Record<string, Record<string, string | number>> {
   const sum = (day: string, event: EventName) =>
     rows.reduce((total, row) => (row.day === day && row.event === event ? total + row.count : total), 0);
   return Object.fromEntries(
-    days.map((day) => [day, { [COLUMNS.daily_visit]: sum(day, "daily_visit"), [COLUMNS.pageview]: sum(day, "pageview"), [COLUMNS.complete]: sum(day, "complete") }]),
+    days.map((day) => [
+      day,
+      {
+        [COLUMNS.daily_visit]: sum(day, "daily_visit"),
+        [COLUMNS.return_visit]: sum(day, "return_visit"),
+        "다시 온÷접속자": percent(sum(day, "return_visit"), sum(day, "daily_visit")),
+        [COLUMNS.pageview]: sum(day, "pageview"),
+        [COLUMNS.complete]: sum(day, "complete"),
+      },
+    ]),
   );
 }

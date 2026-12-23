@@ -1,7 +1,7 @@
 /** 방문 측정의 값 목록과 분류. 브라우저와 서버가 함께 쓴다. */
 
-/** friend_visit, friend_start의 뜻은 visit.ts에, daily_visit은 daily.ts에 있다. */
-export const EVENTS = ["daily_visit", "pageview", "start", "complete", "save", "share", "friend_visit", "friend_start"] as const;
+/** friend_visit, friend_start의 뜻은 visit.ts에, daily_visit과 return_visit은 daily.ts에 있다. */
+export const EVENTS = ["daily_visit", "return_visit", "pageview", "start", "complete", "save", "share", "friend_visit", "friend_start"] as const;
 export const SOURCES = ["instagram", "kakao", "search", "direct", "other"] as const;
 
 export type EventName = (typeof EVENTS)[number];

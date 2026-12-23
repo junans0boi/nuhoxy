@@ -27,5 +27,6 @@ if (rows.length === 0) {
   console.log("최근 7일, 들어온 곳별");
   console.table(summarize(recent, (row) => row.source));
   console.log("접속자는 브라우저마다 하루 한 번, 그날 처음 연 화면에 센다. 방문은 화면을 연 횟수다.");
+  console.log("다시 온은 접속자 가운데 처음 온 날이 아닌 날에 온 브라우저다. 저장소가 막힌 브라우저는 세지 않는다.");
   console.log("친구 방문과 친구 시작은 그 링크의 콘텐츠에 센다.");
 }
