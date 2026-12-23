@@ -1,24 +1,68 @@
 /**
  * 공개 판정. 페이지는 빌드할 때 만들어지므로 빌드한 시각으로 정해진다(다시 빌드해야 열린다).
+ * 한 편이 언제 열리는지는 publishTime 하나가 정한다. 목록, 주소, sitemap, 홈 순서, 검사가 모두 이것을 쓴다.
  */
+import { SCHEDULE } from "../../content/schedule.ts";
 import type { Item } from "./types.ts";
 
 type Env = Record<string, string | undefined>;
-type Publishable = Pick<Item, "slug" | "publishAt" | "review">;
+type Timed = Pick<Item, "slug" | "publishAt">;
+type Publishable = Timed & Pick<Item, "review">;
+
+/** 공개 순서(content/schedule.ts). 칸마다의 뜻과 고치는 법은 그 파일에 있다. */
+export interface Schedule {
+  /** 첫 공개일(YYYY-MM-DD, 한국 날짜) */
+  firstDay: string;
+  /** 첫 공개일 0시에 함께 여는 편. 홈에서 같은 때 열린 편끼리의 순서이기도 하다. */
+  first: readonly string[];
+  /** 첫 공개일 뒤 7일마다 18시에 여는 편. null은 쉬는 주 */
+  weekly: readonly (string | null)[];
+  /** slug → 못 박은 공개 시각(시간대 포함 ISO) */
+  fixed: Readonly<Record<string, string>>;
+  /** 홈 맨 위 고정. from의 0시부터 to의 자정까지(한국 날짜) */
+  pins: readonly { slug: string; from: string; to: string }[];
+}
 
 // 시간대가 없으면 서버 설정에 따라 시각이 달라지므로 받지 않는다.
 const ISO_WITH_ZONE = /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$/;
 const DATE = /^\d{4}-\d\d-\d\d$/;
 
+const HOUR = 60 * 60 * 1000;
+export const DAY = 24 * HOUR;
+/** 주 1편을 여는 시각(한국 시간) */
+const WEEKLY_HOUR = 18;
+
 /** 없는 날짜(2월 30일)는 거른다. */
-export const isReviewDate = (value: string): boolean =>
+export const isDate = (value: string): boolean =>
   DATE.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
 
-/** 공개 시각(ms). 비어 있으면 바로 공개라 -Infinity, 형식이 틀리면 null */
-export function publishTime(publishAt: string | undefined): number | null {
-  if (publishAt === undefined) return -Infinity;
-  const time = ISO_WITH_ZONE.test(publishAt) ? Date.parse(publishAt) : NaN;
+/** 시간대가 붙은 시각(ms). 형식이 틀리면 null */
+export function parseTime(value: string): number | null {
+  const time = ISO_WITH_ZONE.test(value) ? Date.parse(value) : NaN;
   return Number.isNaN(time) ? null : time;
+}
+
+/** 한국 날짜의 0시(ms). 날짜가 틀리면 null. 한국은 서머타임이 없어 하루는 늘 24시간이다. */
+export const dayStart = (day: string): number | null => (isDate(day) ? Date.parse(`${day}T00:00:00+09:00`) : null);
+
+/** schedule이 정한 공개 시각(ms). 적혀 있지 않으면 undefined, 날짜가 틀리면 null */
+function scheduledTime(slug: string, schedule: Schedule): number | null | undefined {
+  if (Object.hasOwn(schedule.fixed, slug)) return parseTime(schedule.fixed[slug]);
+  const week = schedule.weekly.indexOf(slug);
+  if (week < 0 && !schedule.first.includes(slug)) return undefined;
+  const first = dayStart(schedule.firstDay);
+  if (first === null) return null;
+  return week < 0 ? first : first + (week + 1) * 7 * DAY + WEEKLY_HOUR * HOUR;
+}
+
+/**
+ * 공개 시각(ms). 콘텐츠 파일의 publishAt, schedule의 못 박은 날짜, schedule의 주 순서 가운데 먼저 있는 것.
+ * 어디에도 없으면 바로 공개라 -Infinity, 형식이 틀리면 null
+ */
+export function publishTime(item: Timed, schedule: Schedule = SCHEDULE): number | null {
+  if (item.publishAt !== undefined) return parseTime(item.publishAt);
+  const time = scheduledTime(item.slug, schedule);
+  return time === undefined ? -Infinity : time;
 }
 
 /**
@@ -32,19 +76,30 @@ export function isPreview(env: Env = process.env): boolean {
   return value === "1";
 }
 
-/** 승인됐고(review) 공개 시각(publishAt)이 지났는가 */
-export function isPublished(item: Publishable, now: number): boolean {
-  const time = publishTime(item.publishAt);
-  if (time === null) throw new Error(`${item.slug}: publishAt 형식이 틀렸습니다("${item.publishAt}")`);
+/** 승인됐고(review) 공개 시각이 지났는가 */
+export function isPublished(item: Publishable, now: number, schedule: Schedule = SCHEDULE): boolean {
+  const time = publishTime(item, schedule);
+  if (time === null) {
+    throw new Error(
+      item.publishAt === undefined
+        ? `${item.slug}: content/schedule.ts의 날짜 형식이 틀렸습니다`
+        : `${item.slug}: publishAt 형식이 틀렸습니다("${item.publishAt}")`,
+    );
+  }
   return Boolean(item.review) && time <= now;
 }
 
 /** 보여 줄 콘텐츠. 새로 공개한 것이 앞에 온다. 공개 시각이 같으면 slug 순서 */
-export function visibleItems<T extends Publishable>(items: readonly T[], now: number, preview: boolean): T[] {
+export function visibleItems<T extends Publishable>(
+  items: readonly T[],
+  now: number,
+  preview: boolean,
+  schedule: Schedule = SCHEDULE,
+): T[] {
   return items
-    .filter((item) => preview || isPublished(item, now))
+    .filter((item) => preview || isPublished(item, now, schedule))
     .sort((a, b) => {
-      const [x, y] = [publishTime(a.publishAt) ?? 0, publishTime(b.publishAt) ?? 0];
+      const [x, y] = [publishTime(a, schedule) ?? 0, publishTime(b, schedule) ?? 0];
       return x === y ? a.slug.localeCompare(b.slug) : y > x ? 1 : -1;
     });
 }

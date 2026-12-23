@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ColorKey } from "../lib/content/types.ts";
-import { itemFiles, readItem } from "../lib/content/files.ts";
-import { boardSizes, homeOrder, LAUNCH_ORDER, placeDesktop, placeMobile, spreadColors, touchingPairs } from "../lib/home/board.ts";
+import { boardSizes, homeOrder, placeDesktop, placeMobile, spreadColors, touchingPairs } from "../lib/home/board.ts";
 
 const NOW = Date.parse("2027-03-01T12:00:00+09:00");
 
@@ -18,15 +17,11 @@ test("최근 공개한 것부터, 공개 시각이 없으면 뒤로, 아직 안 
     { slug: "apple" },
   ];
   assert.deepEqual(
-    homeOrder(items, NOW, ["first", "gone", "second"]).map((item) => item.slug),
+    homeOrder(items, NOW, { firstDay: "2026-12-28", first: ["first", "gone", "second"], weekly: [], fixed: {}, pins: [] }).map(
+      (item) => item.slug,
+    ),
     ["february", "january", "first", "second", "apple", "zebra", "march-10", "april"],
   );
-});
-
-test("첫 공개 순서에 공개 시각이 없는 콘텐츠가 빠짐없이 한 번씩 있다", async () => {
-  const items = await Promise.all(itemFiles().map(readItem));
-  const launch = items.filter((item) => item.publishAt === undefined).map((item) => item.slug);
-  assert.deepEqual([...LAUNCH_ORDER].sort(), launch.sort());
 });
 
 test("콘텐츠가 몇 개든 모바일과 PC 모두 빈칸이 없고 첫 칸이 넓다", () => {
