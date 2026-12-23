@@ -3,6 +3,7 @@ import type { Item } from "../../lib/content/types";
 export default {
   kind: "exam",
   slug: "kid-2000s",
+  review: "2026-12-23",
   title: "놀토 세대 추억고사",
   tagline: "놀토와 폴더폰을 기억하는 사람만 웃는 13문항",
   about: [
