@@ -137,6 +137,14 @@ export default {
       ],
       color: "sky",
       face: { shape: "cloud", color: "white", eyes: "happy", mouth: "smile", extras: ["blush"] },
+      spicy: {
+        lines: [
+          "속으로 보낸 답장 올해 1,204통. 전송은 3통.",
+          "대화창 맨 아래는 3주째 친구의 물음표다.",
+          "“그때 말했잖아” 했는데, 찾아보니 속으로 한 말이었다.",
+        ],
+        defense: "그 1,204통에 화난 말은 한 통도 없었다.",
+      },
     },
     {
       key: "preview",
@@ -150,6 +158,14 @@ export default {
       ],
       color: "purple",
       face: { shape: "ghost", color: "yellow", eyes: "side", mouth: "flat", extras: ["glasses", "phone"] },
+      spicy: {
+        lines: [
+          "안 읽은 방이 99+인데, 내용은 다 안다.",
+          "실수로 방을 열고 0.3초 만에 닫았다. 소용없었다.",
+          "“읽은 거 다 알아”라는 톡도 알림창으로 읽었다.",
+        ],
+        defense: "1을 남겨 두는 건 아직 답할 마음이 있다는 뜻이다.",
+      },
     },
     {
       key: "draft",
@@ -163,6 +179,14 @@ export default {
       ],
       color: "orange",
       face: { shape: "egg", color: "sky", eyes: "shut", mouth: "wavy", extras: ["brow", "sweat"] },
+      spicy: {
+        lines: [
+          "답장 한 줄을 친구 셋한테 검수받고 보냈다.",
+          "“ㅇㅇ”을 보내기 전에도 맞춤법 검사기를 돌렸다.",
+          "답장을 다 다듬었더니 “아 됐어 해결됨”이 와 있었다.",
+        ],
+        defense: "짧은 답 하나에도 고치고 고친 마음이 들어 있다.",
+      },
     },
     {
       key: "sticker",
@@ -176,6 +200,14 @@ export default {
       ],
       color: "green",
       face: { shape: "bread", color: "orange", eyes: "dot", mouth: "smile", extras: ["blush"] },
+      spicy: {
+        lines: [
+          "“ㅇㅋ” 두 글자보다 곰 고르는 데 더 오래 걸린다.",
+          "올해 가장 많이 보낸 곰은 ‘미안해’ 곰, 212번.",
+          "할머니께도 곰을 보냈다. 할머니도 곰으로 답하셨다.",
+        ],
+        defense: "말로는 쑥스러운 고마움을 곰이 다 전해 줬다.",
+      },
     },
     {
       key: "revive",
@@ -189,6 +221,14 @@ export default {
       ],
       color: "red",
       face: { shape: "drop", color: "green", eyes: "wide", mouth: "oh", extras: ["sprout"] },
+      spicy: {
+        lines: [
+          "묵힌 답장 최고 기록 47일. 그사이 계절이 바뀌었다.",
+          "밀린 답장을 그 친구 생일 축하로 덮은 적 있다.",
+          "작년 12월에 온 톡에 새해 인사로 답했다.",
+        ],
+        defense: "답은 늦게 와도, 사람은 한 번도 안 떠났다.",
+      },
     },
     {
       key: "instant",
@@ -202,6 +242,14 @@ export default {
       ],
       color: "blue",
       face: { shape: "star", color: "pink", eyes: "wide", mouth: "laugh", extras: ["tear", "phone"] },
+      spicy: {
+        lines: [
+          "대화방 말풍선 비율 9 대 1. 9가 나다.",
+          "알림 소리에 휴대폰을 집었다. 광고였다. 오늘 6번째.",
+          "답이 없어서 “괜찮아?”까지 보냈다. 걔는 자고 있었다.",
+        ],
+        defense: "빨리 답하는 건 급해서가 아니라 반가워서다.",
+      },
     },
     {
       key: "single",
@@ -215,6 +263,14 @@ export default {
       ],
       color: "pink",
       face: { shape: "block", color: "green", eyes: "dot", mouth: "smirk", extras: ["band"] },
+      spicy: {
+        lines: [
+          "“언제, 어디서, 누구랑?”에 “ㅇㅇ”이라고 답했다.",
+          "같은 질문이 네 번째 왔다. 이번엔 번호가 붙어 있다.",
+          "“ㄱㄱ”를 보냈다. 어디 가자는 건지는 아직 모른다.",
+        ],
+        defense: "대신 “ㅇㅇ”이라고 한 약속에는 진짜로 나온다.",
+      },
     },
     {
       key: "call",
@@ -228,6 +284,14 @@ export default {
       ],
       color: "green",
       face: { shape: "egg", color: "red", eyes: "glare", mouth: "teeth", extras: ["phone", "brow"] },
+      spicy: {
+        lines: [
+          "전화 걸고 첫마디가 “어, 왜?”였다. 내가 걸었는데.",
+          "부재중 전화 3통 남기고 용건은 “아 아니다 됐어”였다.",
+          "친구 휴대폰에 ‘전화 오는 애’로 저장돼 있다.",
+        ],
+        defense: "글자로는 안 보이는 반가움이 목소리엔 다 들린다.",
+      },
     },
     {
       key: "story",
@@ -241,6 +305,14 @@ export default {
       ],
       color: "orange",
       face: { shape: "cloud", color: "purple", eyes: "sleepy", mouth: "smirk", extras: ["crown"] },
+      spicy: {
+        lines: [
+          "답장은 미루면서 남의 스토리 하트는 1등으로 누른다.",
+          "답장 하나 미루는 사이 스토리는 4개 올렸다.",
+          "친구들이 안부를 톡 말고 스토리 답장으로 묻는다.",
+        ],
+        defense: "말은 없어도, 하루를 제일 먼저 보여 주는 사람이다.",
+      },
     },
   ],
 } satisfies TypeItem;
