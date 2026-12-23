@@ -19,6 +19,9 @@ const FACE: Record<TileSize, string> = {
   full: WIDE_FACE,
 };
 
+/** 형식에서 정해지는 딱지. 콘텐츠 파일에 따로 적지 않는다. */
+const BADGE: Partial<Record<Item["kind"], string>> = { pick: "친구랑" };
+
 /** 색 칸 하나. 얼굴이 칸 아래에서 내다본다. */
 function Tile({ item, size, lead }: { item: Item; size: TileSize; lead: boolean }) {
   return (
@@ -29,6 +32,12 @@ function Tile({ item, size, lead }: { item: Item; size: TileSize; lead: boolean 
         style={{ backgroundColor: COLORS[item.color] }}
       >
         <span>
+          {/* 칸의 색과 관계없이 읽히게 잉크 바탕에 흰 글자다. 제목 앞에 있어 "친구랑, 제목"으로 읽힌다. */}
+          {BADGE[item.kind] && (
+            <span className="bg-ink text-paper mb-1.5 block w-fit rounded-full px-2.5 py-0.5 text-[0.8125rem] leading-[1.5] font-bold">
+              {BADGE[item.kind]}
+            </span>
+          )}
           <span className={`font-title block ${lead ? "text-[2rem] lg:text-[3rem]" : "text-2xl lg:text-[1.75rem]"}`}>{item.title}</span>
           <span className={`mt-1 block leading-[1.4] font-bold text-balance ${lead ? "lg:text-lg" : "text-[0.9375rem]"}`}>
             {item.tagline}
