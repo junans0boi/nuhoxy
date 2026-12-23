@@ -6,6 +6,8 @@ import { buttonClass } from "@/components/ui";
 import { track } from "@/lib/analytics/track";
 import type { CardSpec } from "@/lib/card/layout";
 import { renderCard } from "@/lib/card/render";
+import { renderVersus } from "@/lib/card/render-versus";
+import { isVersusSpec, type VersusSpec } from "@/lib/card/versus";
 import { download, isInApp, saveWay, thisBrowser } from "@/lib/share/save";
 import { isClosed } from "@/lib/share/send";
 
@@ -16,7 +18,8 @@ interface Prepared {
 }
 
 async function prepare(key: string, fileName: string): Promise<Prepared> {
-  const canvas = await renderCard(JSON.parse(key) as CardSpec);
+  const spec = JSON.parse(key) as CardSpec | VersusSpec;
+  const canvas = await (isVersusSpec(spec) ? renderVersus(spec) : renderCard(spec));
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("failed to encode card");
   return {
@@ -27,19 +30,21 @@ async function prepare(key: string, fileName: string): Promise<Prepared> {
   };
 }
 
-/** 친구에게 보내기, 이미지 저장, 링크 복사 */
+/** 친구에게 보내기, 이미지 저장, 링크 복사. send가 false면 이미지 저장만 */
 export function ShareActions({
   slug,
   card,
   shareUrl,
   shareText,
   label = "친구에게 보내기",
+  saveLabel = "이미지 저장",
   fileName,
   storyHint = true,
+  send = true,
 }: {
   /** 측정에 쓸 콘텐츠 이름 */
   slug: string;
-  card: CardSpec;
+  card: CardSpec | VersusSpec;
   /** 공유하고 복사할 주소. "/t/dopamine"처럼 쓴다. */
   shareUrl: string;
   shareText: string;
@@ -48,6 +53,9 @@ export function ShareActions({
   fileName: string;
   /** 스토리에 링크를 거는 법을 알려 준다. 저장하기 전에도 보인다. */
   storyHint?: boolean;
+  saveLabel?: string;
+  /** 링크 보내기와 복사를 같이 둔다. */
+  send?: boolean;
 }) {
   const key = JSON.stringify(card);
   const [prepared, setPrepared] = useState<Prepared | null>(null);
@@ -89,6 +97,8 @@ export function ShareActions({
     }
     if (way === "share") {
       try {
+        // 그림만 넘긴다. 글과 주소를 같이 넘기면 아이폰 공유 창에서 "이미지 저장"이 빠질 수 있다.
+        // 링크와 미리보기 그림은 "친구에게 보내기"가 맡는다(결과 주소마다 미리보기 그림이 있다).
         await navigator.share({ files: [ready.file] });
         return finish();
       } catch (error) {
@@ -100,19 +110,14 @@ export function ShareActions({
     finish();
   }
 
+  const saveButton = (
+    <button type="button" onClick={save} disabled={!ready && !failed} className={buttonClass(send ? "soft" : "ink")}>
+      {ready ? saveLabel : failed ? "이미지 다시 만들기" : "만드는 중…"}
+    </button>
+  );
   return (
     <div>
-      <SendLink
-        slug={slug}
-        path={shareUrl}
-        text={shareText}
-        label={label}
-        beside={
-          <button type="button" onClick={save} disabled={!ready && !failed} className={buttonClass("soft")}>
-            {ready ? "이미지 저장" : failed ? "이미지 다시 만들기" : "만드는 중…"}
-          </button>
-        }
-      />
+      {send ? <SendLink slug={slug} path={shareUrl} text={shareText} label={label} beside={saveButton} /> : saveButton}
       {storyHint && (
         <p className="mt-2.5 text-center text-sm leading-normal text-balance text-muted">
           스토리에 올릴 때는 ‘링크 복사’를 누른 다음 링크 스티커에 붙여 넣어 주세요.
@@ -126,10 +131,13 @@ export function ShareActions({
           </button>
         </p>
       )}
-      {showImage && ready && <SaveDialog image={ready} alt={`${card.title}. ${card.say}`} onClose={() => setShowImage(false)} />}
+      {showImage && ready && <SaveDialog image={ready} alt={altOf(card)} onClose={() => setShowImage(false)} />}
     </div>
   );
 }
+
+const altOf = (card: CardSpec | VersusSpec) =>
+  isVersusSpec(card) ? `${card.headline}. 나는 ${card.me.title}, 친구는 ${card.friend.title}` : `${card.title}. ${card.say}`;
 
 /** 이미지를 띄워 두고 꾹 눌러 저장하게 한다. */
 function SaveDialog({ image, alt, onClose }: { image: Prepared; alt: string; onClose: () => void }) {

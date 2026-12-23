@@ -19,6 +19,8 @@ const COLUMNS: Record<Exclude<EventName, SpicyEvent>, string> = {
   share: "공유",
   friend_visit: "친구 방문",
   friend_start: "친구 시작",
+  vs_view: "대결 봄",
+  vs_complete: "대결 끝",
 };
 
 const percent = (part: number, whole: number): string => (whole === 0 ? "-" : `${Math.round((part / whole) * 100)}%`);
@@ -36,6 +38,7 @@ function line(rows: readonly Count[]): Record<string, string | number> {
     "완료÷시작": percent(sum("complete"), sum("start")),
     "저장+공유÷완료": percent(sum("save") + sum("share"), sum("complete")),
     "친구 시작÷완료": percent(sum("friend_start"), sum("complete")),
+    "대결 끝÷대결 봄": percent(sum("vs_complete"), sum("vs_view")),
   };
 }
 

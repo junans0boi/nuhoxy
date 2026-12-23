@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useChosenSpicy } from "@/components/result/Spicy";
 import { type ResultView, useResultView } from "@/components/result/useResultView";
+import { VersusInvite } from "@/components/result/VersusInvite";
 import { ShareActions } from "@/components/ShareActions";
 import { buttonClass } from "@/components/ui";
 import type { CardSpec } from "@/lib/card/layout";
 import type { ItemKind } from "@/lib/content/types";
 import { type ScoreRange, scoreLabel } from "@/lib/play/exam";
 import { clearAnswers } from "@/lib/play/store";
+import { resultLink } from "@/lib/play/versus";
 
 interface Props {
   slug: string;
@@ -48,7 +50,9 @@ export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: 
   if (!own) {
     return (
       <>
-        <p className="mb-3 text-center leading-[1.5] font-bold text-balance">{visitorLine(kind, view, exam)}</p>
+        <VersusInvite slug={slug} kind={kind} resultKey={resultKey} title={card.title}>
+          <p className="mb-3 text-center leading-[1.5] font-bold text-balance">{visitorLine(kind, view, exam)}</p>
+        </VersusInvite>
         <PlayLink slug={slug} kind={kind} forYou={forYou} />
       </>
     );
@@ -67,7 +71,7 @@ export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: 
       <ShareActions
         slug={slug}
         card={{ ...card, ...(scored && { label: scored.label }), ...(own.reason && { answer: own.reason }), ...(spicy && { spicy }) }}
-        shareUrl={scored?.path ?? path}
+        shareUrl={scored?.path ?? resultLink(slug, kind, resultKey)}
         shareText={scored ? `${scored.label}. ${shareText}` : shareText}
         fileName={fileName}
       />
