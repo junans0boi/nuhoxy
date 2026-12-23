@@ -1,5 +1,5 @@
 /**
- * 홈 아래의 "다음 편" 예고. 승인됐지만 아직 공개 시각이 오지 않은 편 가운데 가장 먼저 열리는 것.
+ * 홈 아래의 "공개 예정" 목록. 승인됐지만 아직 공개 시각이 오지 않은 편 을 여는 순서대로 보인다.
  * 승인 전인 편은 예고하지 않는다(열린다는 약속을 할 수 없으니까).
  */
 import { SCHEDULE } from "../../content/schedule.ts";
@@ -11,19 +11,28 @@ export interface NextUp<T> {
   time: number;
 }
 
+/** 승인됐고 아직 열리지 않은 편을 여는 순서대로. 같은 시각이면 slug 순 */
+export function upcoming<T extends Pick<Item, "slug" | "publishAt" | "review">>(
+  items: readonly T[],
+  now: number,
+  schedule: Schedule = SCHEDULE,
+): NextUp<T>[] {
+  const list: NextUp<T>[] = [];
+  for (const item of items) {
+    if (!item.review) continue;
+    const time = publishTime(item, schedule);
+    if (time !== null && time > now) list.push({ item, time });
+  }
+  return list.sort((a, b) => a.time - b.time || (a.item.slug < b.item.slug ? -1 : 1));
+}
+
+/** 가장 먼저 열리는 편 */
 export function nextUp<T extends Pick<Item, "slug" | "publishAt" | "review">>(
   items: readonly T[],
   now: number,
   schedule: Schedule = SCHEDULE,
 ): NextUp<T> | undefined {
-  let best: NextUp<T> | undefined;
-  for (const item of items) {
-    if (!item.review) continue;
-    const time = publishTime(item, schedule);
-    if (time === null || time <= now) continue;
-    if (!best || time < best.time || (time === best.time && item.slug < best.item.slug)) best = { item, time };
-  }
-  return best;
+  return upcoming(items, now, schedule)[0];
 }
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];

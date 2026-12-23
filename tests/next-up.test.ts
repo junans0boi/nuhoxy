@@ -40,3 +40,17 @@ test("때를 한국 시간으로 적는다", () => {
   assert.equal(whenLabel(at("2027-01-06T14:00:00+09:00")), "1월 6일(수) 오후 2시");
   assert.equal(whenLabel(at("2027-01-06T12:00:00+09:00")), "1월 6일(수) 낮 12시");
 });
+
+test("공개 예정: 승인된 편만 여는 순서대로", async () => {
+  const { upcoming } = await import("../lib/home/next.ts");
+  const list = upcoming(
+    [
+      { slug: "late", review: "2026-12-23", publishAt: "2027-01-13T18:00:00+09:00" },
+      { slug: "soon", review: "2026-12-23", publishAt: "2026-12-30T18:00:00+09:00" },
+      { slug: "draft", publishAt: "2027-01-06T18:00:00+09:00" },
+      { slug: "open", review: "2026-12-23", publishAt: "2026-12-20T18:00:00+09:00" },
+    ],
+    Date.parse("2026-12-23T12:00:00+09:00"),
+  );
+  assert.deepEqual(list.map(({ item }) => item.slug), ["soon", "late"]);
+});
