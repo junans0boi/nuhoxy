@@ -6,7 +6,7 @@ www.nuhoxy.com {
 
 nuhoxy.com {
     encode zstd gzip
-    # 앱의 가장 큰 요청 본문은 256바이트다. 그보다 훨씬 큰 요청은 앱까지 보내지 않는다.
+    # 앱의 가장 큰 요청 본문은 의견 보내기의 4KB다(그 밖은 256바이트). 그보다 훨씬 큰 요청은 앱까지 보내지 않는다.
     request_body {
         max_size 16KB
     }

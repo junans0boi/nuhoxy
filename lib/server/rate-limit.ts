@@ -52,3 +52,31 @@ export function dailyIpLimit(limit: number, maxKeys = MAX_KEYS): (request: Reque
     counts.set(ip, used + 1);
   };
 }
+
+/**
+ * IP마다 windowMs 동안 limit번까지 받는 문. 그 IP의 첫 요청부터 windowMs가 지나면 다시 센다. 넘으면 429를 던진다.
+ * dailyIpLimit처럼 입력 검증 뒤에 부르고, 기억하는 주소 수를 maxKeys로 묶는다.
+ */
+export function windowIpLimit(
+  limit: number,
+  windowMs: number,
+  maxKeys = MAX_KEYS,
+): (request: Request, now?: Date) => void {
+  const windows = new Map<string, { start: number; used: number }>();
+  const minutes = Math.ceil(windowMs / 60_000);
+
+  return (request, now = new Date()) => {
+    const time = now.getTime();
+    const ip = clientIp(request);
+    let window = windows.get(ip);
+    if (!window || time - window.start >= windowMs) {
+      // 끝난 창은 지우고 맨 뒤에 새로 둔다. 그래서 Map의 맨 앞이 가장 오래된 창이다.
+      windows.delete(ip);
+      while (windows.size >= maxKeys) windows.delete(windows.keys().next().value!);
+      window = { start: time, used: 0 };
+      windows.set(ip, window);
+    }
+    if (window.used >= limit) throw new ApiError(429, "rate_limited", `너무 자주 보냈어요. ${minutes}분 뒤에 다시 보내 주세요.`);
+    window.used += 1;
+  };
+}
