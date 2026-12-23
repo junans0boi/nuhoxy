@@ -29,6 +29,8 @@ test("본문 검사", () => {
   const hit = { event: "start", slug: "love", source: "direct" };
   assert.deepEqual(parseHit(hit), hit);
   assert.equal(parseHit({ ...hit, event: "click" }), null);
+  for (const event of ["spicy_open", "spicy_save", "spicy_share"]) assert.deepEqual(parseHit({ ...hit, event }), { ...hit, event });
+  assert.equal(parseHit({ ...hit, event: "spicy_view" }), null);
   assert.equal(parseHit({ ...hit, source: "x" }), null);
   assert.equal(parseHit({ ...hit, slug: "1999-01-01" }), null);
   assert.equal(parseHit({ ...hit, slug: "love/abc" }), null);

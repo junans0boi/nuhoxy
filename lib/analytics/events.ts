@@ -1,7 +1,24 @@
 /** 방문 측정의 값 목록과 분류. 브라우저와 서버가 함께 쓴다. */
 
-/** friend_visit, friend_start의 뜻은 visit.ts에, daily_visit과 return_visit은 daily.ts에 있다. */
-export const EVENTS = ["daily_visit", "return_visit", "pageview", "start", "complete", "save", "share", "friend_visit", "friend_start"] as const;
+/**
+ * friend_visit, friend_start의 뜻은 visit.ts에, daily_visit과 return_visit은 daily.ts에 있다.
+ * spicy_open은 결과 화면에서 매운맛을 누른 횟수. spicy_save, spicy_share는 매운맛을 고른 채 한 저장과 공유로,
+ * save, share에도 함께 센다(그 안의 몇 번인지).
+ */
+export const EVENTS = [
+  "daily_visit",
+  "return_visit",
+  "pageview",
+  "start",
+  "complete",
+  "save",
+  "share",
+  "friend_visit",
+  "friend_start",
+  "spicy_open",
+  "spicy_save",
+  "spicy_share",
+] as const;
 export const SOURCES = ["instagram", "kakao", "search", "direct", "other"] as const;
 
 export type EventName = (typeof EVENTS)[number];

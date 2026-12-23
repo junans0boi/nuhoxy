@@ -7,7 +7,9 @@ interface Count {
   count: number;
 }
 
-const COLUMNS: Record<EventName, string> = {
+type SpicyEvent = "spicy_open" | "spicy_save" | "spicy_share";
+
+const COLUMNS: Record<Exclude<EventName, SpicyEvent>, string> = {
   daily_visit: "접속자",
   return_visit: "다시 온",
   pageview: "방문",
@@ -21,9 +23,12 @@ const COLUMNS: Record<EventName, string> = {
 
 const percent = (part: number, whole: number): string => (whole === 0 ? "-" : `${Math.round((part / whole) * 100)}%`);
 
+const summer = (rows: readonly Count[]) => (event: EventName) =>
+  rows.reduce((total, row) => (row.event === event ? total + row.count : total), 0);
+
 /** 이벤트별 합과 비율 한 줄 */
 function line(rows: readonly Count[]): Record<string, string | number> {
-  const sum = (event: EventName) => rows.reduce((total, row) => (row.event === event ? total + row.count : total), 0);
+  const sum = summer(rows);
   const counts = Object.fromEntries(Object.entries(COLUMNS).map(([event, name]) => [name, sum(event as EventName)]));
   return {
     ...counts,
@@ -40,6 +45,31 @@ export function summarize<T extends Count>(rows: readonly T[], nameOf: (row: T) 
   const lines = [...groups].map(([name, group]) => [name, line(group)] as const);
   lines.sort(([, a], [, b]) => Number(b["시작"]) - Number(a["시작"]) || Number(b["방문"]) - Number(a["방문"]));
   return Object.fromEntries([...lines, ["합계", line(rows)]]);
+}
+
+/**
+ * 매운맛 칸. 매운맛을 한 번이라도 연 콘텐츠만, 연 횟수가 많은 것부터, 끝에 합계.
+ * 저장과 공유는 매운맛을 고른 채 한 것(spicy_save, spicy_share)과 나머지(순한맛)로 나눠, 매운맛이 퍼지는 데 도움이 되는지 본다.
+ */
+export function summarizeSpicy<T extends Count>(rows: readonly T[], nameOf: (row: T) => string): Record<string, Record<string, string | number>> {
+  const spicyLine = (group: readonly Count[]) => {
+    const sum = summer(group);
+    const hot = sum("spicy_save") + sum("spicy_share");
+    const all = sum("save") + sum("share");
+    return {
+      [COLUMNS.complete]: sum("complete"),
+      "매운맛 연": sum("spicy_open"),
+      "매운맛 저장": sum("spicy_save"),
+      "매운맛 공유": sum("spicy_share"),
+      "순한맛 저장+공유": all - hot,
+      "매운맛 연÷완료": percent(sum("spicy_open"), sum("complete")),
+      "매운맛 저장+공유÷연": percent(hot, sum("spicy_open")),
+    };
+  };
+  const groups = [...Map.groupBy(rows, nameOf)].filter(([, group]) => summer(group)("spicy_open") > 0);
+  const lines = groups.map(([name, group]) => [name, spicyLine(group)] as const);
+  lines.sort(([, a], [, b]) => b["매운맛 연"] - a["매운맛 연"]);
+  return lines.length === 0 ? {} : Object.fromEntries([...lines, ["합계", spicyLine(groups.flatMap(([, group]) => group))]]);
 }
 
 /** now(KST)까지 count일의 날짜. 오래된 날부터 */

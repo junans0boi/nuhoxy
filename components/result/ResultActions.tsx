@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useChosenSpicy } from "@/components/result/Spicy";
 import { type ResultView, useResultView } from "@/components/result/useResultView";
 import { ShareActions } from "@/components/ShareActions";
 import { buttonClass } from "@/components/ui";
@@ -41,6 +42,8 @@ const PlayLink = ({ slug, kind, forYou }: { slug: string; kind: ItemKind; forYou
 export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: Props & { shareText: string; card: CardSpec }) {
   const view = useResultView(slug, resultKey, exam);
   const { own, score, forYou } = view;
+  // 매운맛을 고른 채 저장하면 저장 그림에도 매운맛이 찍힌다.
+  const spicy = useChosenSpicy(slug);
 
   if (!own) {
     return (
@@ -63,7 +66,7 @@ export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: 
       {own.savedOn && <p className="mb-3 text-center font-bold">{monthAndDay(own.savedOn)}에 내가 받은 결과예요.</p>}
       <ShareActions
         slug={slug}
-        card={{ ...card, ...(scored && { label: scored.label }), ...(own.reason && { answer: own.reason }) }}
+        card={{ ...card, ...(scored && { label: scored.label }), ...(own.reason && { answer: own.reason }), ...(spicy && { spicy }) }}
         shareUrl={scored?.path ?? path}
         shareText={scored ? `${scored.label}. ${shareText}` : shareText}
         fileName={fileName}

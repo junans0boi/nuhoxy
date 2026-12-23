@@ -39,7 +39,7 @@ export interface Face {
  */
 export interface Spicy {
   /**
-   * 들키는 줄 셋. 줄마다 32자 안쪽(저장 그림의 쪽지에서 두 줄).
+   * 들키는 줄 셋. 줄마다 32자 안쪽(저장 그림의 말풍선 딱지에서 두 줄).
    * 1인칭이거나 주어 없이 쓴다. "너 혹시"는 화면 머리말에만 두고 줄 안에는 넣지 않는다.
    */
   lines: [string, string, string];

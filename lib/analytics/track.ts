@@ -14,6 +14,13 @@ import { isArrival, isOwn, parseSharedLink } from "./visit.ts";
 const FRIEND_KEY = "visit:friend";
 
 let source: Source | undefined;
+/** 매운맛을 고른 채 보고 있는 결과 화면의 콘텐츠. 그 콘텐츠의 저장과 공유는 spicy_save, spicy_share로도 센다. */
+let spicySlug: string | null = null;
+
+/** 결과 화면이 맵기를 바꿀 때 부른다. 화면을 떠나면 null */
+export function markSpicy(slug: string | null): void {
+  spicySlug = slug;
+}
 
 /** 보낸다. 돌려받는 약속은 응답이 오거나 실패하면 끝나고, 실패해도 거부되지 않는다. */
 function send(event: EventName, slug: string): Promise<void> {
@@ -35,9 +42,14 @@ function send(event: EventName, slug: string): Promise<void> {
  * 예) track("complete", "dopamine"). slug를 비우면 현재 주소에서 정한다.
  * pageview는 레이아웃이 자동으로 보내므로 직접 부르지 않는다. 실패는 조용히 무시한다.
  */
-export function track(event: Exclude<EventName, "daily_visit" | "return_visit" | "friend_visit" | "friend_start">, slug?: string): void {
+export function track(
+  event: Exclude<EventName, "daily_visit" | "return_visit" | "friend_visit" | "friend_start" | "spicy_save" | "spicy_share">,
+  slug?: string,
+): void {
   if (typeof window === "undefined") return;
-  send(event, slug ?? slugFromPath(window.location.pathname));
+  const name = slug ?? slugFromPath(window.location.pathname);
+  send(event, name);
+  if ((event === "save" || event === "share") && name === spicySlug) send(event === "save" ? "spicy_save" : "spicy_share", name);
   if (event !== "start") return;
   const from = read("sessionStorage", FRIEND_KEY);
   if (from === null) return;

@@ -1,6 +1,17 @@
 /** 브라우저에서 저장 이미지를 그린다. 서버로 아무것도 보내지 않는다. */
 import { faceDataUrl } from "../face/index.ts";
-import { ANSWER_HEADING, BRAG_HEADING, CARD_HEIGHT, CARD_WIDTH, type CardSpec, type FontRole, layoutCard } from "./layout.ts";
+import {
+  ANSWER_HEADING,
+  BRAG_HEADING,
+  BUBBLE,
+  type BubbleOp,
+  CARD_HEIGHT,
+  CARD_WIDTH,
+  type CardSpec,
+  type FontRole,
+  layoutCard,
+  SPICY_LEAD,
+} from "./layout.ts";
 
 const FALLBACK = '-apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
 const font = (size: number, role: FontRole) =>
@@ -13,6 +24,25 @@ function loadImage(url: string): Promise<HTMLImageElement> {
     image.onerror = () => reject(new Error("failed to draw face"));
     image.src = url;
   });
+}
+
+/**
+ * 꼬리 달린 말풍선의 테두리. 가운데가 (0, 0)이고, 꼬리는 왼쪽 옆구리 아래에서 비스듬히 아래로 나온다.
+ * 오른쪽 꼬리는 x를 뒤집어 그린다. 둥근 정도는 낮은 말풍선에서 꼬리 자리가 남게 줄인다.
+ */
+function bubblePath(context: CanvasRenderingContext2D, { width, height, radius: wanted, tail }: BubbleOp, tailSize: number) {
+  const flip = tail === "right" ? -1 : 1;
+  const [w, h] = [width / 2, height / 2];
+  const radius = Math.min(wanted, h * 0.75);
+  context.beginPath();
+  context.moveTo(flip * (-w + radius), -h);
+  context.arcTo(flip * w, -h, flip * w, h, radius);
+  context.arcTo(flip * w, h, flip * -w, h, radius);
+  context.arcTo(flip * -w, h, flip * -w, -h, radius);
+  context.lineTo(flip * (-w - tailSize), h - radius * 0.35);
+  context.lineTo(flip * -w, h - radius - tailSize * 1.2);
+  context.arcTo(flip * -w, -h, flip * w, -h, radius);
+  context.closePath();
 }
 
 /** 모서리가 둥근 네모. roundRect가 없는 브라우저에서도 그려진다. */
@@ -34,7 +64,8 @@ export async function renderCard(spec: CardSpec): Promise<HTMLCanvasElement> {
   if (!context) throw new Error("canvas is not available");
 
   // 한글 글꼴은 글자 묶음별로 나뉘어 있어 쓸 글자를 알려 주고 미리 받는다. 못 받으면 기기 글꼴로 그린다.
-  const body = [spec.eyebrow, spec.label, spec.say, BRAG_HEADING, spec.brag, ANSWER_HEADING, spec.answer?.question, spec.answer?.choice].join("");
+  const spicy = spec.spicy ? [SPICY_LEAD, ...spec.spicy.lines, spec.spicy.defense] : [];
+  const body = [spec.eyebrow, spec.label, spec.say, BRAG_HEADING, spec.brag, ANSWER_HEADING, spec.answer?.question, spec.answer?.choice, ...spicy].join("");
   await Promise.all([
     document.fonts.load(font(100, "title"), spec.title),
     document.fonts.load(font(100, "body"), `${body}abcdefghijklmnopqrstuvwxyz0123456789.-`),
@@ -84,6 +115,31 @@ export async function renderCard(spec: CardSpec): Promise<HTMLCanvasElement> {
       context.fillStyle = paper;
       roundedPath(context, op.x + op.border, op.y + op.border, op.width - op.border * 2, op.height - op.border * 2, op.radius - op.border);
       context.fill();
+    } else if (op.kind === "bubble") {
+      // 쪽지와 같은 모양의 딱지: 그림자 진 흰 칼선, 흰 종이, 잉크 테두리. 기울인 채로 그리고 글도 같이 기운다.
+      context.save();
+      context.translate(op.cx, op.cy);
+      context.rotate((op.rotate * Math.PI) / 180);
+      context.lineJoin = "round";
+      bubblePath(context, op, BUBBLE.tail);
+      context.save();
+      context.shadowColor = `${ink}38`;
+      context.shadowBlur = 18;
+      context.shadowOffsetY = 12;
+      context.strokeStyle = paper;
+      context.lineWidth = op.border + op.cut * 2;
+      context.stroke();
+      context.restore();
+      context.fillStyle = paper;
+      context.fill();
+      context.strokeStyle = ink;
+      context.lineWidth = op.border;
+      context.stroke();
+      context.fillStyle = ink;
+      context.font = font(op.size, "body");
+      context.textAlign = "left";
+      for (const line of op.lines) context.fillText(line.text, -op.width / 2 + op.padX, line.y);
+      context.restore();
     } else if (op.kind === "rule") {
       context.strokeStyle = muted;
       context.lineWidth = 3;
