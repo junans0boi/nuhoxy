@@ -77,7 +77,8 @@ test("data 주소에는 크기가 적혀 있고 다시 풀면 같은 그림이�
 
 test("고른 순간과 다 본 순간의 얼굴은 같은 얼굴에서 눈만 바뀐다", () => {
   const face: Face = { shape: "blob", color: "blue", eyes: "side", mouth: "flat", extras: ["phone", "sweat"] };
-  assert.deepEqual(startledFace(face), { ...face, eyes: "wide" });
+  assert.deepEqual(startledFace({ ...face, eyes: "dot" }), { ...face, eyes: "wide" });
+  assert.deepEqual(startledFace(face), { ...face, eyes: "happy" }, "흰자가 보이는 곁눈이면 웃는 눈");
   assert.deepEqual(startledFace({ ...face, eyes: "wide" }), { ...face, eyes: "happy" }, "원래 크게 뜬 눈이면 웃는 눈");
   assert.deepEqual(peekingFace({ ...face, eyes: "dot" }), { ...face, eyes: "side" });
   for (const eyes of FACE_PARTS.eyes) {

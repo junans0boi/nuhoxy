@@ -37,7 +37,8 @@ export function PlayFrame({
   // 서버가 만든 화면은 늘 1번 문항이다. 풀던 자리를 읽기 전에는 색만 보여, 새로고침할 때 1번이 스치지 않는다.
   const ready = useSyncExternalStore(subscribeNever, () => true, () => false);
   return (
-    <main className="relative flex min-h-dvh flex-col" style={{ backgroundColor: COLORS[color] }}>
+    // 고른 보기가 커지고 "탁" 딱지가 튀어나오는 순간에도 화면이 옆으로 밀리지 않게 가로로 넘친 것은 자른다.
+    <main className="relative flex min-h-dvh flex-col overflow-x-clip" style={{ backgroundColor: COLORS[color] }}>
       {!ready && <LateNotice className="absolute inset-x-0 top-[30dvh]" />}
       <div className={`${COLUMN} flex-1 ${footer ? "pb-5" : "pb-8"} ${ready ? "" : "invisible"}`}>
         <div className="grid min-h-[52px] grid-cols-[1fr_auto_1fr] items-center gap-2">

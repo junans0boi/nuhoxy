@@ -19,8 +19,11 @@ import {
 const SELECT_DELAY = 180;
 /** 문항이 바뀐 직후의 두 번째 터치가 다음 문항에 들어가지 않게 막는 시간(ms) */
 const TAP_LOCK = 300;
-/** 마지막 답 뒤 "다 봤다…"를 보여 주는 시간(ms). 기다림이 되지 않게 1초를 넘기지 않고, 누르면 바로 넘어간다. */
-export const PEEK_TIME = 800;
+/**
+ * 마지막 답 뒤 "다 봤다…"를 보여 주는 시간(ms). 결과를 그리는 시간까지 더해 1초를 넘기지 않게 잡는다.
+ * 기다림이 되지 않게 누르면 바로 넘어간다.
+ */
+export const PEEK_TIME = 700;
 /** pushState는 popstate를 일으키지 않아 따로 알린다. */
 const STEP_EVENT = "play:step";
 

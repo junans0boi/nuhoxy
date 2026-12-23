@@ -135,11 +135,14 @@ export const FACE_PARTS = {
 /** 사이트의 얼굴. 곁눈질하는 하늘색 유령으로 탭 아이콘과 같은 그림이다. */
 export const GHOST: Face = { shape: "ghost", color: "sky", eyes: "side", mouth: "smirk" };
 
+/** 흰자가 있는 눈. 눈동자만 움직여서는 작은 얼굴에서 바뀐 것이 잘 안 보인다. */
+const OPEN_EYES: readonly FaceEyes[] = ["wide", "side"];
+
 /**
- * 보기를 고른 순간의 얼굴. 같은 얼굴에서 눈만 바꿔 "내 답을 봤다"는 반응을 보인다.
- * 눈을 크게 뜨고, 원래 크게 뜬 얼굴이면 웃는 눈이 된다. 새 그림은 없다.
+ * 보기를 고른 순간의 얼굴. 같은 얼굴에서 눈만 바꿔 "내 답을 봤다"는 반응을 보인다. 새 그림은 없다.
+ * 눈을 크게 뜨고, 원래 흰자가 보이는 눈이면 웃는 눈(^^)이 된다.
  */
-export const startledFace = (face: Face): Face => ({ ...face, eyes: face.eyes === "wide" ? "happy" : "wide" });
+export const startledFace = (face: Face): Face => ({ ...face, eyes: OPEN_EYES.includes(face.eyes) ? "happy" : "wide" });
 
 /** 마지막 답 뒤 "다 봤다…"의 얼굴. 같은 얼굴이 곁눈질한다. */
 export const peekingFace = (face: Face): Face => ({ ...face, eyes: "side" });
