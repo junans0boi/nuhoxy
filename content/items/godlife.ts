@@ -151,7 +151,7 @@ export default {
     {
       min: 17,
       key: "blank-hunter",
-      title: "휴강에도 바쁨",
+      title: "놀기도 일정에 있음",
       say: "휴강 10분 뒤, 그 시간은 이미 다른 걸로 찼다.",
       brag: "“언제 한번 보자”가 나한테 오면 날짜가 잡힌다.",
       body: [
@@ -165,7 +165,7 @@ export default {
     {
       min: 20,
       key: "wakes-the-alarm",
-      title: "알람이 나보고 일어남",
+      title: "알람보다 먼저 일어남",
       say: "알람이 울리기 전에 일어나서 알람을 꺼 준다.",
       brag: "나랑 아침 약속을 잡으면 모닝콜이 덤으로 온다.",
       body: [

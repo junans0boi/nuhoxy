@@ -3,7 +3,7 @@ import type { TypeItem } from "../../lib/content/types.ts";
 export default {
   kind: "type",
   slug: "groupchat",
-  title: "단톡방에서 나는",
+  title: "단톡방 유형 테스트",
   tagline: "말 많은 애, 안 보이는 애, 방 잘못 찾은 애",
   about: [
     "사람이 네 명만 모여도 단톡방에는 역할이 생겨요. 정한 적은 없는데 날짜 잡는 애는 늘 그 애고, 사라졌다가 “뭔 얘기야?” 하고 나타나는 애도 늘 그 애죠. 신기하게 한 명이 빠지면 다른 애가 그 자리를 물려받아요.",
@@ -17,7 +17,7 @@ export default {
     {
       text: "단톡방 이름이 1년째 그냥 친구들 이름 나열이다",
       choices: [
-        { text: "“토요일 7시 정문”으로 바꾼다. 잊지 말라고", weights: { manager: 3, summary: 1 } },
+        { text: "“토요일 7시 정문”으로 바꾼다. 잊을까 봐", weights: { manager: 3, summary: 1 } },
         { text: "1년 내내 신경 쓰였지만 말은 안 했다", weights: { silent: 3, whatever: 1 } },
         { text: "이름 정하다가 어느새 전생 얘기 중이다", weights: { detour: 3, radio: 1 } },
         { text: "“헐 우리 방 이름 없었어?” 이제 알았다", weights: { echo: 3, silent: 1 } },
