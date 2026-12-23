@@ -3,7 +3,9 @@ import { AdSlot } from "@/components/AdSlot";
 import { Face } from "@/components/Face";
 import { MoreItems } from "@/components/ItemBoard";
 import { ExamLabel } from "@/components/result/ExamLabel";
+import { OwnReason } from "@/components/result/OwnReason";
 import { ResultActions, VisitorLink } from "@/components/result/ResultActions";
+import { ResultNote } from "@/components/result/ResultNote";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { COLUMN } from "@/components/ui";
@@ -11,9 +13,12 @@ import { cardSpec, stageLabel } from "@/lib/card/spec";
 import { COLORS, type Item, type Result } from "@/lib/content/types";
 import { scoreRange } from "@/lib/play/exam";
 
+/** 색 칸의 얼굴. 쪽지까지 한 화면에 들어오게 화면 높이에도 맞춘다. */
+export const RESULT_FACE = "w-[min(200px,50vw,24dvh)]";
+
 /**
- * 결과 화면. 위는 결과 색과 얼굴, 아래는 흰 종이다.
- * 이 기기에서 한 사람과 링크로 온 사람의 차이는 ResultActions가 맡는다.
+ * 결과 화면. 위의 색 칸은 그대로 캡처해도 한 장이 되게 얼굴, 이름, 한 줄, 쪽지만 담고 버튼은 아래 흰 종이에 둔다.
+ * 이 기기에서 한 사람과 링크로 온 사람의 차이는 OwnReason과 ResultActions가 맡는다.
  */
 export function ResultScreen({
   item,
@@ -24,9 +29,9 @@ export function ResultScreen({
 }: {
   item: Item;
   result: Result;
-  /** 결과 이름 위의 짧은 글. 단계와 등급은 저절로 나오므로 그 밖의 형식만 쓴다. 예: "2027년 총운" */
+  /** 결과 이름 위의 짧은 글. 단계와 맞힌 개수는 저절로 나오므로 그 밖의 형식만 쓴다. 예: "2027년 총운" */
   label?: string;
-  /** "자랑할 점" 바로 아래에 넣는 짧은 결과. 예: 운세의 돈, 일, 연애 */
+  /** 버튼 바로 아래에 넣는 짧은 결과. 예: 운세의 돈, 일, 연애 */
   highlights?: React.ReactNode;
   /** 해설 아래, 광고 위에 넣는 긴 내용. 예: 틀린 문항 다시 보기 */
   children?: React.ReactNode;
@@ -46,25 +51,27 @@ export function ResultScreen({
         </Link>
       </SiteHeader>
       <main>
-        <div className={`${COLUMN} pb-9 text-center`}>
-          <Face face={result.face} className="mx-auto w-[min(226px,58vw)] animate-pop" />
-          {(stage ?? label) && (
-            <p className="mt-2 font-extrabold text-balance">
-              {who.exam && stage ? <ExamLabel slug={who.slug} resultKey={who.resultKey} exam={who.exam} grade={stage} /> : (stage ?? label)}
+        <div className={`${COLUMN} pb-7 text-center`}>
+          <Face face={result.face} className={`mx-auto ${RESULT_FACE} animate-pop`} />
+          {who.exam ? (
+            // 맞힌 개수는 브라우저에서 붙는다. 붙을 때 아래가 밀리지 않게 한 줄 자리를 잡아 둔다.
+            <p className="mt-1 min-h-[1.5em] font-extrabold text-balance">
+              <ExamLabel slug={who.slug} resultKey={who.resultKey} exam={who.exam} />
             </p>
+          ) : (
+            (stage ?? label) && <p className="mt-1 font-extrabold text-balance">{stage ?? label}</p>
           )}
-          <h1 className="font-title mt-1 text-[2.5rem]">{result.title}</h1>
-          <p className="mt-2 text-lg leading-[1.45] font-bold text-balance">{result.say}</p>
+          <h1 className="font-title mt-1 text-[2.25rem]">{result.title}</h1>
+          <p className="mt-1.5 text-lg leading-[1.4] font-bold text-balance">{result.say}</p>
+          <ResultNote brag={result.brag}>
+            <OwnReason {...who} />
+          </ResultNote>
         </div>
         <div className="rounded-t-[26px] bg-paper pt-6 pb-12">
           <div className={COLUMN}>
             <ResultActions {...who} shareText={item.shareText} card={cardSpec(item, result)} />
-            <p className="mt-8 rounded-[18px] px-[18px] py-4 leading-[1.5] font-bold" style={{ backgroundColor: COLORS[result.color] }}>
-              <span className="block text-sm font-extrabold">자랑할 점</span>
-              {result.brag}
-            </p>
-            {highlights}
-            <div className="mt-6 flex flex-col gap-4 text-[1.0625rem] leading-[1.7]">
+            <div className="mt-5 empty:hidden">{highlights}</div>
+            <div className="mt-8 flex flex-col gap-4 text-[1.0625rem] leading-[1.7]">
               {result.body.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}

@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { Face } from "@/components/Face";
 import { MoreItems } from "@/components/ItemBoard";
+import { ResultNote } from "@/components/result/ResultNote";
+import { RESULT_FACE } from "@/components/result/ResultScreen";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { COLUMN } from "@/components/ui";
@@ -26,15 +28,16 @@ export function Result({ item, result }: { item: PickItem; result: PickItem["res
         </Link>
       </SiteHeader>
       <main>
-        <div className={`${COLUMN} pb-9 text-center`}>
-          <Face face={result.face} className="mx-auto w-[min(200px,52vw)] animate-pop" />
-          <p className="mt-2 font-extrabold">
+        <div className={`${COLUMN} pb-7 text-center`}>
+          <Face face={result.face} className={`mx-auto ${RESULT_FACE} animate-pop`} />
+          <p className="mt-1 font-extrabold">
             <Suspense fallback={hits}>
               <HitLine item={{ slug, version }} results={stages} resultKey={result.key} text={hits} />
             </Suspense>
           </p>
-          <h1 className="font-title mt-1 text-[2.5rem]">{result.title}</h1>
-          <p className="mt-2 text-lg leading-[1.45] font-bold text-balance">{result.say}</p>
+          <h1 className="font-title mt-1 text-[2.25rem]">{result.title}</h1>
+          <p className="mt-1.5 text-lg leading-[1.4] font-bold text-balance">{result.say}</p>
+          <ResultNote brag={result.brag} />
         </div>
         <div className="min-h-[60dvh] rounded-t-[26px] bg-paper pt-6 pb-12">
           <div className={COLUMN}>
@@ -46,11 +49,7 @@ export function Result({ item, result }: { item: PickItem; result: PickItem["res
                 card={cardSpec(item, result)}
                 ad={<AdSlot />}
               >
-                <p className="mt-8 rounded-[18px] px-[18px] py-4 leading-[1.5] font-bold" style={{ backgroundColor: COLORS[result.color] }}>
-                  <span className="block text-sm font-extrabold">자랑할 점</span>
-                  {result.brag}
-                </p>
-                <div className="mt-6 flex flex-col gap-4 text-[1.0625rem] leading-[1.7]">
+                <div className="mt-8 flex flex-col gap-4 text-[1.0625rem] leading-[1.7]">
                   {result.body.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>
                   ))}

@@ -6,7 +6,7 @@ import { COLORS } from "../content/types.ts";
 import { BASE } from "../design/colors.ts";
 import { faceDataUrl } from "../face/index.ts";
 import { SITE_NAME } from "../site.ts";
-import { fitLine, fitTitle, type OgCard, type OgText, ogText } from "./cards.ts";
+import { layoutOg, LINE_LEADING, type OgCard, type OgText, ogText, TITLE_GAP, TITLE_LEADING } from "./cards.ts";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -35,8 +35,7 @@ const rows = ({ lines }: OgText) =>
   ));
 
 export async function renderOg(card: OgCard): Promise<ImageResponse> {
-  const title = fitTitle(ogText(card.title));
-  const line = fitLine(ogText(card.line));
+  const { title, under, foot } = layoutOg(card);
   return new ImageResponse(
     (
       <div
@@ -62,14 +61,20 @@ export async function renderOg(card: OgCard): Promise<ImageResponse> {
                 fontFamily: "Bagel Fat One, Pretendard",
                 fontWeight: 400,
                 fontSize: title.size,
-                lineHeight: 1.12,
+                lineHeight: TITLE_LEADING,
               }}
             >
               {rows(title)}
             </div>
-            <div style={{ display: "flex", flexDirection: "column", marginTop: 20, fontSize: line.size, lineHeight: 1.35 }}>{rows(line)}</div>
+            <div style={{ display: "flex", flexDirection: "column", marginTop: TITLE_GAP, fontSize: under.size, lineHeight: LINE_LEADING }}>
+              {rows(under)}
+            </div>
           </div>
-          <div style={{ display: "flex", height: 36 }} />
+          {foot ? (
+            <div style={{ display: "flex", flexDirection: "column", fontSize: foot.size, lineHeight: LINE_LEADING }}>{rows(foot)}</div>
+          ) : (
+            <div style={{ display: "flex", height: 36 }} />
+          )}
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- OG 이미지 생성기 안의 그림 */}
         <img src={faceDataUrl(card.face, FACE)} width={FACE} height={FACE} alt="" />

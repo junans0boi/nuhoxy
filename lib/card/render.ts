@@ -1,6 +1,6 @@
 /** 브라우저에서 저장 이미지를 그린다. 서버로 아무것도 보내지 않는다. */
 import { faceDataUrl } from "../face/index.ts";
-import { CARD_HEIGHT, CARD_WIDTH, type CardSpec, type FontRole, layoutCard } from "./layout.ts";
+import { ANSWER_HEADING, BRAG_HEADING, CARD_HEIGHT, CARD_WIDTH, type CardSpec, type FontRole, layoutCard } from "./layout.ts";
 
 const FALLBACK = '-apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
 const font = (size: number, role: FontRole) =>
@@ -15,6 +15,17 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
+/** 모서리가 둥근 네모. roundRect가 없는 브라우저에서도 그려진다. */
+function roundedPath(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
+  context.beginPath();
+  context.moveTo(x + radius, y);
+  context.arcTo(x + width, y, x + width, y + height, radius);
+  context.arcTo(x + width, y + height, x, y + height, radius);
+  context.arcTo(x, y + height, x, y, radius);
+  context.arcTo(x, y, x + width, y, radius);
+  context.closePath();
+}
+
 export async function renderCard(spec: CardSpec): Promise<HTMLCanvasElement> {
   const canvas = document.createElement("canvas");
   canvas.width = CARD_WIDTH;
@@ -23,25 +34,45 @@ export async function renderCard(spec: CardSpec): Promise<HTMLCanvasElement> {
   if (!context) throw new Error("canvas is not available");
 
   // 한글 글꼴은 글자 묶음별로 나뉘어 있어 쓸 글자를 알려 주고 미리 받는다. 못 받으면 기기 글꼴로 그린다.
+  const body = [spec.eyebrow, spec.label, spec.say, BRAG_HEADING, spec.brag, ANSWER_HEADING, spec.answer?.question, spec.answer?.choice].join("");
   await Promise.all([
     document.fonts.load(font(100, "title"), spec.title),
-    document.fonts.load(font(100, "body"), spec.eyebrow + (spec.label ?? "") + spec.say + "abcdefghijklmnopqrstuvwxyz0123456789.-"),
+    document.fonts.load(font(100, "body"), `${body}abcdefghijklmnopqrstuvwxyz0123456789.-`),
   ]).catch(() => {});
 
-  const { background, ink, ops } = layoutCard(spec, (text, size, role) => {
+  const { background, ink, paper, muted, ops } = layoutCard(spec, (text, size, role) => {
     context.font = font(size, role);
     return context.measureText(text).width;
   });
 
   context.fillStyle = background;
   context.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
-  context.fillStyle = ink;
   context.textAlign = "center";
   context.textBaseline = "middle";
   for (const op of ops) {
     if (op.kind === "face") {
       context.drawImage(await loadImage(faceDataUrl(op.face, op.size)), op.x, op.y, op.size, op.size);
+    } else if (op.kind === "note") {
+      // 그림자를 먼저 깔고, 그 위에 테두리 두른 흰 종이를 놓는다.
+      context.fillStyle = ink;
+      roundedPath(context, op.x + op.shadow, op.y + op.shadow, op.width, op.height, op.radius);
+      context.fill();
+      roundedPath(context, op.x, op.y, op.width, op.height, op.radius);
+      context.fill();
+      context.fillStyle = paper;
+      roundedPath(context, op.x + op.border, op.y + op.border, op.width - op.border * 2, op.height - op.border * 2, op.radius - op.border);
+      context.fill();
+    } else if (op.kind === "rule") {
+      context.strokeStyle = muted;
+      context.lineWidth = 3;
+      context.setLineDash([12, 10]);
+      context.beginPath();
+      context.moveTo(op.x, op.y);
+      context.lineTo(op.x + op.width, op.y);
+      context.stroke();
+      context.setLineDash([]);
     } else {
+      context.fillStyle = op.muted ? muted : ink;
       context.font = font(op.size, op.font);
       context.fillText(op.text, op.x, op.y);
     }
