@@ -3,6 +3,7 @@ import type { TypeItem } from "../../lib/content/types.ts";
 export default {
   kind: "type",
   slug: "exam-week",
+  review: "2026-12-23",
   title: "시험기간 딴짓 유형",
   tagline: "공부 빼고 다 재밌는 일주일, 나는 뭘 하나",
   about: [
@@ -10,14 +11,14 @@ export default {
     "이 테스트는 공부를 얼마나 하는지는 안 물어봐요. 공부하려고 앉은 다음 어디로 새는지를 물어봐요. 새는 방향은 사람마다 정해져 있고, 학기가 바뀌어도 잘 안 바뀌어요. 그 방향을 열 가지로 나눴어요.",
     "문항은 열두 개, 2분이면 끝나요. 이걸 하고 있다는 것부터가 이미 딴짓이지만 2분은 봐줄 만해요. 같이 공부하기로 해 놓고 답이 없는 친구한테도 보내 보세요. 아마 바로 볼 거예요.",
   ],
-  shareText: "지금 이 링크 누르면 너도 시험기간 맞음",
+  shareText: "시험기간마다 내가 뭐 하는지 다 들킴. 너도 해 봐",
   color: "orange",
   face: { shape: "egg", color: "sky", eyes: "sleepy", mouth: "wavy", extras: ["coffee", "band"] },
   questions: [
     {
       text: "시험 일주일 전. 책을 폈는데 첫 줄부터 모르는 말이다",
       choices: [
-        { text: "검색한다. 40분 뒤 나무늘보를 보고 있다", weights: { squid: 3, series: 1 } },
+        { text: "검색한다. 한 시간 뒤 나무늘보를 보고 있다", weights: { squid: 3, series: 1 } },
         { text: "모르는 말을 형광펜으로 예쁘게 칠한다", weights: { planner: 3, guitar: 1 } },
         { text: "친구한테 묻는다. “이거 시험에 나온대?”", weights: { survey: 3, squid: 1 } },
         { text: "이건 당이 부족한 거다. 지갑을 챙긴다", weights: { snack: 3, seat: 1 } },
@@ -47,7 +48,7 @@ export default {
         { text: "10분짜리 영상을 여섯 개 본다", weights: { series: 3, squid: 1 } },
         { text: "방학 때 갈 바다 숙소를 저장한다", weights: { vacation: 3, planner: 1 } },
         { text: "쉬는 김에 서랍 한 칸만 비운다", weights: { cleaning: 3, guitar: 1 } },
-        { text: "계획표를 새로 짠다. 10분 밀렸으니까", weights: { planner: 3, cleaning: 1 } },
+        { text: "계획표에 ‘쉬는 시간’ 칸을 하나 더 그린다", weights: { planner: 3, cleaning: 1 } },
       ],
     },
     {
@@ -170,7 +171,7 @@ export default {
       brag: "새로 나온 간식은 나온 날에 벌써 먹어 봤다.",
       body: [
         "뇌는 당으로 움직인다는 말을 어디서 듣고 나서부터예요. 한 쪽 읽고 초콜릿, 두 쪽 읽고 젤리. 이 속도면 교재 한 권에 과자 140봉지가 들어요. 손에 가루가 묻으면 책을 못 넘기니까 그동안은 어쩔 수 없이 쉬고요.",
-        "간식 고르는 시간은 공부보다 진지해요. 1+1 앞에서 오래 고민하고, 새로 나온 맛은 의무감으로 집어요. 단것 다음엔 짠것, 짠것 다음엔 단것이라 끝날 수가 없어요. 알바생이 “오늘은 늦으셨네요” 하면 출석부가 완성된 거예요.",
+        "간식 고르는 시간은 공부보다 진지해요. 1+1 앞에서 오래 고민하고, 새로 나온 맛은 의무감으로 집어요. 단것 다음엔 짠 것, 짠 것 다음엔 단것이라 끝날 수가 없어요. 알바생이 “오늘은 늦으셨네요” 하면 출석부가 완성된 거예요.",
         "그래도 도서관에서는 인기가 많아요. 가방 지퍼 소리만 나면 여섯 명이 고개를 들어요. 어제 젤리를 얻어먹은 애는 오늘 필기를 들고 왔고요.",
       ],
       color: "pink",

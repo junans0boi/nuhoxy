@@ -3,6 +3,7 @@ import type { LevelItem } from "../../lib/content/types.ts";
 export default {
   kind: "level",
   slug: "dopamine",
+  review: "2026-12-23",
   title: "도파민력 테스트",
   tagline: "하나만 보고 끈다던 영상, 지금 몇 개째인가",
   about: [
@@ -15,10 +16,10 @@ export default {
   face: { shape: "blob", color: "sky", eyes: "wide", mouth: "oh", extras: ["phone"] },
   questions: [
     {
-      text: "알람을 끄려고 폰을 잡았다",
+      text: "아침에 눈 뜨자마자 폰을 잡았다",
       choices: [
         { text: "밤새 쌓인 알림을 싹 훑는다", points: 2 },
-        { text: "알람만 끄고 천장을 본다", points: 0 },
+        { text: "시간만 보고 천장을 본다", points: 0 },
         { text: "영상 하나 틀고 이불을 덮는다", points: 3 },
         { text: "비 오는지만 보고 일어난다", points: 1 },
       ],
@@ -72,13 +73,13 @@ export default {
       text: "과제 파일을 연 지 5분이 지났다",
       choices: [
         { text: "창이 열두 개, 과제 창은 안 보인다", points: 3 },
-        { text: "제목만 쓰고 글꼴을 고르고 있다", points: 1 },
+        { text: "물 뜨러 갔다가 냉장고 앞에 서 있다", points: 1 },
         { text: "나랑 생일이 같은 왕을 찾아냈다", points: 2 },
         { text: "놀랍게도 첫 문단을 쓰고 있다", points: 0 },
       ],
     },
     {
-      text: "집까지 40분, 폰이 곧 꺼진다",
+      text: "집까지 한 시간, 폰이 곧 꺼진다",
       choices: [
         { text: "꺼지기 전까지 영상 하나 더 본다", points: 3 },
         { text: "가방에 넣고 광고판을 읽는다", points: 0 },
@@ -90,7 +91,7 @@ export default {
       text: "새벽 1시, 드디어 불을 껐다",
       choices: [
         { text: "옛날 예능 그 장면이 보고 싶다", points: 2 },
-        { text: "‘하나만 더’가 벌써 여섯 번째다", points: 3 },
+        { text: "‘하나만 더’를 세다가 몇 번째인지 놓쳤다", points: 3 },
         { text: "내일 입을 옷을 머리로 골라 본다", points: 1 },
         { text: "베개에 닿은 뒤로 기억이 없다", points: 0 },
       ],

@@ -39,6 +39,11 @@ const FIRST_BATCH = [
   "kid-2000s",
   "godlife",
   "order-for-me",
+  "bought-or-not",
+  "procrastinate",
+  "first-day",
+  "exam-week",
+  "dopamine",
 ];
 
 /** 주 1편 순서. 지금은 쓰지 않는다(위 설명). 다시 쓰려면 첫 줄이 첫 공개일 + 7일, 다음 줄이 + 14일 … 매번 18시. null은 쉬는 주 */

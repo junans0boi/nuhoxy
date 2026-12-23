@@ -190,7 +190,10 @@ test("운영 홈: 날짜마다 화면에 놓이는 순서. 고정은 1번째, �
   const slugs = (day: string) => board(day).items.map((item) => item.slug);
 
   // 승인된 편은 날짜 없이 함께 열린다. 같은 색이 맞닿지 않게 뒤의 편이 밀린다.
-  const now = ["fortune-2027", "meme-2026", "pick-me", "groupchat", "read-ignore", "noonchi", "kid-2000s", "order-for-me", "homebody", "godlife"];
+  const now = [
+    ...["fortune-2027", "meme-2026", "pick-me", "groupchat", "read-ignore", "noonchi", "homebody", "kid-2000s"],
+    ...["godlife", "bought-or-not", "order-for-me", "procrastinate", "first-day", "exam-week", "dopamine"],
+  ];
   assert.deepEqual(slugs("2026-12-23"), now);
   // 운세 고정이 풀린 뒤에도 순서는 같다(모두 같은 때 열렸으므로).
   assert.deepEqual(slugs("2027-01-11"), now);
