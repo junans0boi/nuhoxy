@@ -36,7 +36,8 @@ const SUSPECT: [RegExp, string][] = [
 ];
 
 /**
- * 매운맛 길이. 저장 그림의 흰 쪽지(글자 44px, 안쪽 너비 832px)에서 두 줄 안에 들어가는 길이다.
+ * 매운맛 길이. 줄은 저장 그림의 말풍선 딱지(글자 38px, 안쪽 너비 816px, lib/card/layout.ts의 BUBBLE)에서 두 줄,
+ * 변호는 글자 32px 한 줄 너비 920px에서 두 줄 안에 들어가는 길이다(tests/card.test.ts가 꽉 채워 확인한다).
  * 쪽지에 넣는 brag가 45자인데, 매운맛은 줄 셋과 변호가 한 장에 함께 들어가야 해서 더 짧게 잡았다.
  */
 export const SPICY_LIMIT = { line: 32, defense: 40 } as const;

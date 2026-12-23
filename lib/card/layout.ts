@@ -1,6 +1,6 @@
 /** 저장 이미지(1080×1920)의 배치. 캔버스 없이 계산해 테스트할 수 있다. 결과 화면의 색 칸과 같은 그림이다. */
 import type { Reason } from "../content/score.ts";
-import { COLORS, type ColorKey, type Face } from "../content/types.ts";
+import { COLORS, type ColorKey, type Face, type Spicy } from "../content/types.ts";
 import { BASE } from "../design/colors.ts";
 import { SITE_HOST } from "../site.ts";
 
@@ -17,6 +17,8 @@ export interface CardSpec {
   brag: string;
   /** 이 결과를 가른 내 답. 이 기기에서 한 사람에게만 있다. 자리가 모자라면 질문부터 빠진다. */
   answer?: Reason;
+  /** 매운맛을 고른 사람만. 있으면 흰 쪽지(자랑할 점과 내 답) 자리에 "너 혹시…"와 말풍선 딱지 셋, 변호 한 줄이 들어간다. */
+  spicy?: Spicy;
   color: ColorKey;
   face: Face;
 }
@@ -42,6 +44,15 @@ const MAX_FACE = 480;
  * shadow는 쪽지 아래로 비워 두는 자리다. 흐린 바닥 그림자는 그보다 조금 더 내려가 주소 위 빈자리에서 사라진다.
  */
 const NOTE = { width: MAX_TEXT_WIDTH, padX: 44, padY: 32, radius: 36, border: 6, cut: 10, shadow: 12 };
+
+/**
+ * 매운맛 말풍선. 32자(SPICY_LIMIT.line) 한 줄이 글자 38px에서 두 줄 안에 든다. 칸마다 글에 맞춰 좁아지고,
+ * 번갈아 왼쪽, 오른쪽으로 offset만큼 비켜 rotate만큼 기운다. 꼬리는 비킨 쪽에서 나온다.
+ */
+export const BUBBLE = { maxWidth: 880, padX: 32, padY: 16, radius: 32, border: 6, cut: 8, tail: 18, offset: 28, gap: 12 } as const;
+const BUBBLE_TILT = [-1.2, 1, -0.8] as const;
+/** 매운맛 카드의 얼굴은 쪽지 카드보다 작아도 된다. 글이 넷(줄 셋과 변호)이라 얼굴까지 크면 들어가지 않는다. */
+export const MIN_SPICY_FACE = 220;
 
 export type FontRole = "title" | "body";
 
@@ -89,7 +100,29 @@ export interface RuleOp {
   width: number;
 }
 
-export type CardOp = TextOp | FaceOp | NoteOp | RuleOp;
+/**
+ * 매운맛 한 줄을 담은 말풍선 딱지. 흰 종이에 잉크 테두리, 흰 칼선과 바닥 그림자를 두르고 조금 기울어 붙는다.
+ * cx, cy는 가운데이고, 글줄의 y는 가운데에서 잰 거리다. 꼬리는 tail 쪽 옆구리 아래에서 옆으로 나온다(위아래 자리를 먹지 않는다).
+ */
+export interface BubbleOp {
+  kind: "bubble";
+  cx: number;
+  cy: number;
+  width: number;
+  height: number;
+  /** 기울기(도). 시계 방향이 + */
+  rotate: number;
+  radius: number;
+  border: number;
+  cut: number;
+  tail: "left" | "right";
+  /** 글은 왼쪽 정렬이다. padX는 왼쪽 테두리에서 글까지 */
+  padX: number;
+  lines: { text: string; y: number }[];
+  size: number;
+}
+
+export type CardOp = TextOp | FaceOp | NoteOp | RuleOp | BubbleOp;
 
 export interface CardLayout {
   background: string;
@@ -158,6 +191,8 @@ export function balanceText(text: string, maxWidth: number, measure: (text: stri
 }
 
 export const BRAG_HEADING = "자랑할 점";
+/** 매운맛 줄 셋 위의 머리말. 줄은 1인칭이라 사이트가 "너 혹시…" 하고 묻고 내가 들키는 모양이 된다. */
+export const SPICY_LEAD = "너 혹시…";
 /** 질문을 뺐을 때 답 위에 적는다. */
 export const ANSWER_HEADING = "내가 고른 답";
 
@@ -187,7 +222,9 @@ const heightOf = (blocks: readonly Block[]) => blocks.reduce((sum, block) => sum
 export function layoutCard(spec: CardSpec, measure: Measure): CardLayout {
   const center = CARD_WIDTH / 2;
   const available = CONTENT_BOTTOM - SAFE_TOP;
-  const answer = spec.answer?.choice ? spec.answer : undefined;
+  const { spicy } = spec;
+  // 매운맛 카드에는 쪽지가 없어 내가 고른 답도 들어가지 않는다.
+  const answer = spec.answer?.choice && !spicy ? spec.answer : undefined;
 
   const attempt = ({ answer: keep, scale }: (typeof FITS)[number]) => {
     const text = (value: string, size: number, leading: number, font: FontRole, gap: number, width = MAX_TEXT_WIDTH, muted = false): Block => {
@@ -203,51 +240,23 @@ export function layoutCard(spec: CardSpec, measure: Measure): CardLayout {
     const say = text(spec.say, 50, 1.36, "body", 20);
     // 단계나 맞힌 개수는 결과 화면처럼 한 줄 아래에 작게 놓는다. 낮게 나와도 결과 이름이 먼저 읽힌다.
     const label = spec.label ? [text(spec.label, 36, 1.3, "body", 14)] : [];
-    const brag = [inNote(BRAG_HEADING, 30, 1.3, 0, true), inNote(spec.brag, 44, 1.36, 4)];
-    const picked =
-      answer && keep !== "none"
-        ? [
-            keep === "full" ? inNote(answer.question, 34, 1.34, 0, true) : inNote(ANSWER_HEADING, 30, 1.3, 0, true),
-            inNote(answer.choice, 44, 1.36, 4),
-          ]
-        : [];
-
     const faceGap = 28;
-    const noteGap = 36;
-    const ruleGap = 24;
-    const noteHeight = NOTE.padY * 2 + heightOf(brag) + (picked.length > 0 ? ruleGap * 2 + heightOf(picked) : 0);
-    const rest = heightOf([eyebrow, title, say, ...label]) + faceGap + noteGap + noteHeight + NOTE.shadow;
+    const below = spicy ? spicyPart(spicy, text, scale, measure) : notePart(spec.brag, answer, keep, inNote);
+    const rest = heightOf([eyebrow, title, say, ...label]) + faceGap + below.height;
     const faceSize = Math.max(0, Math.min(MAX_FACE, available - rest));
 
     const draw = (): CardOp[] => {
       const ops: CardOp[] = [];
-      let y = SAFE_TOP + (available - rest - faceSize) / 2;
-      const place = (block: Block) => {
-        y += block.gap;
-        for (const line of block.lines) {
-          ops.push({ kind: "text", text: line, x: center, y: y + block.lineHeight / 2, size: block.size, font: block.font, ...(block.muted && { muted: true }) });
-          y += block.lineHeight;
-        }
-      };
-
+      const cursor = { y: SAFE_TOP + (available - rest - faceSize) / 2 };
+      const place = placer(ops, cursor, center);
       place(eyebrow);
-      y += faceGap;
-      ops.push({ kind: "face", face: spec.face, x: center - faceSize / 2, y, size: faceSize });
-      y += faceSize;
+      cursor.y += faceGap;
+      ops.push({ kind: "face", face: spec.face, x: center - faceSize / 2, y: cursor.y, size: faceSize });
+      cursor.y += faceSize;
       place(title);
       place(say);
       label.forEach(place);
-      y += noteGap;
-      const { width, radius, border, cut, shadow, padX, padY } = NOTE;
-      ops.push({ kind: "note", x: center - width / 2, y, width, height: noteHeight, radius, border, cut, shadow });
-      y += padY;
-      brag.forEach(place);
-      if (picked.length > 0) {
-        y += ruleGap;
-        ops.push({ kind: "rule", x: center - width / 2 + padX, y, width: width - padX * 2 });
-        y += ruleGap;
-        picked.forEach(place);
-      }
+      below.draw(ops, cursor, place);
       ops.push({ kind: "text", text: SITE_HOST, x: center, ...HOST, font: "body" });
       return ops;
     };
@@ -255,7 +264,122 @@ export function layoutCard(spec: CardSpec, measure: Measure): CardLayout {
   };
 
   // 답이 없으면 답을 줄이는 단계는 건너뛴다. 끝까지 안 맞으면 마지막 것을 쓰고 얼굴이 MIN_FACE보다 작아진다.
+  // 매운맛은 답이 없는 단계만 쓰고, 얼굴은 MIN_SPICY_FACE까지 작아져도 된다.
   const fits = FITS.filter((fit) => (answer ? true : fit.answer === "none")).map(attempt);
-  const { draw } = fits.find((fit) => fit.faceSize >= MIN_FACE) ?? fits[fits.length - 1];
+  const least = spicy ? MIN_SPICY_FACE : MIN_FACE;
+  const { draw } = fits.find((fit) => fit.faceSize >= least) ?? fits[fits.length - 1];
   return { background: COLORS[spec.color], ink: BASE.ink, paper: BASE.paper, muted: BASE.muted, ops: draw() };
+}
+
+type Place = (block: Block) => void;
+interface Cursor {
+  y: number;
+}
+/** 얼굴과 한 줄 아래의 칸. 쪽지이거나 매운맛이다. */
+interface Part {
+  /** 위 간격과 그림자 자리까지 */
+  height: number;
+  draw: (ops: CardOp[], cursor: Cursor, place: Place) => void;
+}
+
+/** 글 덩이를 가운데에 줄마다 놓고 cursor를 내린다. */
+const placer =
+  (ops: CardOp[], cursor: Cursor, center: number): Place =>
+  (block) => {
+    cursor.y += block.gap;
+    for (const line of block.lines) {
+      const { size, font } = block;
+      ops.push({ kind: "text", text: line, x: center, y: cursor.y + block.lineHeight / 2, size, font, ...(block.muted && { muted: true }) });
+      cursor.y += block.lineHeight;
+    }
+  };
+
+/** 흰 쪽지: 자랑할 점, 그 아래 점선과 내가 고른 답 */
+function notePart(
+  bragText: string,
+  answer: Reason | undefined,
+  keep: (typeof FITS)[number]["answer"],
+  inNote: (value: string, size: number, leading: number, gap: number, muted?: boolean) => Block,
+): Part {
+  const brag = [inNote(BRAG_HEADING, 30, 1.3, 0, true), inNote(bragText, 44, 1.36, 4)];
+  const picked =
+    answer && keep !== "none"
+      ? [keep === "full" ? inNote(answer.question, 34, 1.34, 0, true) : inNote(ANSWER_HEADING, 30, 1.3, 0, true), inNote(answer.choice, 44, 1.36, 4)]
+      : [];
+  const noteGap = 36;
+  const ruleGap = 24;
+  const noteHeight = NOTE.padY * 2 + heightOf(brag) + (picked.length > 0 ? ruleGap * 2 + heightOf(picked) : 0);
+  return {
+    height: noteGap + noteHeight + NOTE.shadow,
+    draw(ops, cursor, place) {
+      const center = CARD_WIDTH / 2;
+      cursor.y += noteGap;
+      const { width, radius, border, cut, shadow, padX, padY } = NOTE;
+      ops.push({ kind: "note", x: center - width / 2, y: cursor.y, width, height: noteHeight, radius, border, cut, shadow });
+      cursor.y += padY;
+      brag.forEach(place);
+      if (picked.length > 0) {
+        cursor.y += ruleGap;
+        ops.push({ kind: "rule", x: center - width / 2 + padX, y: cursor.y, width: width - padX * 2 });
+        cursor.y += ruleGap;
+        picked.forEach(place);
+      }
+    },
+  };
+}
+
+/** 말풍선이 기울었을 때 차지하는 세로 길이(칼선 포함) */
+export const tiltedHeight = (width: number, height: number, degrees: number, cut: number): number => {
+  const angle = (Math.abs(degrees) * Math.PI) / 180;
+  return height * Math.cos(angle) + width * Math.sin(angle) + cut * 2;
+};
+
+/** 매운맛: "너 혹시…", 말풍선 딱지 셋, 변호 한 줄 */
+function spicyPart(
+  spicy: Spicy,
+  text: (value: string, size: number, leading: number, font: FontRole, gap: number) => Block,
+  scale: number,
+  measure: Measure,
+): Part {
+  const lead = text(SPICY_LEAD, 40, 1.25, "body", 24);
+  const defense = text(spicy.defense, 32, 1.3, "body", 20);
+  const size = Math.round(38 * scale);
+  const lineHeight = size * 1.28;
+  const { maxWidth, padX, padY, radius, border, cut, offset, gap } = BUBBLE;
+  const bubbles = spicy.lines.map((line, i) => {
+    const lines = balanceText(line, maxWidth - padX * 2, (part) => measure(part, size, "body"));
+    const width = Math.max(...lines.map((part) => measure(part, size, "body"))) + padX * 2;
+    const height = lines.length * lineHeight + padY * 2;
+    const rotate = BUBBLE_TILT[i % BUBBLE_TILT.length];
+    return { lines, width, height, rotate, gap: i === 0 ? 10 : gap, box: tiltedHeight(width, height, rotate, cut) };
+  });
+  return {
+    height: heightOf([lead, defense]) + bubbles.reduce((sum, bubble) => sum + bubble.gap + bubble.box, 0),
+    draw(ops, cursor, place) {
+      place(lead);
+      bubbles.forEach((bubble, i) => {
+        cursor.y += bubble.gap;
+        // 번갈아 왼쪽, 오른쪽으로 비켜 붙는다. 꼬리는 비킨 쪽에서 나온다.
+        const side = i % 2 === 0 ? -1 : 1;
+        const { width, height, rotate } = bubble;
+        ops.push({
+          kind: "bubble",
+          cx: CARD_WIDTH / 2 + side * offset,
+          cy: cursor.y + bubble.box / 2,
+          width,
+          height,
+          rotate,
+          radius,
+          border,
+          cut,
+          tail: side < 0 ? "left" : "right",
+          padX,
+          lines: bubble.lines.map((part, j) => ({ text: part, y: -height / 2 + padY + lineHeight * (j + 0.5) })),
+          size,
+        });
+        cursor.y += bubble.box;
+      });
+      place(defense);
+    },
+  };
 }
