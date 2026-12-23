@@ -9,6 +9,7 @@ test("콘텐츠별 합과 비율, 끝에 합계", () => {
     [
       row("few", "start", 2),
       row("many", "daily_visit", 30),
+      row("many", "return_visit", 12),
       row("many", "pageview", 50),
       row("many", "start", 6),
       row("many", "start", 4),
@@ -23,6 +24,7 @@ test("콘텐츠별 합과 비율, 끝에 합계", () => {
   assert.deepEqual(Object.keys(table), ["many", "few", "합계"]);
   assert.deepEqual(table.many, {
     접속자: 30,
+    "다시 온": 12,
     방문: 50,
     시작: 10,
     완료: 8,
@@ -30,6 +32,7 @@ test("콘텐츠별 합과 비율, 끝에 합계", () => {
     공유: 3,
     "친구 방문": 4,
     "친구 시작": 2,
+    "다시 온÷접속자": "40%",
     "완료÷시작": "80%",
     "저장+공유÷완료": "50%",
     "친구 시작÷완료": "25%",
