@@ -3,7 +3,7 @@ export function Facts({ facts }: { facts: readonly { name: string; value: string
   return (
     <dl className="flex flex-wrap border-y border-line">
       {facts.map(({ name, value }, i) => (
-        <div key={name} className={`min-w-[5rem] flex-1 py-2.5 ${i > 0 ? "border-l border-line pl-3" : ""}`}>
+        <div key={name} className={`min-w-[4.25rem] flex-1 py-2.5 ${i > 0 ? "border-l border-line pl-3" : ""}`}>
           <dt className="text-xs font-semibold text-muted">{name}</dt>
           <dd className="font-extrabold tabular-nums">{value}</dd>
         </div>
