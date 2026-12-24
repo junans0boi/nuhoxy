@@ -1,84 +1,29 @@
-import Link from "next/link";
-import { Face } from "@/components/Face";
-import { COLORS, type Item } from "@/lib/content/types";
-import { homeBoard, type TileSize, timeBadges } from "@/lib/home/board";
+import { CaseCard } from "@/components/case/CaseCard";
+import { CaseTabs } from "@/components/CaseTabs";
+import { TOPIC_KEYS, TOPICS } from "@/lib/content/topics";
+import type { Item } from "@/lib/content/types";
+import { homeOrder } from "@/lib/home/board";
 
-const SPAN: Record<TileSize, string> = {
-  one: "",
-  wide: "@min-[19rem]:col-span-2",
-  big: "@min-[19rem]:col-span-2 lg:row-span-2",
-  full: "@min-[19rem]:max-lg:col-span-2 lg:col-span-4",
-};
-
-const WIDE_FACE = "-mb-8 w-[150px] lg:-mb-10 lg:w-[208px]";
-const FACE: Record<TileSize, string> = {
-  one: "-mb-6 w-32 lg:-mb-8 lg:w-44",
-  wide: WIDE_FACE,
-  big: "-mb-9 w-[184px] lg:-mb-14 lg:w-[380px]",
-  full: WIDE_FACE,
-};
-
-/** 형식에서 정해지는 딱지. 콘텐츠 파일에 따로 적지 않는다. */
-const KIND_BADGE: Partial<Record<Item["kind"], string>> = { pick: "친구랑" };
-
-/** 흰 칼선을 두른 스티커 딱지. 읽는 글이라 ±3° 안에서만 기운다. */
-const BADGE = "block rounded-full border-[2.5px] border-ink px-2.5 text-[0.8125rem] leading-[1.45] font-extrabold sticker-box [--cut:3px]";
-const BADGE_TILT = ["-rotate-3", "rotate-2", "-rotate-1"];
-
-/** 칸의 딱지들. 맨 위 고정의 끝나는 날은 잉크 바탕, 나머지는 흰 바탕이다. 칸의 색과 관계없이 읽힌다. */
-function Badges({ item }: { item: Item }) {
-  const kind = KIND_BADGE[item.kind];
-  const badges = [...timeBadges(item), ...(kind ? [{ kind: "kind", text: kind }] : [])];
-  if (badges.length === 0) return null;
-  return (
-    // 제목 앞에 있어 "1월 10일까지, 제목"처럼 읽힌다.
-    <span className="mb-2 flex flex-wrap gap-x-2 gap-y-1.5 pt-0.5 pl-0.5">
-      {badges.map(({ kind, text }, i) => (
-        <span key={text} className={`${BADGE} ${BADGE_TILT[i % BADGE_TILT.length]} ${kind === "season" ? "bg-ink text-paper" : "bg-paper text-ink"}`}>
-          {text}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** 색 칸 하나. 얼굴이 칸 아래에서 내다본다. */
-function Tile({ item, size, lead }: { item: Item; size: TileSize; lead: boolean }) {
-  return (
-    <li className={SPAN[size]}>
-      <Link
-        href={`/t/${item.slug}`}
-        className={`flex h-full flex-col justify-between overflow-hidden px-4 pt-4 focus-visible:relative focus-visible:-outline-offset-6 lg:min-h-[250px] lg:px-[22px] lg:pt-[22px] ${size === "one" ? "min-h-[196px]" : ""}`}
-        style={{ backgroundColor: COLORS[item.color] }}
-      >
-        <span>
-          <Badges item={item} />
-          <span className={`font-title block ${lead ? "text-[2rem] lg:text-[3rem]" : "text-2xl lg:text-[1.75rem]"}`}>{item.title}</span>
-          <span className={`mt-1 block leading-[1.4] font-bold text-balance ${lead ? "lg:text-lg" : "text-[0.9375rem]"}`}>
-            {item.tagline}
-          </span>
-        </span>
-        <Face face={item.face} className={`max-w-full self-end ${FACE[size]}`} />
-      </Link>
-    </li>
-  );
-}
-
-function Board({ items, sizes, lead = false }: { items: readonly Item[]; sizes: readonly TileSize[]; lead?: boolean }) {
-  return (
-    // 글자를 크게 키워 두 칸이 좁아지면 한 줄에 하나씩 놓는다. 좁은 칸에서는 "2026"이 중간에 끊긴다.
-    <div className="@container">
-      <ul className="grid @min-[19rem]:max-lg:grid-cols-2 lg:grid-cols-4">
-        {items.map((item, i) => (
-          <Tile key={item.slug} item={item} size={sizes[i]} lead={lead && i === 0} />
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/** 홈의 판. 칸이 틈 없이 붙고 몇 개든 빈칸이 없다. 모바일 2열, PC 4열. 첫 칸이 지금 미는 콘텐츠다. */
+/**
+ * 홈의 사건 파일함. 카드는 모두 서버에서 그려 두고, 색인 탭(CaseTabs)은 감추고 보이는 일만 한다.
+ * 그래서 스크립트가 없어도 모든 편의 링크가 있다. 순서는 homeOrder, 탭은 열린 편이 있는 주제만.
+ */
 export function ItemBoard({ items }: { items: readonly Item[] }) {
-  const board = homeBoard(items);
-  return <Board items={board.items} sizes={board.sizes} lead />;
+  const tabs = TOPIC_KEYS.map((key) => ({
+    key,
+    name: TOPICS[key].name,
+    band: TOPICS[key].band,
+    count: items.filter((item) => item.topic === key).length,
+  })).filter(({ count }) => count > 0);
+  return (
+    <section aria-labelledby="cases-title" className="pt-7 lg:pt-8">
+      <h2 id="cases-title" className="font-title px-5 pb-3 text-[1.375rem] lg:px-1">
+        사건 파일함
+      </h2>
+      <CaseTabs
+        tabs={tabs}
+        cards={homeOrder(items).map((item) => ({ slug: item.slug, topic: item.topic, card: <CaseCard item={item} /> }))}
+      />
+    </section>
+  );
 }

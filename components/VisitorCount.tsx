@@ -25,7 +25,7 @@ function Line({ visitors }: { visitors: Visitors }) {
 }
 
 /**
- * 홈 판 아래의 "오늘 N명 · 누적 M명". 홈은 미리 만든 화면이라 열린 뒤 받아 온다.
+ * 홈 맨 아래의 "오늘 N명 · 누적 M명". 홈은 미리 만든 화면이라 열린 뒤 받아 온다.
  * 받기 전과 실패했을 때는 같은 높이의 빈 줄로 남아 아래가 밀리지 않는다.
  */
 export function VisitorCount() {
@@ -48,7 +48,7 @@ export function VisitorCount() {
   }, []);
 
   return (
-    <p className="text-muted grid px-[18px] pt-6 text-center text-sm leading-normal lg:px-10">
+    <p className="text-muted grid px-4 pt-8 text-center text-sm leading-normal">
       <span aria-hidden="true" className="invisible col-start-1 row-start-1">
         <Line visitors={SIZER} />
       </span>
