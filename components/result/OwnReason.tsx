@@ -2,7 +2,6 @@
 
 import { Section } from "@/components/result/Section";
 import { useResultView } from "@/components/result/useResultView";
-import { SHEET } from "@/components/ui";
 import type { ScoreRange } from "@/lib/play/exam";
 import { keepQuotes } from "@/lib/design/text";
 
@@ -15,9 +14,9 @@ export function OwnReason({ slug, resultKey, exam }: { slug: string; resultKey: 
   if (!reason?.choice) return null;
   return (
     <Section title="결정적 증거" note="이 답 때문에 나왔어요">
-      <div className={`${SHEET} px-4 py-3.5 leading-[1.45]`}>
+      <div className="leading-[1.5]">
         <p className="text-[0.9375rem] text-muted">{keepQuotes(reason.question)}</p>
-        <p className="mt-1 text-[1.0625rem] font-extrabold">{reason.choice}</p>
+        <p className="mt-0.5 text-[1.0625rem] font-bold">{reason.choice}</p>
       </div>
     </Section>
   );

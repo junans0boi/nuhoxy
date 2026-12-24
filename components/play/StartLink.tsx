@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { Arrow } from "@/components/case/Arrow";
 import { buttonClass } from "@/components/ui";
 import { parseAnswers, readAnswers, readOutcome, subscribe } from "@/lib/play/store";
 
@@ -17,7 +16,6 @@ export function StartLink({ slug, counts }: { slug: string; counts: readonly num
   return (
     <Link href={`/t/${slug}/play`} className={buttonClass("ink")}>
       {answered > 0 && !finished ? `${Math.min(answered + 1, counts.length)}번부터 이어 하기` : "테스트 시작"}
-      <Arrow />
     </Link>
   );
 }

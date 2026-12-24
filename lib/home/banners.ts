@@ -1,5 +1,5 @@
 /**
- * 홈 맨 위 알림판(폴더가 몇 초마다 넘어가는 칸)의 형식과 고르기. 내용은 content/banners.ts에 적는다.
+ * 홈 맨 위 알림판(한 장씩 몇 초마다 넘어가는 칸)의 형식과 고르기. 내용은 content/banners.ts에 적는다.
  * 홈은 빌드 때 만들고 매일 18:05에 다시 만드므로, 날짜로 고르는 일도 그때 한 번 한다.
  */
 import { DAY, dayStart } from "../content/publish.ts";
@@ -20,7 +20,7 @@ interface Dated {
 
 /** 글을 직접 적는 포스터 */
 export interface Banner extends Dated {
-  /** 폴더 색인에 적는 짧은 글 */
+  /** 제목 위에 적는 짧은 글 */
   tag: string;
   /** 큰 제목. 줄바꿈(\n)으로 두 줄까지, 줄마다 BANNER_LIMIT.titleLine자 안쪽 */
   title: string;
@@ -30,7 +30,7 @@ export interface Banner extends Dated {
   sub: string;
   /** 버튼 글. 눌러서 무엇을 하는지 쉬운 말로 */
   cta: string;
-  /** 폴더 색을 빌려 올 주제(lib/content/topics.ts) */
+  /** 알림판이 다루는 주제(lib/content/topics.ts) */
   topic: TopicKey;
 }
 
@@ -53,7 +53,7 @@ export interface Slide extends Pick<Banner, "id" | "href" | "tag" | "title" | "m
 export const NEW_CASE_ID = "new-case";
 
 /**
- * 길이 상한. 390px 휴대폰에서 폴더 속 종이의 글자 칸이 286px쯤이다.
+ * 길이 상한. 390px 휴대폰에서 글자 칸이 286px쯤이다.
  * 제목은 그 칸에서 한 줄로 크게, 아래 줄은 320px에서 두 줄, 색인과 버튼은 한 줄에 들어가는 길이다.
  */
 export const BANNER_LIMIT = { titleLine: 9, titleLines: 2, sub: 24, tag: 8, cta: 8 } as const;

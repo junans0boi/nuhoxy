@@ -7,7 +7,7 @@ import { type ResultView, useResultView } from "@/components/result/useResultVie
 import { VersusInvite } from "@/components/result/VersusInvite";
 import { VersusSides } from "@/components/result/VersusSides";
 import { ShareActions } from "@/components/ShareActions";
-import { buttonClass, SHEET } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
 import type { CardSpec } from "@/lib/card/layout";
 import type { ItemKind } from "@/lib/content/types";
 import { type ScoreRange, scoreLabel } from "@/lib/play/exam";
@@ -51,9 +51,9 @@ export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: 
 
   if (!own) {
     return (
-      <div className={`${SHEET} p-4`}>
+      <div>
         <VersusInvite slug={slug} kind={kind} resultKey={resultKey} title={card.title}>
-          <p className="mb-3 text-center leading-[1.5] font-bold text-balance">{visitorLine(kind, view, exam)}</p>
+          <p className="mb-3 text-center leading-[1.5] font-semibold text-balance">{visitorLine(kind, view, exam)}</p>
         </VersusInvite>
         <PlayLink slug={slug} kind={kind} forYou={forYou} />
       </div>
@@ -66,7 +66,7 @@ export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: 
     // 받는 사람에게는 자기 운세다. 생일이나 돈, 일, 연애가 몇 번째 글인지는 주소에 넣지 않는다.
     return (
       <Section title="친구한테 알려 주기">
-        <div className={`${SHEET} p-4`}>
+        <div>
           <ShareActions slug={slug} card={card} shareUrl={`${path}?for=you`} shareText="네 것도 대신 봤는데 이거 나왔어" fileName={fileName} />
         </div>
       </Section>
@@ -75,7 +75,7 @@ export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: 
   const scored = exam && score !== undefined ? { path: `${path}?n=${score}`, label: scoreLabel(exam.total, score) } : null;
   return (
     <Section title={kind === "fortune" ? "친구한테도 보여 주기" : "친구도 조사해 보기"} note={own.savedOn && `${monthAndDay(own.savedOn)}에 내가 받은 결과예요`}>
-      <div className={`${SHEET} p-4`}>
+      <div>
         {/* 운세는 겨루는 것이 아니라 나란히 놓지 않는다. */}
         {kind !== "fortune" && (
           <div className="mb-4">

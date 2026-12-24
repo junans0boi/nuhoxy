@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { Arrow } from "@/components/case/Arrow";
 import { buttonClass } from "@/components/ui";
 import { lastQuiz, resumable } from "@/lib/pick/flow";
 import { readResume } from "@/lib/pick/resume";
@@ -21,12 +20,10 @@ export function StartButtons({ slug, version }: { slug: string; version: number 
       {resume && (
         <Link href={`${play}?${resume}`} className={buttonClass("ink")}>
           {device.quizzes.includes(new URLSearchParams(resume).get("p") ?? "") ? "옆 친구가 이어서 맞히기" : "친구 문제 이어서 맞히기"}
-          <Arrow />
         </Link>
       )}
       <Link href={play} className={buttonClass(resume ? "key" : "ink")}>
         {last ? "새 문제 내기" : resume ? "내 문제 내기" : "친구에게 문제 내기"}
-        {!resume && <Arrow />}
       </Link>
       {last && (
         <Link href={`${play}?p=${last}`} className={buttonClass("key")}>

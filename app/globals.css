@@ -59,15 +59,10 @@
 
 /* 제목. 굵고 촘촘한 Pretendard다. 크기는 쓰는 쪽에서 정한다. */
 @utility font-title {
-  font-weight: 900;
-  letter-spacing: -0.045em;
-  line-height: 1.24;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.28;
   text-wrap: balance;
-}
-
-/* 봉인 테이프의 빗금(components/case/Tape.tsx). 누르는 것에는 쓰지 않는다. */
-@utility hazard {
-  background: repeating-linear-gradient(-55deg, var(--hi) 0 14px, var(--ink) 14px 28px);
 }
 
 /* 형광펜. 글자 아래쪽에만 칠한다. 누르는 것에는 쓰지 않는다. 줄이 바뀌어도 줄마다 이어진다. */

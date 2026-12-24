@@ -6,7 +6,7 @@ export default {
   review: "2026-12-23",
   title: "2027 신년운세",
   charge: "너 혹시 벌써 내년 운이 궁금했지?",
-  chargeMark: "벌써 내년 운",
+  chargeMark: "궁금했지",
   topic: "luck",
   tagline: "용하진 않지만 눈치는 빠른 새해 운세",
   about: [

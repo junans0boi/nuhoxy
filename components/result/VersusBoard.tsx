@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { useResultView } from "@/components/result/useResultView";
 import { VersusSides } from "@/components/result/VersusSides";
 import { ShareActions } from "@/components/ShareActions";
-import { COLUMN, SHEET } from "@/components/ui";
+import { COLUMN } from "@/components/ui";
 import { type VersusExtra, versusSpec } from "@/lib/card/versus";
 import type { ItemKind } from "@/lib/content/types";
 import { subscribe } from "@/lib/play/store";
@@ -40,7 +40,7 @@ export function VersusBoard({
 
   return (
     <section aria-labelledby="versus-title" className={`${COLUMN} pt-1 pb-4`}>
-      <div className={`${SHEET} p-4`}>
+      <div>
         <p className="text-sm font-bold text-muted">친구랑 붙어 봤다</p>
         <h2 id="versus-title" className="font-title mt-0.5 text-[1.625rem]">
           {versus.headline}

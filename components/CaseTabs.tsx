@@ -10,8 +10,6 @@ const FIRST = 6;
 interface Tab {
   key: TopicKey;
   name: string;
-  /** 점 색 */
-  band: string;
   count: number;
 }
 
@@ -23,10 +21,10 @@ interface Card {
 }
 
 const TAB =
-  "inline-flex min-h-12 flex-none items-center gap-1.5 rounded-t-xl border-2 border-b-0 px-3.5 text-[0.9375rem] font-bold whitespace-nowrap focus-visible:-outline-offset-4";
+  "inline-flex min-h-12 flex-none items-center gap-1 text-[0.9375rem] whitespace-nowrap focus-visible:-outline-offset-4";
 
 /**
- * 색인 탭과 그 아래 서랍. 탭은 왼쪽, 오른쪽, Home, End로 옮기고 옮기면 바로 골라진다.
+ * 색인 탭과 그 아래 목록. 탭은 왼쪽, 오른쪽, Home, End로 옮기고 옮기면 바로 골라진다.
  * 휴대폰에서 접어 두는 것은 CSS로 해서 첫 그림부터 자리가 같다. 스크립트가 없으면 탭과 버튼을 빼고 모두 보인다.
  */
 export function CaseTabs({ tabs, cards }: { tabs: readonly Tab[]; cards: readonly Card[] }) {
@@ -35,7 +33,7 @@ export function CaseTabs({ tabs, cards }: { tabs: readonly Tab[]; cards: readonl
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const list = useRef<HTMLUListElement>(null);
 
-  const all: { key: TopicKey | null; name: string; band?: string; count: number }[] = [{ key: null, name: "전체", count: cards.length }, ...tabs];
+  const all: { key: TopicKey | null; name: string; count: number }[] = [{ key: null, name: "전체", count: cards.length }, ...tabs];
   const current = all.findIndex((tab) => tab.key === picked);
   const shown = cards.filter((card) => picked === null || card.topic === picked).map((card) => card.slug);
   const folded = open ? 0 : Math.max(0, shown.length - FIRST);
@@ -75,9 +73,9 @@ export function CaseTabs({ tabs, cards }: { tabs: readonly Tab[]; cards: readonl
         aria-label="주제"
         data-needs-script
         onKeyDown={onKeyDown}
-        className="flex scroll-px-4 gap-1 overflow-x-auto overscroll-x-contain px-4 shadow-[inset_0_-2px_0_var(--ink)] [scrollbar-width:none] lg:px-0 [&::-webkit-scrollbar]:hidden"
+        className="flex scroll-px-5 gap-5 overflow-x-auto overscroll-x-contain px-5 shadow-[inset_0_-1px_0_var(--line)] [scrollbar-width:none] lg:px-0 [&::-webkit-scrollbar]:hidden"
       >
-        {all.map(({ key, name, band, count }, i) => (
+        {all.map(({ key, name, count }, i) => (
           <button
             key={name}
             ref={(el) => {
@@ -91,27 +89,26 @@ export function CaseTabs({ tabs, cards }: { tabs: readonly Tab[]; cards: readonl
             aria-label={`${name} ${count}건`}
             tabIndex={i === current ? 0 : -1}
             onClick={() => pick(i)}
-            className={`${TAB} ${i === current ? "border-ink bg-paper" : "mb-0.5 border-transparent bg-soft text-muted hover:text-ink"}`}
+            className={`${TAB} ${i === current ? "font-bold shadow-[inset_0_-2px_0_var(--ink)]" : "font-medium text-muted hover:text-ink"}`}
           >
-            {band && <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: band }} />}
             {name}
-            <span className="text-xs font-extrabold tabular-nums">{count}</span>
+            <span className="text-[0.8125rem] font-medium text-muted tabular-nums">{count}</span>
           </button>
         ))}
       </div>
-      <div id="case-panel" role="tabpanel" aria-labelledby={`case-tab-${picked ?? "all"}`} className="bg-paper px-4 pt-4 pb-5 lg:rounded-b-[18px]">
-        <ul ref={list} className="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3">
+      <div id="case-panel" role="tabpanel" aria-labelledby={`case-tab-${picked ?? "all"}`} className="px-5 lg:px-0">
+        <ul ref={list} className="grid grid-cols-1 md:grid-cols-2 md:gap-x-10">
           {cards.map(({ slug, card }) => {
             const at = shown.indexOf(slug);
             return (
-              <li key={slug} data-case={slug} className={at < 0 ? "hidden" : at >= FIRST && !open ? "max-md:hidden" : undefined}>
+              <li key={slug} data-case={slug} className={`border-b border-line ${at < 0 ? "hidden" : at >= FIRST && !open ? "max-md:hidden" : ""}`}>
                 {card}
               </li>
             );
           })}
         </ul>
         {folded > 0 && (
-          <button type="button" data-needs-script onClick={unfold} className={`${buttonClass("key")} mt-3.5 md:hidden`}>
+          <button type="button" data-needs-script onClick={unfold} className={`${buttonClass("key")} mt-4 md:hidden`}>
             나머지 {folded}건 더 보기
           </button>
         )}
