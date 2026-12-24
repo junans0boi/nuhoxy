@@ -1,10 +1,12 @@
-/** 저장 이미지(1080×1920)의 배치. 기울어진 판정서 한 장에 혐의, 결과 이름, 한 줄, 자랑할 점(또는 추가 증거)이 들어간다. */
+/** 저장 이미지(1080×1920)의 배치. 기울어진 판정서 한 장에 혐의와 증거물 그림, 결과 이름, 한 줄, 자랑할 점(또는 추가 증거)이 들어간다. */
 import type { Reason } from "../content/score.ts";
 import type { TopicKey } from "../content/topics.ts";
 import type { Spicy } from "../content/types.ts";
 import { BASE } from "../design/colors.ts";
 import {
   drawStack,
+  HEAD_SPACE,
+  headPart,
   INNER_WIDTH,
   INNER_X,
   layoutSheet,
@@ -27,6 +29,8 @@ export interface CardSpec {
   /** 혐의 한 줄 */
   charge: string;
   topic: TopicKey;
+  /** 증거물 그림의 이름(편의 slug) */
+  art?: string;
   /** 사건 번호. "No.006" */
   caseNo?: string;
   /** 결과의 한 줄 아래의 작은 글. 예: "5단계 중 4단계", "15문항 중 9개 맞힘" */
@@ -55,7 +59,6 @@ export const DEFENSE_HEADING = "변호";
 /** 질문을 뺐을 때 답 위에 적는다. */
 export const ANSWER_HEADING = "내가 고른 답";
 export const STAMP_TEXT = "딱 걸림";
-const CHARGE_HEADING = "혐의";
 const TITLE_HEADING = "판정";
 
 /** 결과 이름의 글자 크기. 자리가 되는 만큼 max까지 키운다. min보다 작아지면 FITS의 다음 단계로 간다. */
@@ -101,23 +104,22 @@ export function layoutCard(spec: CardSpec, measure: Measure): SheetLayout {
     const text = (value: string, style: TextStyle) => textPart(value, { ...style, size: Math.round(style.size * scale) }, measure);
     const heading = (value: string, gap = 0, color: string = BASE.muted, x = INNER_X) => text(value, { size: 30, leading: 1.3, role: "strong", gap, color, x });
 
-    const charge = [heading(CHARGE_HEADING), text(spec.charge, { size: 50, leading: 1.24, role: "title", gap: 6 })];
-    const rule: Part = { gap: 26, height: 4, draw: (y) => [{ kind: "box", x: INNER_X, y, width: INNER_WIDTH, height: 4, radius: 2, color: BASE.ink }] };
+    const head = headPart(spec, measure, scale)!;
     const say = text(spec.say, { size: 42, leading: 1.38, role: "body", gap: 16 });
     const score = scorePart(spec, scale, measure);
     const extra = spicy ? spicyPart(spicy, text, scale) : bragPart(spec.brag, answer, keep, text);
 
-    const verdict = heading(TITLE_HEADING, 18);
-    const sections = (name: Part) => [...charge, rule, name, say, ...score, extra];
-    const rest = stackHeight(sections({ gap: 0, height: 0, draw: () => [] })) + verdict.gap;
+    const verdict = heading(TITLE_HEADING);
+    const sections = (name: Part) => [name, say, ...score, extra];
+    const rest = stackHeight(sections({ gap: 0, height: 0, draw: () => [] })) + head.height + HEAD_SPACE;
     const { name, size } = namePart(spec, verdict, MAX_INNER_HEIGHT - rest, measure);
 
     const build = () => {
       const parts = sections(name);
-      // 혐의 아래 선, 판정, 단계, 아래 칸 앞에서만 벌린다.
-      const loose = new Set<Part>([rule, name, ...score, extra]);
-      const stretch = Math.min(MAX_STRETCH, Math.max(0, MAX_INNER_HEIGHT - stackHeight(parts)) / loose.size);
-      return layoutSheet(spec, parts.map((part) => (loose.has(part) ? { ...part, gap: part.gap + stretch } : part)), measure);
+      // 판정, 단계, 아래 칸 앞에서만 벌린다.
+      const loose = new Set<Part>([name, ...score, extra]);
+      const stretch = Math.min(MAX_STRETCH, Math.max(0, MAX_INNER_HEIGHT - head.height - HEAD_SPACE - stackHeight(parts)) / loose.size);
+      return layoutSheet(spec, parts.map((part) => (loose.has(part) ? { ...part, gap: part.gap + stretch } : part)), measure, head);
     };
     return { size, build };
   };
@@ -164,7 +166,7 @@ function scorePart({ label, stage }: CardSpec, scale: number, measure: Measure):
   if (!label) return [];
   const size = Math.round(34 * scale);
   const height = 44 * scale;
-  const cells = stage ? { width: 84 * scale, height: 26 * scale, gap: 10 * scale } : undefined;
+  const cells = stage ? { width: 84 * scale, height: 18 * scale, gap: 10 * scale } : undefined;
   const x = INNER_X + (stage && cells ? stage.of * (cells.width + cells.gap) + 12 : 0);
   return [
     {
@@ -178,9 +180,8 @@ function scorePart({ label, stage }: CardSpec, scale: number, measure: Measure):
               y: y + (height - cells.height) / 2,
               width: cells.width,
               height: cells.height,
-              radius: 8,
-              color: i + 1 < stage.at ? BASE.ink : i + 1 === stage.at ? BASE.hi : BASE.line,
-              ...(i + 1 === stage.at && { border: { width: 5, color: BASE.ink } }),
+              radius: 9,
+              color: i < stage.at ? BASE.ink : BASE.line,
             }))
           : []),
         ...linesPart([label], { size, leading: height / size, role: "strong", x }, measure).draw(y),
@@ -205,7 +206,7 @@ function bragPart(brag: string, answer: Reason | undefined, keep: (typeof FITS)[
           strong(answer.choice),
         ]
       : [];
-  return panel([heading(BRAG_HEADING), strong(brag), ...picked], { color: BASE.desk, gap: 28, padY: 26 });
+  return panel([heading(BRAG_HEADING), strong(brag), ...picked], { color: BASE.soft, gap: 28, padY: 26 });
 }
 
 /** 추가 증거 셋과 변호. 번호와 "변호"가 왼쪽 한 줄로 선다. */
@@ -231,7 +232,7 @@ function spicyPart(spicy: Spicy, text: Text, scale: number): Part {
 export const cardText = ({ eyebrow, charge, caseNo = "", label = "", title, say, brag, answer, spicy }: CardSpec): string =>
   [
     SHEET_TEXT,
-    [CHARGE_HEADING, TITLE_HEADING, BRAG_HEADING, ANSWER_HEADING, SPICY_HEADING, DEFENSE_HEADING, STAMP_TEXT].join(""),
+    [TITLE_HEADING, BRAG_HEADING, ANSWER_HEADING, SPICY_HEADING, DEFENSE_HEADING, STAMP_TEXT].join(""),
     [eyebrow, charge, caseNo, label, title, say, brag].join(""),
     answer ? answer.question + answer.choice : "",
     spicy ? spicy.lines.join("") + spicy.defense : "",

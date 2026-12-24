@@ -61,7 +61,7 @@ export function ResultScreen({
             kind={item.kind}
             resultKey={result.key}
             eyebrow={item.title}
-            extra={{ charge: item.charge, topic: item.topic, caseNo: caseLabel(item.slug) }}
+            extra={{ charge: item.charge, topic: item.topic, art: item.slug, caseNo: caseLabel(item.slug) }}
             results={versusResults(item)}
           />
         )}

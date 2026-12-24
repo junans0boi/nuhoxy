@@ -16,18 +16,20 @@ export interface OgCard {
   title: string;
   /** 제목에서 형광펜을 그을 부분. 없으면 제목 전체에 긋는다. */
   mark?: string;
-  /** 제목 아래 한 줄 */
+  /** 제목 아래 한 줄. 편은 콘텐츠 제목, 결과는 결과의 한 줄 */
   line: string;
-  /** 색인에 적는 콘텐츠 제목. 홈에는 없다. */
+  /** 결과 이름 위에 적는 콘텐츠 제목 */
   tab?: string;
+  /** 오른쪽 증거물 그림의 이름(lib/design/evidence.ts) */
+  art: string;
   /** 오른쪽 위의 작은 글. "사건 No.006" */
   caseNo?: string;
   /** 한 줄 아래의 작은 글. 단계가 있는 결과에만 있다. 예: "5단계 중 4단계" */
   stage?: string;
   /** "딱 걸림" 도장. 유형·단계 편의 결과에만 있다. */
   stamp?: boolean;
-  /** 책상과 색인 글자의 색. 홈에는 없다. */
-  topic?: TopicKey;
+  /** 바탕색 */
+  topic: TopicKey;
   /** charge는 두세 줄까지 고르게 나누고, name은 한 줄이나 두 줄로 가장 크게 놓는다. */
   kind: "charge" | "name";
 }
@@ -44,6 +46,8 @@ export const HOME_CARD: OgCard = {
   title: "너 혹시 이것도 했지?",
   mark: "이것도 했지",
   line: SITE_DESCRIPTION,
+  art: "home",
+  topic: "chat",
 };
 
 const caseText = (slug: string) => {
@@ -51,13 +55,13 @@ const caseText = (slug: string) => {
   return label && `사건 ${label}`;
 };
 
-/** 대화방에서 누르게 하는 것은 혐의다. 제목은 색인에, 소개 한 줄은 아래에 작게 둔다. */
+/** 대화방에서 누르게 하는 것은 혐의다. 제목은 그 아래에 작게 둔다. */
 export const itemCard = (item: Item): OgCard => ({
   kind: "charge",
   title: item.charge,
   mark: item.chargeMark,
-  line: item.tagline,
-  tab: item.title,
+  line: item.title,
+  art: item.slug,
   caseNo: caseText(item.slug),
   topic: item.topic,
 });
@@ -68,6 +72,7 @@ export const resultCard = (item: Item, result: Result): OgCard => ({
   title: result.title,
   line: result.say,
   tab: item.title,
+  art: item.slug,
   caseNo: caseText(item.slug),
   stage: stageLabel(item, result),
   stamp: hasStamp(item),
@@ -75,32 +80,34 @@ export const resultCard = (item: Item, result: Result): OgCard => ({
 });
 
 /**
- * 그림의 틀. 그리기(render.tsx)도 이 값으로 그린다. 위에는 글자 로고와 사건 번호, 그 아래에 색인이 달린 흰 판정서가 놓인다.
- * 판정서는 저장 이미지처럼 조금 기울고 그림 아래로 잘려 나간다. 글은 모두 그림 안에 있다.
+ * 그림의 틀. 그리기(render.tsx)도 이 값으로 그린다. 편의 색으로 통째로 칠하고 위에는 글자 로고와 사건 번호,
+ * 그 아래 왼쪽에 큰 제목, 오른쪽에 증거물 그림이 놓인다. 제목 아래의 작은 글은 그림 밑까지 가로를 다 쓴다.
  */
 export const OG_FRAME = {
   width: 1200,
   height: 630,
   /** 로고 줄 */
-  desk: { x: 56, y: 26, height: 60, logo: 50, caseNo: 30 },
-  tab: { height: 54, size: 32, padX: 32 },
-  /** 색인 아래 흰 종이의 자리. 아래는 그림 밖까지 이어진다. */
-  sheet: { x: 40, y: 152, width: 1120, height: 540, padX: 52, rotate: -1 },
+  desk: { x: 64, y: 34, height: 60, logo: 50, caseNo: 30 },
   /** 글을 놓는 세로 자리 */
-  content: { top: 172, bottom: 600 },
+  content: { top: 112, bottom: 594 },
 };
-export const TEXT_X = OG_FRAME.sheet.x + OG_FRAME.sheet.padX;
-export const TEXT_WIDTH = OG_FRAME.sheet.width - OG_FRAME.sheet.padX * 2;
+export const TEXT_X = OG_FRAME.desk.x;
+export const TEXT_WIDTH = OG_FRAME.width - TEXT_X * 2;
+/** 증거물 그림의 자리. 높이는 그림의 비율(evidence-image.ts)대로 */
+export const ART = { width: 416, height: 321, gap: 16 };
+/** 제목이 쓰는 너비. 그림이 나머지를 쓴다. */
+export const TITLE_WIDTH = TEXT_WIDTH - ART.width - ART.gap;
 export const TITLE_LEADING = 1.14;
 export const LINE_LEADING = 1.35;
-/** 제목과 그 아래 한 줄 사이 */
-export const TITLE_GAP = 18;
+/** 제목(이나 그림)과 그 아래 한 줄 사이 */
+export const TITLE_GAP = 16;
 /** 한 줄과 단계 사이 */
-export const STAGE_GAP = 10;
-/** 도장. row는 이름 위에 한 줄을 쓸 때의 높이, gap은 옆에 놓일 때 이름과의 사이 */
-export const STAMP = { width: 238, height: 72, size: 44, rotate: -5, row: 88, gap: 40 };
-const LINE_SIZE = 40;
+export const STAGE_GAP = 6;
+/** 도장. 증거물 그림의 오른쪽 아래에 겹쳐 찍는다. */
+export const STAMP = { width: 218, height: 68, size: 41, rotate: -7 };
+const LINE_SIZE = 42;
 const STAGE_SIZE = 34;
+export const TAB_SIZE = 36;
 const TEXT_HEIGHT = OG_FRAME.content.bottom - OG_FRAME.content.top;
 
 /** 글자 폭 어림(em). 생성기에는 재는 기능이 없다. 한글은 0.88em을 넘지 않는다. */
@@ -114,14 +121,14 @@ const splits = (words: readonly string[], count: number): string[][] => [
 ];
 
 /**
- * 혐의를 작은 미리보기에서도 읽히게 세 줄까지 가운데 글자가 가장 커지는 쪽으로 놓는다.
+ * 혐의를 작은 미리보기에서도 읽히게 네 줄까지 가운데 글자가 가장 커지는 쪽으로 놓는다.
  * 붙여 읽는 말이나 형광펜 자리가 두 줄로 갈리면, 글자가 꽤 커질 때만 그렇게 한다. 같으면 줄이 적은 쪽, 그다음 짧은 줄이 긴 쪽
  */
 export function fitCharge(charge: string, height: number, mark = ""): FitText {
-  const [{ size, lines }] = splits(charge.split(" "), 3)
+  const [{ size, lines }] = splits(charge.split(" "), 4)
     .map((lines) => {
       const widths = lines.map(widthOf);
-      const size = Math.floor(Math.min(132, TEXT_WIDTH / Math.max(...widths), height / (lines.length * TITLE_LEADING)));
+      const size = Math.floor(Math.min(132, TITLE_WIDTH / Math.max(...widths), height / (lines.length * TITLE_LEADING)));
       const cut = !lines.some((line) => line.includes(mark));
       return { lines, shortest: Math.min(...widths), size, score: size * (leans(lines) ? 0.8 : 1) * (cut ? 0.85 : 1) };
     })
@@ -134,39 +141,34 @@ const small = (text: string, size: number): FitText => ({ size, lines: balanceTe
 const oneLine = (text: string, size: number): FitText => small(text, Math.max(34, Math.min(size, Math.floor(TEXT_WIDTH / widthOf(ogText(text))))));
 
 export interface OgLayout {
+  /** 결과 이름 위의 콘텐츠 제목 */
+  tab?: FitText;
   title: FitText;
-  /** 제목 바로 아래 */
+  /** 제목 아래 */
   under: FitText;
   /** 그 아래 작은 단계. 단계가 있는 결과에만 있다. */
   stage?: FitText;
-  /** 이름 위에 도장이 쓰는 줄의 높이. 도장이 첫 줄 옆에 놓이면 0 */
-  stampRow: number;
-  /** 도장 줄까지 더한, 글 전체의 높이 */
+  /** 제목과 그림이 나란히 놓이는 줄의 높이 */
+  row: number;
+  /** 글 전체의 높이 */
   height: number;
 }
 
 /** 줄 묶음의 높이 */
 export const textHeight = (text: FitText, leading = LINE_LEADING): number => text.lines.length * text.size * leading;
 
-/** 그림에 들어가는 글의 줄과 크기. 한 줄과 단계가 쓰고 남은 자리만큼 제목을 키운다. */
+/** 그림에 들어가는 글의 줄과 크기. 작은 글이 쓰고 남은 자리만큼 제목을 키운다. */
 export function layoutOg(card: OgCard): OgLayout {
   const under = oneLine(card.line, LINE_SIZE);
   const stage = card.stage === undefined ? undefined : small(card.stage, STAGE_SIZE);
+  const tab = card.tab === undefined ? undefined : small(card.tab, TAB_SIZE);
   const rest = TITLE_GAP + textHeight(under) + (stage ? STAGE_GAP + textHeight(stage) : 0);
-  const text = ogText(card.title);
   const room = TEXT_HEIGHT - rest;
-  const name = (stampRow: number, firstWidth = TEXT_WIDTH) => ({
-    stampRow,
-    title: fitName(text, { width: TEXT_WIDTH, height: room - stampRow, max: 168, leading: TITLE_LEADING, firstWidth }, widthOf),
-  });
-  // 도장은 이름의 첫 줄 오른쪽에 찍는다. 첫 줄이 길면 이름 위에 한 줄 자리를 낸다. 이름이 커지는 쪽을 고른다.
-  const [{ title, stampRow }] =
-    card.kind === "charge"
-      ? [{ title: fitCharge(text, room, card.mark), stampRow: 0 }]
-      : card.stamp
-        ? [name(0, TEXT_WIDTH - STAMP.width - STAMP.gap), name(STAMP.row)].sort((a, b) => b.title.size - a.title.size)
-        : [name(0)];
-  return { title, under, ...(stage && { stage }), stampRow, height: stampRow + rest + textHeight(title, TITLE_LEADING) };
+  const tabHeight = tab ? textHeight(tab) : 0;
+  const text = ogText(card.title);
+  const title = card.kind === "charge" ? fitCharge(text, room, card.mark) : fitName(text, { width: TITLE_WIDTH, height: room - tabHeight, max: 150, leading: TITLE_LEADING }, widthOf);
+  const row = Math.max(ART.height, tabHeight + textHeight(title, TITLE_LEADING));
+  return { title, under, ...(tab && { tab }), ...(stage && { stage }), row, height: row + rest };
 }
 
 export interface Piece {

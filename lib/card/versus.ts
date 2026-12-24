@@ -6,6 +6,8 @@ import type { TopicKey } from "../content/topics.ts";
 import { BASE } from "../design/colors.ts";
 import type { Versus } from "../play/versus.ts";
 import {
+  HEAD_SPACE,
+  headPart,
   INNER_WIDTH,
   INNER_X,
   layoutSheet,
@@ -31,8 +33,10 @@ export interface VersusSide {
 export interface VersusExtra {
   /** 혐의 한 줄 */
   charge?: string;
-  /** 주제. 책상 색이 된다. */
+  /** 주제. 바탕과 머리의 색이 된다. */
   topic?: TopicKey;
+  /** 증거물 그림의 이름(편의 slug) */
+  art?: string;
   /** "No.006" */
   caseNo?: string;
 }
@@ -52,8 +56,8 @@ export interface VersusSpec extends VersusExtra {
 
 export const isVersusSpec = (spec: object): spec is VersusSpec => "versus" in spec && spec.versus === true;
 
-/** @param extra 혐의, 주제, 사건 번호. Item을 그대로 넘기지 말고 세 칸만 넘긴다(그림을 다시 만들지 정하는 열쇠가 된다). */
-export const versusSpec = (eyebrow: string, { me, friend, headline, line }: Versus, { charge, topic, caseNo }: VersusExtra = {}): VersusSpec => ({
+/** @param extra 혐의, 주제, 그림, 사건 번호. Item을 그대로 넘기지 말고 네 칸만 넘긴다(그림을 다시 만들지 정하는 열쇠가 된다). */
+export const versusSpec = (eyebrow: string, { me, friend, headline, line }: Versus, { charge, topic, art, caseNo }: VersusExtra = {}): VersusSpec => ({
   versus: true,
   eyebrow,
   headline,
@@ -62,10 +66,10 @@ export const versusSpec = (eyebrow: string, { me, friend, headline, line }: Vers
   friend: { who: "친구", title: friend.title },
   ...(charge && { charge }),
   ...(topic && { topic }),
+  ...(art && { art }),
   ...(caseNo && { caseNo }),
 });
 
-const CHARGE_HEADING = "혐의";
 const HEADLINE_HEADING = "둘이 붙어 본 결과";
 /** 두 칸과 그 사이 */
 const GUTTER = 28;
@@ -97,27 +101,27 @@ export function layoutVersus(spec: VersusSpec, measure: Measure): SheetLayout {
         const left = INNER_X + i * (COLUMN.width + GUTTER);
         const x = left + COLUMN.pad;
         return [
-          { kind: "box" as const, x: left, y, width: COLUMN.width, height, radius: 24, color: BASE.desk },
+          { kind: "box" as const, x: left, y, width: COLUMN.width, height, radius: 24, color: BASE.soft },
           ...linesPart([who], { size: 40, leading: 1.3, role: "strong", color: BASE.muted, x }, measure).draw(y + COLUMN.padY),
           ...linesPart(fit.lines, { size, leading: VERSUS_NAME.leading, role: "title", x, highlight: true }, measure).draw(y + COLUMN.padY + whoHeight + 14),
         ];
       }),
   };
 
-  const rule: Part = { gap: 36, height: 4, draw: (y) => [{ kind: "box", x: INNER_X, y, width: INNER_WIDTH, height: 4, radius: 2, color: BASE.ink }] };
-  const charge = spec.charge ? [text(CHARGE_HEADING, heading), text(spec.charge, { size: 50, leading: 1.24, role: "title", gap: 6 }), rule] : [];
-  const caption = text(HEADLINE_HEADING, { ...heading, gap: 32 });
+  const head = headPart(spec, measure);
+  const caption = text(HEADLINE_HEADING, heading);
   const line = text(spec.line, { size: 46, leading: 1.36, role: "strong", gap: 40 });
   const headlineGap = 8;
-  const rest = stackHeight([...charge, caption, columns, line]) + headlineGap;
+  const rest = stackHeight([caption, columns, line]) + headlineGap + (head ? head.height + HEAD_SPACE : 0);
   const headline = fitName(spec.headline, { width: INNER_WIDTH, height: MAX_INNER_HEIGHT - rest, max: 132, leading: 1.14 }, em);
   return layoutSheet(
     spec,
-    [...charge, caption, linesPart(headline.lines, { size: headline.size, leading: 1.14, role: "title", gap: headlineGap }, measure), columns, line],
+    [caption, linesPart(headline.lines, { size: headline.size, leading: 1.14, role: "title", gap: headlineGap }, measure), columns, line],
     measure,
+    head,
   );
 }
 
 /** 그림에 들어가는 모든 글. 그리기 전에 이 글자들의 글꼴을 받는다. */
 export const versusText = ({ eyebrow, headline, line, me, friend, charge = "", caseNo = "" }: VersusSpec): string =>
-  [SHEET_TEXT, CHARGE_HEADING, HEADLINE_HEADING, eyebrow, headline, line, me.who, me.title, friend.who, friend.title, charge, caseNo].join("");
+  [SHEET_TEXT, HEADLINE_HEADING, eyebrow, headline, line, me.who, me.title, friend.who, friend.title, charge, caseNo].join("");

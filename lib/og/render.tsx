@@ -6,8 +6,9 @@ import { STAMP_TEXT } from "../card/layout.ts";
 import type { FitText } from "../card/text.ts";
 import { TOPICS } from "../content/topics.ts";
 import { BASE } from "../design/colors.ts";
+import { evidenceImage } from "../design/evidence-image.ts";
 import { SITE_NAME } from "../site.ts";
-import { layoutOg, LINE_LEADING, markLines, OG_FRAME, type OgCard, ogText, STAGE_GAP, STAMP, TEXT_WIDTH, TEXT_X, TITLE_GAP, TITLE_LEADING } from "./cards.ts";
+import { ART, layoutOg, LINE_LEADING, markLines, OG_FRAME, type OgCard, STAGE_GAP, STAMP, TEXT_WIDTH, TEXT_X, TITLE_GAP, TITLE_LEADING, TITLE_WIDTH } from "./cards.ts";
 
 export const OG_SIZE = { width: OG_FRAME.width, height: OG_FRAME.height };
 
@@ -45,24 +46,15 @@ const titleRows = ({ lines, size }: FitText, mark?: string) =>
     </div>
   ));
 
-const GRID_STEP = 60;
-const grid = [
-  ...Array.from({ length: OG_FRAME.width / GRID_STEP }, (_, i) => ({ left: i * GRID_STEP + 40, top: 0, width: 2, height: OG_FRAME.height })),
-  ...Array.from({ length: Math.ceil(OG_FRAME.height / GRID_STEP) }, (_, i) => ({ left: 0, top: i * GRID_STEP + 30, width: OG_FRAME.width, height: 2 })),
-];
-
 export async function renderOg(card: OgCard): Promise<ImageResponse> {
-  const { title, under, stage, stampRow, height } = layoutOg(card);
-  const { desk, tab, sheet, content } = OG_FRAME;
-  const topic = card.topic && TOPICS[card.topic];
+  const { tab, title, under, stage, row, height } = layoutOg(card);
+  const { desk, content } = OG_FRAME;
   const top = content.top + (content.bottom - content.top - height) / 2;
   const black = { fontWeight: 900, letterSpacing: `${TRACKING}em` };
+  const quiet = `${BASE.ink}CC`;
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: topic?.tint ?? BASE.desk, color: BASE.ink, fontFamily: "Pretendard", fontWeight: 800, letterSpacing: "-0.02em" }}>
-        {grid.map((line, i) => (
-          <div key={i} style={{ position: "absolute", ...line, background: `${BASE.ink}0F` }} />
-        ))}
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: TOPICS[card.topic].fill, color: BASE.ink, fontFamily: "Pretendard", fontWeight: 800, letterSpacing: "-0.02em" }}>
         <div style={{ position: "absolute", left: desk.x, right: desk.x, top: desk.y, height: desk.height, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           {/* 글자 로고(components/Wordmark.tsx) */}
           <div style={{ display: "flex", alignItems: "baseline", fontSize: desk.logo, lineHeight: 1.2, ...black }}>
@@ -70,42 +62,26 @@ export async function renderOg(card: OgCard): Promise<ImageResponse> {
             <div style={{ backgroundImage: HIGHLIGHT }}>{SITE_NAME.slice(1)}</div>
             <div style={{ fontSize: desk.logo * 0.8, marginLeft: desk.logo * 0.1 }}>?</div>
           </div>
-          {card.caseNo && <div style={{ fontSize: desk.caseNo, color: BASE.muted }}>{card.caseNo}</div>}
+          {card.caseNo && <div style={{ fontSize: desk.caseNo, color: quiet }}>{card.caseNo}</div>}
         </div>
-        <div style={{ position: "absolute", left: 0, top: 0, width: OG_FRAME.width, height: OG_FRAME.height, display: "flex", transform: `rotate(${sheet.rotate}deg)` }}>
-          <div style={{ position: "absolute", left: sheet.x, top: sheet.y, width: sheet.width, height: sheet.height, background: BASE.paper, borderRadius: card.tab ? "0 30px 0 0" : "30px 30px 0 0" }} />
-          {card.tab && (
-            <div
-              style={{
-                position: "absolute",
-                left: sheet.x,
-                top: sheet.y - tab.height,
-                height: tab.height + 2,
-                display: "flex",
-                alignItems: "flex-end",
-                padding: `0 ${tab.padX}px`,
-                background: BASE.paper,
-                borderRadius: "22px 22px 0 0",
-                fontSize: tab.size,
-                lineHeight: 1.3,
-                color: topic?.ink,
-              }}
-            >
-              {ogText(card.tab)}
+        <div style={{ position: "absolute", left: TEXT_X, top, width: TEXT_WIDTH, display: "flex", flexDirection: "column" }}>
+          <div style={{ height: row, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ width: TITLE_WIDTH, display: "flex", flexDirection: "column" }}>
+              {tab && <div style={{ display: "flex", flexDirection: "column", fontSize: tab.size, lineHeight: LINE_LEADING, color: quiet }}>{rows(tab)}</div>}
+              <div style={{ display: "flex", flexDirection: "column", fontSize: title.size, lineHeight: TITLE_LEADING, ...black }}>{titleRows(title, card.mark)}</div>
             </div>
-          )}
-          <div style={{ position: "absolute", left: TEXT_X, top, width: TEXT_WIDTH, display: "flex", flexDirection: "column" }}>
-            {card.stamp && (
-              <div style={{ height: stampRow, display: "flex" }}>
-                <div style={{ position: "absolute", right: 0, top: stampRow ? 0 : 16, width: STAMP.width, height: STAMP.height, display: "flex", padding: 4, border: `4px solid ${BASE.spicy}`, borderRadius: 14, transform: `rotate(${STAMP.rotate}deg)` }}>
+            <div style={{ position: "relative", width: ART.width, height: ART.height, display: "flex" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- 화면이 아니라 그림으로 굳는다 */}
+              <img src={evidenceImage(card.art, ART.width)} width={ART.width} height={ART.height} />
+              {card.stamp && (
+                <div style={{ position: "absolute", right: -8, bottom: -6, width: STAMP.width, height: STAMP.height, display: "flex", padding: 4, background: BASE.paper, border: `4px solid ${BASE.spicy}`, borderRadius: 14, transform: `rotate(${STAMP.rotate}deg)` }}>
                   <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${BASE.spicy}`, borderRadius: 8, fontSize: STAMP.size, color: BASE.spicy, ...black }}>{STAMP_TEXT}</div>
                 </div>
-              </div>
-            )}
-            <div style={{ display: "flex", flexDirection: "column", fontSize: title.size, lineHeight: TITLE_LEADING, ...black }}>{titleRows(title, card.mark)}</div>
-            <div style={{ display: "flex", flexDirection: "column", marginTop: TITLE_GAP, fontSize: under.size, lineHeight: LINE_LEADING, color: card.kind === "charge" ? BASE.muted : BASE.ink }}>{rows(under)}</div>
-            {stage && <div style={{ display: "flex", flexDirection: "column", marginTop: STAGE_GAP, fontSize: stage.size, lineHeight: LINE_LEADING, color: BASE.muted }}>{rows(stage)}</div>}
+              )}
+            </div>
           </div>
+          <div style={{ display: "flex", flexDirection: "column", marginTop: TITLE_GAP, fontSize: under.size, lineHeight: LINE_LEADING }}>{rows(under)}</div>
+          {stage && <div style={{ display: "flex", flexDirection: "column", marginTop: STAGE_GAP, fontSize: stage.size, lineHeight: LINE_LEADING, color: quiet }}>{rows(stage)}</div>}
         </div>
       </div>
     ),

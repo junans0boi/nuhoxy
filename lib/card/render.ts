@@ -1,5 +1,6 @@
 /** 브라우저에서 저장 이미지를 그린다. 서버로 아무것도 보내지 않는다. */
 import { BASE } from "../design/colors.ts";
+import { evidenceImage } from "../design/evidence-image.ts";
 import { type CardSpec, cardText, layoutCard } from "./layout.ts";
 import { type BoxOp, CARD_HEIGHT, CARD_WIDTH, type FontRole, type Measure, SHEET, type SheetLayout, type SheetOp, type StampOp, type TextOp } from "./sheet.ts";
 
@@ -69,10 +70,13 @@ function drawStamp(context: CanvasRenderingContext2D, { cx, cy, width, height, r
   context.restore();
 }
 
-function drawOp(context: CanvasRenderingContext2D, op: SheetOp) {
+function drawOp(context: CanvasRenderingContext2D, op: SheetOp, art: ReadonlyMap<string, HTMLImageElement>) {
   if (op.kind === "text") drawText(context, op);
   else if (op.kind === "box") drawBox(context, op);
-  else if (op.kind === "stamp") drawStamp(context, op);
+  else if (op.kind === "art") {
+    const image = art.get(op.of);
+    if (image) context.drawImage(image, op.x, op.y, op.width, op.height);
+  } else if (op.kind === "stamp") drawStamp(context, op);
   else {
     context.strokeStyle = BASE.muted;
     context.lineWidth = 3;
@@ -85,29 +89,37 @@ function drawOp(context: CanvasRenderingContext2D, op: SheetOp) {
   }
 }
 
-/** 책상의 옅은 모눈 */
-function drawDesk(context: CanvasRenderingContext2D, background: string) {
-  context.fillStyle = background;
-  context.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
-  context.fillStyle = `${BASE.ink}0F`;
-  for (let at = 70; at < CARD_HEIGHT; at += 72) {
-    context.fillRect(0, at, CARD_WIDTH, 2);
-    if (at < CARD_WIDTH) context.fillRect(at, 0, 2, CARD_HEIGHT);
-  }
-}
-
-/** 색인이 튀어나온 흰 종이. 아래에 잉크 두께가 보인다. */
-function drawSheet(context: CanvasRenderingContext2D, { x, y, width, height, tab }: SheetLayout["sheet"]) {
-  const { radius, lip } = SHEET;
-  const paper = (color: string, down: number) => {
-    context.fillStyle = color;
-    roundedPath(context, { x, y: y + down, width, height, radius });
-    context.fill();
-  };
-  paper(BASE.ink, lip);
-  paper(BASE.paper, 0);
+/** 색인이 튀어나온 흰 종이. 색인과 머리는 편의 색이다. */
+function drawSheet(context: CanvasRenderingContext2D, { x, y, width, height, tab, head }: SheetLayout["sheet"]) {
+  const { radius } = SHEET;
+  context.fillStyle = head.color;
   roundedPath(context, { x, y: y - tab.height, width: tab.width, height: tab.height + radius * 2, radius: 24 });
   context.fill();
+  roundedPath(context, { x, y, width, height, radius });
+  context.fill();
+  // 머리 아래는 같은 모서리로 잘라 낸 흰 종이
+  context.save();
+  roundedPath(context, { x, y, width, height, radius });
+  context.clip();
+  context.fillStyle = BASE.paper;
+  context.fillRect(x, y + head.height, width, height - head.height);
+  context.restore();
+}
+
+/** 그림을 그리기 전에 받아 둔다. 못 받으면 그 자리를 비우고 나머지를 그린다. */
+async function loadArt(ops: readonly SheetOp[]): Promise<Map<string, HTMLImageElement>> {
+  const loaded = await Promise.all(
+    ops.map(async (op): Promise<[string, HTMLImageElement][]> => {
+      if (op.kind !== "art") return [];
+      const image = new Image();
+      image.src = evidenceImage(op.of, op.width);
+      return image.decode().then(
+        () => [[op.of, image]],
+        () => [],
+      );
+    }),
+  );
+  return new Map(loaded.flat());
 }
 
 /**
@@ -129,8 +141,11 @@ export async function renderSheet(text: string, layout: (measure: Measure) => Sh
     return context.measureText(line).width;
   });
 
+  const art = await loadArt(ops);
+
   context.textBaseline = "middle";
-  drawDesk(context, background);
+  context.fillStyle = background;
+  context.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
   desk.forEach((op) => drawText(context, op));
 
   const center = { x: sheet.x + sheet.width / 2, y: sheet.y + sheet.height / 2 };
@@ -138,7 +153,7 @@ export async function renderSheet(text: string, layout: (measure: Measure) => Sh
   context.rotate((sheet.rotate * Math.PI) / 180);
   context.translate(-center.x, -center.y);
   drawSheet(context, sheet);
-  ops.forEach((op) => drawOp(context, op));
+  ops.forEach((op) => drawOp(context, op, art));
   return canvas;
 }
 

@@ -23,6 +23,7 @@ export const cardSpec = (item: Item, result: Result): CardSpec => ({
   eyebrow: item.title,
   charge: item.charge,
   topic: item.topic,
+  art: item.slug,
   caseNo: caseLabel(item.slug),
   label: stageLabel(item, result),
   stage: stageOf(item, result),
