@@ -8,7 +8,6 @@ import {
   type Measure,
   SAFE_BOTTOM,
   SAFE_TOP,
-  SHEET,
   type SheetLayout,
   type StampOp,
   type TextOp,
@@ -51,7 +50,7 @@ export function assertSheet({ sheet, ops, desk }: SheetLayout, name: string, mea
     x: center.x + (x - center.x) * Math.cos(angle) - (y - center.y) * Math.sin(angle),
     y: center.y + (x - center.x) * Math.sin(angle) + (y - center.y) * Math.cos(angle),
   });
-  const [left, right, bottom] = [sheet.x, sheet.x + sheet.width, sheet.y + sheet.height + SHEET.lip];
+  const [left, right, bottom] = [sheet.x, sheet.x + sheet.width, sheet.y + sheet.height];
   const corners = [turn(left, sheet.y - sheet.tab.height), turn(left + sheet.tab.width, sheet.y - sheet.tab.height), turn(right, sheet.y), turn(left, bottom), turn(right, bottom)];
   const deskRects = desk.map((op) => rectOf(op, measure));
   const middle = (SAFE_TOP + SAFE_BOTTOM) / 2;
@@ -78,6 +77,11 @@ export function assertSheet({ sheet, ops, desk }: SheetLayout, name: string, mea
     if (op.kind === "stamp") {
       inside(stampRect(op), op.text);
       for (const { text, rect } of texts) assert.ok(!overlaps(stampRect(op), rect), `${name}: 도장과 ${text}`);
+    } else if (op.kind === "art") {
+      const art = { left: op.x, right: op.x + op.width, top: op.y, bottom: op.y + op.height };
+      inside(art, op.of);
+      assert.ok(art.bottom <= sheet.y + sheet.head.height, `${name}: 그림이 머리 밖으로 나온다`);
+      for (const { text, rect } of texts) assert.ok(!overlaps(art, rect), `${name}: 그림과 ${text}`);
     } else if (op.kind === "box") {
       const box = { left: op.x, right: op.x + op.width, top: op.y, bottom: op.y + op.height };
       inside(box, "칸");

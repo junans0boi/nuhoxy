@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { STAMP_TEXT } from "../lib/card/layout.ts";
 import { itemFiles, readItem } from "../lib/content/files.ts";
 import {
+  ART,
   fitCharge,
   HOME_CARD,
   itemCard,
@@ -15,11 +16,11 @@ import {
   ogText,
   resultCard,
   STAGE_GAP,
-  STAMP,
   TEXT_WIDTH,
   textHeight,
   TITLE_GAP,
   TITLE_LEADING,
+  TITLE_WIDTH,
   widthOf,
 } from "../lib/og/cards.ts";
 import { SITE_NAME } from "../lib/site.ts";
@@ -75,7 +76,7 @@ test("글자를 걸러 내도 콘텐츠의 글은 그대로다", () => {
 
 test("혐의는 글자가 가장 커지게 나누되, 형광펜 자리와 붙여 읽는 말을 되도록 가르지 않는다", () => {
   assert.deepEqual(fitCharge("너 혹시 1월에만 갓생 살지?", 330, "1월에만").lines, ["너 혹시 1월에만", "갓생 살지?"]);
-  assert.deepEqual(fitCharge("너 혹시 벌써 내년 운이 궁금했지?", 330, "벌써 내년 운").lines, ["너 혹시 벌써 내년 운이", "궁금했지?"]);
+  assert.deepEqual(fitCharge("너 혹시 벌써 내년 운이 궁금했지?", 330, "벌써 내년 운").lines, ["너 혹시", "벌써 내년 운이", "궁금했지?"]);
   for (const line of fitCharge("너 혹시 “아무거나” 해 놓고 먹고 싶은 거 있지?", 330, "“아무거나”").lines) assert.ok(!/^(놓고|거) /.test(line), line);
 });
 
@@ -90,51 +91,49 @@ test("형광펜은 혐의의 표시한 말에만, 줄이 바뀌면 줄마다 이
   }
 });
 
-/** 그리기(render.tsx)가 쌓는 대로 글의 높이를 더한다. 도장 줄, 제목, 한 줄, 단계 */
-const stackHeight = ({ title, under, stage, stampRow }: OgLayout): number =>
-  stampRow + textHeight(title, TITLE_LEADING) + TITLE_GAP + textHeight(under) + (stage ? STAGE_GAP + textHeight(stage) : 0);
+/** 그리기(render.tsx)가 쌓는 대로 글의 높이를 더한다. 제목과 그림이 나란한 줄, 한 줄, 단계 */
+const stackHeight = ({ tab, title, under, stage }: OgLayout): number =>
+  Math.max(ART.height, (tab ? textHeight(tab) : 0) + textHeight(title, TITLE_LEADING)) + TITLE_GAP + textHeight(under) + (stage ? STAGE_GAP + textHeight(stage) : 0);
 const ROOM = OG_FRAME.content.bottom - OG_FRAME.content.top;
 
-test("모든 미리보기의 글이 그림 안에 들고 도장과 겹치지 않으며, 대화방의 작은 그림에서도 읽히는 크기다", () => {
+test("모든 미리보기의 글이 제자리에 들고 그림과 겹치지 않으며, 대화방의 작은 그림에서도 읽히는 크기다", () => {
   for (const card of cards) {
     const layout = layoutOg(card);
-    const { title, under, stage, stampRow } = layout;
-    // 대화방 미리보기는 폭 280px쯤이다. 96px은 거기서 22px로 보인다.
-    assert.ok(title.size >= 96, `${card.title}: ${title.size}`);
-    assert.ok(title.lines.length <= (card.kind === "name" ? 2 : 3) && under.lines.length <= 1 && (stage?.lines.length ?? 0) <= 1, card.line);
+    const { tab, title, under, stage } = layout;
+    // 대화방 미리보기는 폭 280px쯤이다. 84px은 거기서 20px로 보인다.
+    assert.ok(title.size >= 84, `${card.title}: ${title.size}`);
+    assert.ok(title.lines.length <= (card.kind === "name" ? 2 : 4) && under.lines.length <= 1 && (stage?.lines.length ?? 0) <= 1 && (tab?.lines.length ?? 0) <= 1, card.line);
     assert.equal(title.lines.join(" "), card.title);
     assert.equal(under.lines.join(" "), card.line);
     assert.equal(stage?.lines.join(" "), card.stage);
-    assert.equal(layout.height, stackHeight(layout), card.title);
+    assert.equal(tab?.lines.join(" "), card.tab);
+    assert.ok(Math.abs(layout.height - stackHeight(layout)) < 0.01, card.title);
     assert.ok(layout.height <= ROOM, `${card.title}: ${layout.height}`);
-    for (const text of [title, under, ...(stage ? [stage] : [])]) for (const line of text.lines) assert.ok(widthOf(line) * text.size <= TEXT_WIDTH, `${card.title}: ${line}`);
-    if (card.stamp && stampRow === 0) {
-      assert.ok(widthOf(title.lines[0]) * title.size + STAMP.width < TEXT_WIDTH, `${card.title}: 도장과 겹친다`);
-      assert.ok(title.size * TITLE_LEADING > STAMP.height + 16, `${card.title}: 도장이 둘째 줄까지 내려온다`);
-    }
+    for (const text of [title, ...(tab ? [tab] : [])]) for (const line of text.lines) assert.ok(widthOf(line) * text.size <= TITLE_WIDTH, `${card.title}: ${line}`);
+    for (const text of [under, ...(stage ? [stage] : [])]) for (const line of text.lines) assert.ok(widthOf(line) * text.size <= TEXT_WIDTH, `${card.title}: ${line}`);
   }
 });
 
 test("한 줄이 길고 단계까지 있으면 이름을 줄여 그림 안에 넣는다", () => {
-  const card: OgCard = { kind: "name", title: "갑자기 문어 얘기", line: "한 줄이 길어서 두 줄이 되고 그래도 끝나지 않아서 계속 이어지는 결과의 아주 긴 한 줄", stage: "5단계 중 4단계", stamp: true };
+  const card: OgCard = { kind: "name", title: "갑자기 문어 얘기", line: "한 줄이 길어서 두 줄이 되고 그래도 끝나지 않아서 계속 이어지는 결과의 아주 긴 한 줄", stage: "5단계 중 4단계", stamp: true, tab: "단톡방 유형 테스트", art: "groupchat", topic: "chat" };
   const layout = layoutOg(card);
   assert.equal(layout.under.lines.length, 2);
   assert.ok(stackHeight(layout) <= ROOM, `${stackHeight(layout)}`);
   assert.ok(layout.title.size < layoutOg({ ...card, line: "짧다", stage: undefined }).title.size, "이름을 줄이는 경우를 시험한다");
 });
 
-test("편의 그림은 혐의가 가장 크고, 제목은 색인에 있다", () => {
+test("편의 그림은 혐의가 가장 크고, 제목은 그 아래에 있다", () => {
   for (const item of items) {
     const card = itemCard(item);
-    assert.deepEqual([card.title, card.mark, card.tab, card.line, card.topic], [item.charge, item.chargeMark, item.title, item.tagline, item.topic]);
+    assert.deepEqual([card.title, card.mark, card.line, card.art, card.topic], [item.charge, item.chargeMark, item.title, item.slug, item.topic]);
     assert.ok(!card.stamp, "아직 풀지 않은 사람에게 딱 걸림을 찍지 않는다");
     const { title, under } = layoutOg(card);
-    assert.ok(title.size > under.size * 2, `${item.slug}: ${title.size}`);
+    assert.ok(title.size > under.size * 1.6, `${item.slug}: ${title.size}`);
   }
   assert.equal(HOME_CARD.tab, undefined);
 });
 
-test("결과 그림은 결과 화면과 같은 순서다. 색인에 콘텐츠 제목, 이름, 한 줄, 그 아래 단계. 모의고사는 등수를 적지 않는다", () => {
+test("결과 그림은 결과 화면과 같은 순서다. 콘텐츠 제목, 이름, 한 줄, 그 아래 단계. 모의고사는 등수를 적지 않는다", () => {
   for (const item of items) {
     for (const result of item.results) {
       const card = resultCard(item, result);

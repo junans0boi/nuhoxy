@@ -17,6 +17,7 @@ import { cardSpec, stageLabel } from "../lib/card/spec.ts";
 import { balanceText, fitName, wrapText } from "../lib/card/text.ts";
 import { SPICY_LIMIT } from "../lib/content/check.ts";
 import { itemFiles, readItem } from "../lib/content/files.ts";
+import { BASE } from "../lib/design/colors.ts";
 import { TOPICS } from "../lib/content/topics.ts";
 import { SITE_HOST } from "../lib/site.ts";
 import { assertSheet, boxesOf, wideMeasure as measure } from "./card-sheet.ts";
@@ -26,6 +27,7 @@ const spec: CardSpec = {
   eyebrow: "도파민력 테스트",
   charge: "너 혹시 하나만 보고 끈다더니 열두 개째지?",
   topic: "habit",
+  art: "dopamine",
   caseNo: "No.015",
   title: "딱 하나만 협회장",
   say: "하나만 보고 잔다고 했다. 하나가 좀 길었다.",
@@ -93,7 +95,7 @@ test("색인, 혐의, 결과 이름, 한 줄, 자랑할 점이 위에서 아래�
   const layout = assertCard(spec, "답 없음");
   assert.equal(layout.background, TOPICS.habit.tint);
   const text = read(layout);
-  assert.ok(text.startsWith(`${spec.eyebrow} 혐의 ${spec.charge} 판정 ${spec.title} `), text);
+  assert.ok(text.startsWith(`${spec.eyebrow} ${spec.charge} 판정 ${spec.title} `), text);
   assert.ok(text.endsWith(`${spec.say} ${BRAG_HEADING} ${spec.brag}`), text);
   assert.equal(layout.desk.map((op) => op.text).join(" "), `너 혹시 ? 판정서 No.015 ${CTA} ${SITE_HOST}`);
   assert.ok(!layoutCard({ ...spec, caseNo: undefined }, measure).desk.some((op) => op.text.includes("판정서")), "번호가 없으면 빼고 그린다");
@@ -189,10 +191,10 @@ test("단계는 한 줄 아래에 칸과 함께, 전체가 몇 개인지까지 �
   assert.equal(stageLabel(type, type.results[0]), undefined);
 
   const layout = layoutCard(cardSpec(level, level.results[3]), measure);
-  assert.equal(read(layout), `견본 테스트 혐의 ${level.charge} 판정 결과 3 [도장] 3번이 나왔다 5단계 중 4단계 ${BRAG_HEADING} 3번이라 좋다`);
-  // 칸 다섯 가운데 넷째에만 테두리가 있다.
+  assert.equal(read(layout), `견본 테스트 ${level.charge} 판정 결과 3 [도장] 3번이 나왔다 5단계 중 4단계 ${BRAG_HEADING} 3번이라 좋다`);
+  // 칸 다섯 가운데 넷째까지 칠한다.
   const cells = boxesOf(layout).filter(({ height }) => height < 40 && height > 10);
-  assert.deepEqual(cells.map(({ border }) => border !== undefined), [false, false, false, true, false]);
+  assert.deepEqual(cells.map(({ color }) => color === BASE.ink), [true, true, true, true, false]);
   assert.ok(!read(layoutCard(cardSpec(exam, exam.results[4]), measure)).includes("등급"));
 });
 

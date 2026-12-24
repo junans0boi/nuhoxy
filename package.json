@@ -12,6 +12,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --experimental-strip-types --no-warnings --test \"tests/**/*.test.ts\"",
     "stats": "node --experimental-strip-types --no-warnings --env-file-if-exists=.env.local scripts/stats.ts",
+    "evidence:glyphs": "node --experimental-strip-types --no-warnings scripts/evidence-glyphs.ts",
     "feedback": "node --experimental-strip-types --no-warnings --env-file-if-exists=.env.local scripts/feedback.ts"
   },
   "dependencies": {

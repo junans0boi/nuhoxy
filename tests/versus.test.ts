@@ -107,7 +107,7 @@ test("대결 한 장: 제목, 큰 한 줄, 나와 친구의 이름, 작은 한 �
   assert.ok(!isVersusSpec({ title: "보통 저장 이미지" }));
   const layout = assertVersus(spec, "단계");
   assert.equal(read(layout), `견본 테스트 둘이 붙어 본 결과 2단계 차이 나 결과 1 친구 결과 3 ${versus.line}`);
-  assert.equal(layout.background, BASE.desk);
+  assert.equal(layout.background, BASE.soft);
   assert.equal(layout.desk.at(-1)?.text, SITE_HOST);
   assert.ok(!read(layout).includes("단계 중"), "단계 숫자는 넣지 않는다");
   assert.ok(!layout.ops.some((op) => op.kind === "stamp"), "누가 걸렸는지 찍지 않는다");
@@ -116,8 +116,8 @@ test("대결 한 장: 제목, 큰 한 줄, 나와 친구의 이름, 작은 한 �
 test("혐의와 주제, 사건 번호를 넘기면 대결 한 장에도 들어간다", () => {
   const level = levelItem();
   const versus = compareResults("level", versusResults(level), "r1", "r3")!;
-  const layout = assertVersus(versusSpec(level.title, versus, { charge: level.charge, topic: level.topic, caseNo: "No.006" }), "혐의");
-  assert.ok(read(layout).startsWith(`견본 테스트 혐의 ${level.charge} `), read(layout));
+  const layout = assertVersus(versusSpec(level.title, versus, { charge: level.charge, topic: level.topic, art: "noonchi", caseNo: "No.006" }), "혐의");
+  assert.ok(read(layout).startsWith(`견본 테스트 ${level.charge} `), read(layout));
   assert.equal(layout.background, TOPICS[level.topic].tint);
   assert.ok(layout.desk.some((op) => op.text === "판정서 No.006"));
 });
@@ -132,7 +132,7 @@ test("모든 유형·단계 편의 어떤 두 결과도 대결 한 장에 들고
         assert.ok(versus, item.slug);
         const name = `${item.slug} ${mine.key} vs ${friend.key}`;
         assertVersus(versusSpec(item.title, versus), name);
-        assertVersus(versusSpec(item.title, versus, { charge: item.charge, topic: item.topic, caseNo: "No.006" }), `${name} 혐의`);
+        assertVersus(versusSpec(item.title, versus, { charge: item.charge, topic: item.topic, art: item.slug, caseNo: "No.006" }), `${name} 혐의`);
       }
     }
   }
