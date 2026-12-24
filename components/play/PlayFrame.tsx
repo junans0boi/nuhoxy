@@ -64,7 +64,7 @@ export function PlayFrame({
               aria-valuemax={total}
               aria-valuenow={index + 1}
               aria-valuetext={`${total}문항 중 ${index + 1}번째`}
-              className="col-span-3 h-1.5 overflow-hidden rounded-full bg-soft @min-[20rem]:col-span-1 @min-[20rem]:col-start-2 @min-[20rem]:row-start-2 @min-[20rem]:self-start"
+              className="col-span-3 h-1.5 overflow-hidden rounded-full bg-ink/12 @min-[20rem]:col-span-1 @min-[20rem]:col-start-2 @min-[20rem]:row-start-2 @min-[20rem]:self-start"
             >
               <span className="block h-full rounded-full bg-ink transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${((index + 1) / total) * 100}%` }} />
             </div>

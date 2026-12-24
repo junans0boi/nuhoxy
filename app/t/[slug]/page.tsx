@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/AdSlot";
 import { Charge } from "@/components/case/Charge";
+import { Evidence } from "@/components/case/Evidence";
 import { MoreItems } from "@/components/MoreItems";
 import { StartLink } from "@/components/play/StartLink";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -10,6 +11,7 @@ import { COLUMN } from "@/components/ui";
 import { kindOf } from "@/kinds/registry";
 import { caseLabel } from "@/lib/content/case-number";
 import { getItem, getItems } from "@/lib/content/registry";
+import { TOPICS } from "@/lib/content/topics";
 import type { Item } from "@/lib/content/types";
 import { keepQuotes } from "@/lib/design/text";
 import { itemImage, pageMetadata } from "@/lib/share/metadata";
@@ -56,15 +58,18 @@ export default async function IntroPage({ params }: PageProps<"/t/[slug]">) {
       <main className="pb-12">
         <div className={COLUMN}>
           {/* 혐의가 크게 보이지만 이 화면의 제목은 편 이름이다. */}
-          <p className="pt-4 text-sm font-semibold text-muted tabular-nums lg:pt-8">사건 {caseLabel(item.slug)}</p>
-          <p className="font-title mt-2 text-[min(2.125rem,12vw)] leading-[1.28]">
-            <Charge item={item} />
-          </p>
+          <div className="rounded-[26px] p-6 lg:mt-4" style={{ backgroundColor: TOPICS[item.topic].fill }}>
+            <p className="text-sm font-bold text-ink/75 tabular-nums">사건 {caseLabel(item.slug)}</p>
+            <p className="font-title mt-1.5 text-[min(2rem,11vw)] leading-[1.26]">
+              <Charge item={item} />
+            </p>
+            <Evidence of={item.slug} className="mx-auto mt-5 w-[min(100%,14rem)]" />
+          </div>
           <h1 className="mt-5 text-lg leading-[1.4] font-bold tracking-[-0.02em]">{item.title}</h1>
           <p className="mt-0.5 leading-[1.55] text-muted">{keepQuotes(item.tagline)}</p>
           <p className="mt-0.5 leading-[1.55] text-muted">{factLine(item, kind.facts(item).at(-1) ?? "")}</p>
           <div className="mt-6">{kind.Start ? <kind.Start item={item} /> : <StartLink slug={item.slug} counts={stepCounts(item)} />}</div>
-          <section aria-labelledby="about-title" className="mt-10 border-t border-line pt-7">
+          <section aria-labelledby="about-title" className="mt-11">
             <h2 id="about-title" className="font-title text-[1.25rem]">
               사건 개요
             </h2>

@@ -21,7 +21,7 @@ export default function HomePage() {
       <h1 className="sr-only">{SITE_NAME} 테스트 목록</h1>
       <div className="mx-auto w-full max-w-[1120px] lg:px-5">
         <HomeBanner />
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-16 lg:pt-10">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-10 lg:pt-10">
           <div className="min-w-0">
             {items.length > 0 ? (
               <ItemBoard items={items} />

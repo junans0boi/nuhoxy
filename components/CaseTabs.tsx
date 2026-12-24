@@ -1,10 +1,10 @@
 "use client";
 
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, CARD_GRID } from "@/components/ui";
 import type { TopicKey } from "@/lib/content/topics";
 
-/** 휴대폰에서 처음에 보이는 카드 수. 넓은 화면은 두 열이라 모두 보인다. */
+/** 휴대폰에서 처음에 보이는 카드 수. 넓은 화면은 세 열이라 모두 보인다. */
 const FIRST = 6;
 
 interface Tab {
@@ -97,11 +97,11 @@ export function CaseTabs({ tabs, cards }: { tabs: readonly Tab[]; cards: readonl
         ))}
       </div>
       <div id="case-panel" role="tabpanel" aria-labelledby={`case-tab-${picked ?? "all"}`} className="px-5 lg:px-0">
-        <ul ref={list} className="grid grid-cols-1 md:grid-cols-2 md:gap-x-10">
+        <ul ref={list} className={`${CARD_GRID} pt-4 md:grid-cols-3 md:gap-4`}>
           {cards.map(({ slug, card }) => {
             const at = shown.indexOf(slug);
             return (
-              <li key={slug} data-case={slug} className={`border-b border-line ${at < 0 ? "hidden" : at >= FIRST && !open ? "max-md:hidden" : ""}`}>
+              <li key={slug} data-case={slug} className={at < 0 ? "hidden" : at >= FIRST && !open ? "max-md:hidden" : undefined}>
                 {card}
               </li>
             );

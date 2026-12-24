@@ -1,6 +1,6 @@
 /** 보기 한 칸. 바탕은 누르는 것인지에 따라 아래에서 정한다. */
 const BOX =
-  "flex w-full items-center gap-3.5 rounded-[14px] px-5 py-3 text-left leading-[1.4] font-semibold tracking-[-0.02em]";
+  "flex w-full items-center gap-3.5 rounded-[14px] px-5 py-3.5 text-left leading-[1.4] font-semibold tracking-[-0.02em]";
 /** 세로가 넉넉한 화면에서는 칸도 커진다. big은 보기가 둘뿐인 화면에 쓴다. */
 const SIZE = {
   normal: "min-h-[clamp(4rem,8.6dvh,4.625rem)] text-[1.0625rem]",
@@ -8,11 +8,11 @@ const SIZE = {
 };
 
 /**
- * 누르는 칸. 보조 버튼(components/ui.ts)과 같은 옅은 칸이고, 고르면 형광펜 색으로 칠해진다.
+ * 누르는 칸. 편의 옅은 색 바탕 위에 놓인 흰 칸이고, 고르면 형광펜 색으로 칠해진다.
  * 다음 문항으로 넘어가기 전(usePlay의 SELECT_DELAY) 안에 보인다. 자리는 그대로라 옆이 밀리지 않는다.
  */
 export const CHOICE_KEY =
-  "bg-soft transition-colors duration-75 [&:not([aria-pressed=true])]:hover:bg-line active:bg-hi! aria-pressed:bg-hi";
+  "bg-paper transition-colors duration-75 [&:not([aria-pressed=true])]:hover:bg-hi-soft active:bg-hi! aria-pressed:bg-hi";
 
 /** 보기 앞의 A, B, C, D. 꾸밈이라 화면 읽기 프로그램은 건너뛴다. 고른 칸에서는 진해진다. */
 function Letter({ at, filled }: { at: number; filled: boolean }) {
@@ -52,7 +52,7 @@ export function ChoiceButton({
 
 /** 채점이 끝난 보기. 내 답은 형광펜, 정답은 진한 테두리이고 둘 다 표시가 붙는다. */
 export function GradedChoice({ at, selected, right, children }: { at: number; selected: boolean; right: boolean; children: string }) {
-  const tone = selected ? "bg-hi" : right ? "shadow-[inset_0_0_0_2px_var(--ink)]" : "bg-soft text-muted";
+  const tone = selected ? "bg-hi" : right ? "bg-paper shadow-[inset_0_0_0_2px_var(--ink)]" : "bg-paper/60 text-muted";
   return (
     <div className={`${BOX} ${SIZE.normal} ${tone}`}>
       <Letter at={at} filled={selected} />
