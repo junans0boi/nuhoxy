@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { useResultView } from "@/components/result/useResultView";
+import { SHEET } from "@/components/ui";
 import { claimLines, type LineCounts, parseLines, readLines, showMine } from "@/lib/fortune/lines";
 import { parseSaved, readSaved } from "@/lib/play/saved";
 import { subscribe } from "@/lib/play/store";
@@ -60,15 +61,15 @@ export function FortuneLines({
           </button>
         </p>
       )}
-      <dl className="flex flex-col gap-2.5">
+      <dl className={`${SHEET} divide-y divide-line px-4`}>
         {[
           ["돈", money[drawn.money]],
           ["일", work[drawn.work]],
           ["연애", love[drawn.love]],
         ].map(([name, text]) => (
-          <div key={name} className="rounded-[18px] bg-soft px-[18px] py-4 leading-[1.5]">
-            <dt className="text-sm font-extrabold">{name}</dt>
-            <dd className="mt-1 font-bold">{text}</dd>
+          <div key={name} className="flex gap-3 py-3.5 leading-[1.5]">
+            <dt className="w-9 flex-none pt-px text-[0.9375rem] font-bold text-muted">{name}</dt>
+            <dd className="min-w-0 font-bold">{text}</dd>
           </div>
         ))}
       </dl>
@@ -91,9 +92,11 @@ export function NextBirth({ resultKey, form }: { resultKey: string; form: Fortun
   const { own } = useResultView(form.slug, resultKey);
   if (!drawn && !own) return null;
   return (
-    <section id={NEXT_ID} tabIndex={-1} className="mt-10 outline-none">
-      <h2 className="font-title mb-4 text-2xl">{!drawn ? "돈, 일, 연애도 보기" : drawn.friend ? "다른 친구도 봐 주기" : "친구 생일도 넣어 보기"}</h2>
-      <BirthForm {...form} friend={drawn !== null} currentKey={resultKey} onSame={showLines} />
+    <section id={NEXT_ID} tabIndex={-1} className="mt-9 outline-none">
+      <h2 className="font-title mb-3 px-1 text-[1.375rem]">{!drawn ? "돈, 일, 연애도 보기" : drawn.friend ? "다른 친구도 봐 주기" : "친구 생일도 넣어 보기"}</h2>
+      <div className={`${SHEET} p-4`}>
+        <BirthForm {...form} friend={drawn !== null} currentKey={resultKey} onSame={showLines} />
+      </div>
     </section>
   );
 }
