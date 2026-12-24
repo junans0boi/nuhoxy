@@ -51,28 +51,23 @@ const FIRST_BATCH = [
  * 주 1편 순서. 첫 줄이 첫 공개일 + 7일, 다음 줄이 + 14일 … 매번 18시. null은 쉬는 주.
  * 승인(review)이 없으면 날짜가 와도 열리지 않는다. 매운맛은 spicyReview가 따로 있어야 보인다.
  */
-const WEEKLY: (string | null)[] = [
-  null, // 2026-12-30, LOCKED의 첫 묶음
-  null, // 2027-01-06, LOCKED의 둘째 묶음
-  "crime-record", // 2027-01-13
-  "phone-age", // 2027-01-20
-  "crush-tell", // 2027-01-27
-  "ex-files", // 2027-02-03
-];
+const WEEKLY: (string | null)[] = [];
 
 /**
- * 홈에서 잠근 편. 처음 온 사람이 고르기 쉽게 다섯 편만 두고 나머지를 매주 수요일 18시에 다섯 편씩 다시 연다.
+ * 홈에서 잠근 편. 적은 날 18시에 묶음으로 다시 연다. 지금은 모두 열어 비어 있다.
  * 잠근 동안 홈 목록과 알림판, "이 사건도 조사해 봐"에서 빠지고 "곧 열리는 사건"에 나온다. 주소는 그대로 열려 있어
  * 이미 나눈 링크와 보관함이 깨지지 않는다. 한 묶음은 적은 순서대로 놓이고 첫 줄이 그 주의 대표다. 여는 날은 옮겨도 된다.
  * 사건 번호는 FIRST_BATCH의 순서에서 나오므로 잠가도 바뀌지 않는다.
  */
-const LOCKED = [
-  { opens: "2026-12-30", slugs: ["godlife", "dopamine", "groupchat", "homebody", "order-for-me"] },
-  { opens: "2027-01-06", slugs: ["kid-2000s", "bought-or-not", "procrastinate", "first-day", "exam-week"] },
-];
+const LOCKED: { opens: string; slugs: string[] }[] = [];
 
-/** 날짜를 못 박은 편(시간대까지 적는다). 지금은 쓰지 않는다. */
-const FIXED: Record<string, string> = {};
+/** 날짜를 못 박은 편(시간대까지 적는다). 사건 번호가 이 순서에서도 나오므로 이미 열린 편의 자리는 바꾸지 않는다. */
+const FIXED: Record<string, string> = {
+  "crime-record": "2026-12-24T18:00:00+09:00",
+  "phone-age": "2026-12-24T18:00:00+09:00",
+  "crush-tell": "2026-12-24T18:00:00+09:00",
+  "ex-files": "2026-12-24T18:00:00+09:00",
+};
 
 /** 홈 맨 위 칸에 고정하는 기간. from의 0시부터 to의 자정까지다. 그사이 새 편이 열려도 맨 위는 바뀌지 않는다. */
 const PINS = [

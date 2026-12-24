@@ -210,65 +210,16 @@ test("순서 검사: 홈에서 잠근 묶음", () => {
   assert.match(report({ opens: "2027-01-01", slugs: ["kid"] }).warnings.join("\n"), /kid: LOCKED의 날짜보다 늦게/);
 });
 
-/** 운영에서 홈에 열리는 순서. 2026-12-24에 열려 있던 15편 가운데 10편을 잠그고 매주 다시 연다. */
-const NOW_OPEN = ["fortune-2027", "meme-2026", "read-ignore", "pick-me", "noonchi"];
-const WAVES: [day: string, slugs: string[]][] = [
-  ["2026-12-30", ["godlife", "dopamine", "groupchat", "homebody", "order-for-me"]],
-  ["2027-01-06", ["kid-2000s", "bought-or-not", "procrastinate", "first-day", "exam-week"]],
-  ["2027-01-13", ["crime-record"]],
-  ["2027-01-20", ["phone-age"]],
-  ["2027-01-27", ["crush-tell"]],
-  ["2027-02-03", ["ex-files"]],
-];
-
-test("운영 순서 파일: 매주 수요일 18시에 홈에 열리고, 잠근 편의 주소는 지금도 열려 있다", async () => {
+test("운영 홈: 준비된 편이 모두 열려 있고, 고정된 편 다음에 새로 연 네 편이 온다", async () => {
   const items = await Promise.all(itemFiles().map(readItem));
-  const today = at("2026-12-24T12:00:00+09:00");
-  const listed = (when: number) => homeOrder(items.filter((item) => isListed(item, when)), when).map((item) => item.slug);
-  assert.deepEqual(listed(today), NOW_OPEN);
-  assert.equal(items.filter((item) => isPublished(item, today)).length, 15, "잠근 10편도 링크로는 열린다");
-  let open = NOW_OPEN.length;
-  for (const [day, slugs] of WAVES) {
-    const time = at(`${day}T18:00:00+09:00`);
-    for (const slug of slugs) assert.equal(homeTime({ slug }), time, slug);
-    assert.equal(listed(time - 1).length, open, `${day} 직전`);
-    open += slugs.length;
-    assert.equal(listed(time).length, open, day);
-    assert.equal(newestCase(items, time)?.item.slug, slugs[0], `${day}의 대표`);
-  }
-  assert.equal(open, items.length);
+  const now = at("2026-12-24T18:05:00+09:00");
+  const added = ["crime-record", "crush-tell", "ex-files", "phone-age"];
+  assert.deepEqual(items.filter((item) => !isListed(item, now)).map((item) => item.slug), []);
+  assert.deepEqual(homeOrder(items, now).slice(0, 6).map((item) => item.slug), ["fortune-2027", ...added, "meme-2026"]);
+  assert.equal(newestCase(items, now)?.item.slug, "crime-record");
+  assert.equal(homeOrder(items, at("2027-01-11T18:05:00+09:00"))[0].slug, "crime-record", "고정이 풀리면 가장 최근 편부터");
   // 승인 전에는 날짜가 지나도 열리지 않는다.
-  assert.equal(isPublished({ slug: "crime-record" }, at("2027-03-01T00:00:00+09:00")), false);
-});
-
-test("운영 홈: 고정은 1번째, 가장 최근 묶음은 그다음이고 나머지는 최근에 연 것부터다", async () => {
-  const items = await Promise.all(itemFiles().map(readItem));
-  /** 그날 예약 작업(18:05)이 빌드한 홈에 카드가 놓이는 순서 */
-  const board = (day: string) => {
-    const now = at(`${day}T18:05:00+09:00`);
-    const open = items.filter((item) => isListed(item, now));
-    return { now, open, slugs: homeOrder(open, now).map((item) => item.slug) };
-  };
-  assert.deepEqual(board("2026-12-30").slugs, ["fortune-2027", ...WAVES[0][1], "meme-2026", "read-ignore", "pick-me", "noonchi"]);
-  // 고정이 풀리면 가장 최근 편부터.
-  assert.deepEqual(board("2027-01-13").slugs.slice(0, 7), ["crime-record", ...WAVES[1][1], "godlife"]);
-
-  for (const day of [...WAVES.map(([day]) => day), ...SCHEDULE.pins.flatMap(({ from, to }) => [from, to])]) {
-    const { now, open, slugs: placed } = board(day);
-    assert.deepEqual([...placed].sort(), open.map((item) => item.slug).sort(), `${day}: 빠지거나 겹치는 편이 없다`);
-    const pinned = pinnedSlug(now);
-    const rest = pinned === undefined ? placed : placed.slice(1);
-    if (pinned !== undefined) assert.equal(placed[0], pinned, `${day}: 고정`);
-    const times = rest.map((slug) => homeTime({ slug })!);
-    assert.deepEqual(times, times.toSorted((a, b) => b - a), `${day}: 최근에 연 것부터`);
-  }
-});
-
-test("홈 맨 앞 새 사건: 함께 열린 편끼리는 먼저 적은 것, 고정된 편은 양보한다", async () => {
-  const items = await Promise.all(itemFiles().map(readItem));
-  const newest = (day: string) => newestCase(items, at(`${day}T18:05:00+09:00`))?.item.slug;
-  assert.equal(newest("2026-12-24"), "meme-2026");
-  assert.equal(newest("2027-01-08"), "kid-2000s", "고정된 편이 있어도");
+  assert.equal(isPublished({ slug: "crime-record" }, now), false);
 });
 
 test("홈 딱지: 새로 나옴은 공개하고 7일 안, 첫 공개일에 함께 연 편과 아직 안 열린 편에는 없다", () => {
