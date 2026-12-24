@@ -150,7 +150,6 @@ function SaveDialog({ image, alt, onClose }: { image: Prepared; alt: string; onC
     if (element?.showModal) element.showModal();
     else element?.setAttribute("open", "");
     heading.current?.focus({ preventScroll: true });
-    // 화면에서 사라지기 전에 닫아야 초점이 눌렀던 버튼으로 돌아간다.
     return () => element?.close?.();
   }, []);
 
@@ -167,7 +166,7 @@ function SaveDialog({ image, alt, onClose }: { image: Prepared; alt: string; onC
           이미지를 꾹 눌러 저장해 주세요
         </h2>
         {/* eslint-disable-next-line @next/next/no-img-element -- 기기에서 만든 data 주소 */}
-        <img src={image.dataUrl} alt={alt} className="max-h-[66dvh] w-auto rounded-[18px]" />
+        <img src={image.dataUrl} alt={alt} className="max-h-[66dvh] w-auto rounded-2xl border border-line" />
         <p className="text-center text-sm leading-normal text-muted">꾹 눌러도 저장이 안 되면 화면을 캡처해 주세요.</p>
         <div className="flex w-full max-w-sm flex-col gap-2.5">
           {!isInApp(thisBrowser(image.file)) && (
@@ -175,7 +174,12 @@ function SaveDialog({ image, alt, onClose }: { image: Prepared; alt: string; onC
               파일로 내려받기
             </button>
           )}
-          <button type="button" onClick={onClose} className={buttonClass("ink")}>
+          <button
+            type="button"
+            // 화면에서 사라지기 전에 닫아야 초점이 눌렀던 버튼으로 돌아간다. 닫히면 위의 onClose가 이어서 부른다.
+            onClick={() => (dialog.current?.close ? dialog.current.close() : onClose())}
+            className={buttonClass("ink")}
+          >
             닫기
           </button>
         </div>

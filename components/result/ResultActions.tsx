@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { Section } from "@/components/result/Section";
 import { useChosenSpicy } from "@/components/result/Spicy";
 import { type ResultView, useResultView } from "@/components/result/useResultView";
 import { VersusInvite } from "@/components/result/VersusInvite";
+import { VersusSides } from "@/components/result/VersusSides";
 import { ShareActions } from "@/components/ShareActions";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, SHEET } from "@/components/ui";
 import type { CardSpec } from "@/lib/card/layout";
 import type { ItemKind } from "@/lib/content/types";
 import { type ScoreRange, scoreLabel } from "@/lib/play/exam";
 import { clearAnswers } from "@/lib/play/store";
-import { resultLink } from "@/lib/play/versus";
+import { canVersus, resultLink } from "@/lib/play/versus";
 
 interface Props {
   slug: string;
@@ -49,12 +51,12 @@ export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: 
 
   if (!own) {
     return (
-      <>
+      <div className={`${SHEET} p-4`}>
         <VersusInvite slug={slug} kind={kind} resultKey={resultKey} title={card.title}>
           <p className="mb-3 text-center leading-[1.5] font-bold text-balance">{visitorLine(kind, view, exam)}</p>
         </VersusInvite>
         <PlayLink slug={slug} kind={kind} forYou={forYou} />
-      </>
+      </div>
     );
   }
 
@@ -62,20 +64,36 @@ export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: 
   const fileName = `${slug}-${resultKey}`;
   if (own.friend) {
     // 받는 사람에게는 자기 운세다. 생일이나 돈, 일, 연애가 몇 번째 글인지는 주소에 넣지 않는다.
-    return <ShareActions slug={slug} card={card} shareUrl={`${path}?for=you`} shareText="네 것도 대신 봤는데 이거 나왔어" fileName={fileName} />;
+    return (
+      <Section title="친구한테 알려 주기">
+        <div className={`${SHEET} p-4`}>
+          <ShareActions slug={slug} card={card} shareUrl={`${path}?for=you`} shareText="네 것도 대신 봤는데 이거 나왔어" fileName={fileName} />
+        </div>
+      </Section>
+    );
   }
   const scored = exam && score !== undefined ? { path: `${path}?n=${score}`, label: scoreLabel(exam.total, score) } : null;
   return (
-    <>
-      {own.savedOn && <p className="mb-3 text-center font-bold">{monthAndDay(own.savedOn)}에 내가 받은 결과예요.</p>}
-      <ShareActions
-        slug={slug}
-        card={{ ...card, ...(scored && { label: scored.label }), ...(own.reason && { answer: own.reason }), ...(spicy && { spicy }) }}
-        shareUrl={scored?.path ?? resultLink(slug, kind, resultKey)}
-        shareText={scored ? `${scored.label}. ${shareText}` : shareText}
-        fileName={fileName}
-      />
-      <p className="mt-1 text-center">
+    <Section title={kind === "fortune" ? "친구한테도 보여 주기" : "친구도 조사해 보기"} note={own.savedOn && `${monthAndDay(own.savedOn)}에 내가 받은 결과예요`}>
+      <div className={`${SHEET} p-4`}>
+        {/* 운세는 겨루는 것이 아니라 나란히 놓지 않는다. */}
+        {kind !== "fortune" && (
+          <div className="mb-4">
+            <p className="mb-3 text-[0.9375rem] leading-[1.5] text-muted">
+              {canVersus(kind) ? "링크를 받은 친구가 끝내면 두 결과가 나란히 나와요." : "친구는 몇 개나 맞힐까요?"}
+            </p>
+            <VersusSides me={card.title} />
+          </div>
+        )}
+        <ShareActions
+          slug={slug}
+          card={{ ...card, ...(scored && { label: scored.label }), ...(own.reason && { answer: own.reason }), ...(spicy && { spicy }) }}
+          shareUrl={scored?.path ?? resultLink(slug, kind, resultKey)}
+          shareText={scored ? `${scored.label}. ${shareText}` : shareText}
+          fileName={fileName}
+        />
+      </div>
+      <p className="mt-2 text-center">
         <Link
           href={`/t/${slug}/play`}
           onClick={() => clearAnswers(slug)}
@@ -84,7 +102,7 @@ export function ResultActions({ slug, kind, resultKey, exam, shareText, card }: 
           다시 하기
         </Link>
       </p>
-    </>
+    </Section>
   );
 }
 

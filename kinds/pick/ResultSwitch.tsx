@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, SHEET } from "@/components/ui";
 import type { CardSpec } from "@/lib/card/layout";
 import { countHits, decodeSheet } from "@/lib/pick/code";
 import { hitLabel, sheetFor, sheetPath, sheetRole } from "@/lib/pick/flow";
@@ -75,12 +75,14 @@ export function ResultSwitch({
 
   return (
     <>
-      <p className="mb-3 text-center font-bold text-balance">
-        {code === null ? "친구 답을 맞히면 나오는 결과예요. 친구는 내 답을 몇 개나 맞힐까요?" : "채점표 링크가 중간에 잘렸거나 오래됐어요. 새로 한 판 해 보세요."}
-      </p>
-      <Link href={`/t/${item.slug}/play`} className={buttonClass("ink")}>
-        나도 해 보기
-      </Link>
+      <div className={`${SHEET} p-4`}>
+        <p className="mb-3 text-center leading-[1.5] font-bold text-balance">
+          {code === null ? "친구 답을 맞히면 나오는 결과예요. 친구는 내 답을 몇 개나 맞힐까요?" : "채점표 링크가 중간에 잘렸거나 오래됐어요. 새로 한 판 해 보세요."}
+        </p>
+        <Link href={`/t/${item.slug}/play`} className={buttonClass("ink")}>
+          나도 해 보기
+        </Link>
+      </div>
       {children}
       {code === null && ad}
     </>
@@ -91,8 +93,8 @@ export function ResultSwitch({
 function Handover({ path, onMove }: { path: string; onMove: () => void }) {
   const router = useRouter();
   return (
-    <div className="pt-2 pb-6 text-center">
-      <h2 className="font-title text-[1.75rem]">폰을 주인에게 돌려주세요</h2>
+    <div className={`${SHEET} px-4 py-6 text-center`}>
+      <h2 className="font-title text-[1.625rem]">폰을 주인에게 돌려주세요</h2>
       <p className="mt-2 mb-6 text-lg leading-[1.45] font-bold text-balance">맞히기는 여기까지예요. 다음은 폰 주인 차례예요.</p>
       <button
         type="button"

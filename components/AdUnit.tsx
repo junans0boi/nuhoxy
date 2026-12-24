@@ -46,7 +46,7 @@ export function AdUnit({ items }: { items: GuardedItems }) {
     <aside aria-label="광고" className="my-16 w-full">
       <p className="mb-1.5 text-sm font-bold text-muted">광고</p>
       {/* 광고가 늦게 오거나 비어도 자리가 보이도록 바탕을 깐다. */}
-      <div className="h-[250px] w-full overflow-hidden rounded-[18px] bg-soft">
+      <div className="h-[250px] w-full overflow-hidden rounded-2xl bg-soft">
         <Request key={pathname} />
       </div>
       <Script

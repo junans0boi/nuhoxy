@@ -83,7 +83,7 @@ export function SendLink({
           // 나타나자마자 골라 둔다. 다시 눌러도 전체가 골라진다.
           ref={selectAll}
           onFocus={(event) => event.target.select()}
-          className="mt-2 min-h-12 w-full rounded-[14px] border border-muted bg-paper px-3.5 text-base text-ink"
+          className="mt-2 min-h-12 w-full rounded-xl border border-muted bg-paper px-3.5 text-base text-ink"
         />
       )}
     </div>
