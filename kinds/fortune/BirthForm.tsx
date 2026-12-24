@@ -107,12 +107,12 @@ export function BirthForm({
         aria-invalid={problem !== null}
         aria-describedby={`${id}-privacy ${id}-problem`}
         onInput={onInput}
-        className="mt-2 block min-h-[62px] w-full rounded-[18px] border-2 border-ink bg-paper px-[18px] text-[1.375rem] font-bold tabular-nums placeholder:text-lg placeholder:text-muted"
+        className="mt-2 block min-h-14 w-full rounded-[14px] border-2 border-ink bg-paper px-4 text-[min(1.375rem,9vw)] font-bold tabular-nums placeholder:text-[min(1.125rem,7vw)] placeholder:font-medium placeholder:text-muted aria-invalid:border-spicy"
       />
-      <p id={`${id}-problem`} role="alert" className="mt-2 leading-[1.45] font-bold empty:mt-0">
+      <p id={`${id}-problem`} role="alert" className="mt-2 leading-[1.45] font-bold text-spicy-ink empty:mt-0">
         {problem}
       </p>
-      <p id={`${id}-privacy`} className="mt-2 text-sm font-bold">
+      <p id={`${id}-privacy`} className="mt-2 text-sm font-semibold text-muted">
         이 기기 밖으로 나가지 않아요
       </p>
       <button type="submit" className={`${buttonClass("ink")} mt-3`}>

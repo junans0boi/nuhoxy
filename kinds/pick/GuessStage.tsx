@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
-import { buttonClass } from "@/components/ui";
+import { Stamp } from "@/components/case/Stamp";
+import { buttonClass, SHEET } from "@/components/ui";
 import { track } from "@/lib/analytics/track";
 import { stageFor } from "@/lib/content/score";
-import { COLORS, type Face } from "@/lib/content/types";
 import { countHits, encodeQuiz, encodeSheet, QUESTIONS, type Quiz, type Side } from "@/lib/pick/code";
 import { parseDevice, readDevice, remember } from "@/lib/pick/device";
 import { type Challenge, makeQuiz, makeSheet, sheetPath } from "@/lib/pick/flow";
@@ -134,26 +134,31 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
   const hit = guess === answer;
   const say = (side: Side) => (side === 0 ? question.a : question.b);
   const known = mine?.picks[index];
-  const face: Face = { ...item.face, ...(hit ? { eyes: "happy", mouth: "laugh" } : { eyes: "cross", mouth: "oh" }) };
   return (
     <QuestionScreen
       item={item}
       index={index}
-      lead={<span className="block leading-[1.4] font-bold">{keepQuotes(question.text)}</span>}
+      lead={
+        <span className="flex items-start justify-between gap-3 leading-[1.4] font-bold text-muted">
+          <span className="min-w-0">{keepQuotes(question.text)}</span>
+          <span aria-hidden="true" className="flex-none pt-1">
+            <Stamp className={`animate-pop ${hit ? "border-ink! text-ink!" : ""}`}>{hit ? "정답" : "오답"}</Stamp>
+          </span>
+        </span>
+      }
       title={hit ? "맞혔어요!" : "틀렸어요"}
       note={
         known === undefined ? `${topic} ${say(answer)}` : known === answer ? `친구도 나도 ${say(answer)}` : `친구는 ${say(answer)}, 나는 ${say(known)}`
       }
-      face={face}
       onChoose={asks ? chooseOwn : undefined}
     >
-      <div className="mt-6">
+      <div className="mt-5">
         {asks ? (
           // 맞히는 보기와 모양, 바탕, 놓는 방향을 달리해 다음 문제로 착각해 누르지 않게 한다.
-          <section aria-labelledby="own-turn" className="rounded-[22px] border-[3px] border-ink bg-paper px-4 pt-4 pb-1.5 text-center">
+          <section aria-labelledby="own-turn" className={`${SHEET} px-4 pt-4 pb-5 text-center`}>
             <h2 id="own-turn">
               <Turn>그럼 나는?</Turn>
-              <span className="mt-1.5 block text-[0.9375rem] leading-[1.4] font-bold text-muted">이번엔 내 답을 골라요</span>
+              <span className="mt-1 block text-[0.9375rem] leading-[1.4] font-semibold text-muted">이번엔 내 답을 골라요</span>
             </h2>
             <div className="mt-3">
               <TwoChoices
@@ -161,14 +166,14 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
                 question={question}
                 selected={pending?.index === index ? pending.side : own[index]}
                 onChoose={chooseOwn}
-                tone={COLORS[item.color]}
+                own
               />
             </div>
-            <p className="mt-1">
+            <p className="mt-5">
               <button
                 type="button"
                 onClick={(event) => skip(event.timeStamp)}
-                className="inline-flex min-h-11 items-center px-2 font-bold underline underline-offset-4"
+                className={buttonClass("key", "sm")}
               >
                 맞히기만 할래요
               </button>

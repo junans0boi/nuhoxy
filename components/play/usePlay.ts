@@ -16,7 +16,7 @@ import {
 } from "@/lib/play/store";
 import { readVersus } from "@/lib/play/versus";
 
-/** 고른 답을 검게 보여 준 뒤 다음 문항으로 넘어가기까지(ms) */
+/** 고른 답을 칠해 보여 준 뒤 다음 문항으로 넘어가기까지(ms) */
 const SELECT_DELAY = 180;
 /** 문항이 바뀐 직후의 두 번째 터치가 다음 문항에 들어가지 않게 막는 시간(ms) */
 const TAP_LOCK = 300;

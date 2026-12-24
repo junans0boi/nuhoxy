@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Face } from "@/components/Face";
-import { buttonClass, COLUMN, TEXT_BUTTON } from "@/components/ui";
-import { COLORS, type Result } from "@/lib/content/types";
+import { Stamp } from "@/components/case/Stamp";
+import { buttonClass, COLUMN, SHEET, TEXT_BUTTON } from "@/components/ui";
+import { type TopicKey, TOPICS } from "@/lib/content/topics";
 import { showMine } from "@/lib/fortune/lines";
 import { clearSaved, lookUp, parseSaved, readSaved, removeSaved, restoreSaved, type SavedResult, subscribeSaved } from "@/lib/play/saved";
 import { fitScore, type ScoreRange, scoreLabel } from "@/lib/play/exam";
@@ -12,8 +12,11 @@ import { encodeSavedLink, importSavedLink, type Known } from "@/lib/play/saved-l
 import { canKeep } from "@/lib/play/storage";
 import { copyText } from "@/lib/share/clipboard";
 
-/** 콘텐츠 slug → 제목과 결과(key → 보여 줄 칸). pick은 친구 맞히기, exam은 모의고사 등급의 점수 범위 */
-export type Catalog = Record<string, { title: string; pick?: boolean; results: Record<string, Pick<Result, "title" | "color" | "face"> & { exam?: ScoreRange }> }>;
+/** 콘텐츠 slug → 제목, 주제, 사건 번호(label)와 결과(key → 보여 줄 칸). pick은 친구 맞히기, exam은 모의고사 등급의 점수 범위 */
+export type Catalog = Record<
+  string,
+  { title: string; topic: TopicKey; label?: string; pick?: boolean; results: Record<string, { title: string; exam?: ScoreRange }> }
+>;
 
 const formatDate = (date: string) => date.split("-").map(Number).join(". ");
 
@@ -77,14 +80,14 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
 
   return (
     <div className={`${COLUMN} pt-4 pb-12 lg:pt-8`}>
-      <h1 ref={heading} tabIndex={-1} className="font-title text-[2rem] lg:text-[2.5rem]">
+      <h1 ref={heading} tabIndex={-1} className="font-title px-1 text-[1.75rem] lg:text-[2.25rem]">
         보관함
       </h1>
 
       {raw !== undefined && entries.length === 0 && (
-        <div className="py-10 text-center">
-          <Face face={{ shape: "ghost", color: "sky", eyes: "side", mouth: "flat" }} className="mx-auto w-[152px]" />
-          <p className="mt-4 text-lg font-extrabold">보관함이 비어 있어요</p>
+        <div className={`${SHEET} mt-4 px-4 pt-9 pb-5 text-center sm:px-6`}>
+          <Stamp>기록 없음</Stamp>
+          <p className="font-title mt-5 text-[1.375rem]">보관함이 비어 있어요</p>
           <p className="mt-2 mb-7 leading-[1.6] text-muted">
             {canKeep()
               ? "테스트를 끝내면 결과가 여기에 모여요. 인스타나 카톡 안에서 한 건 그 앱에서 열어야 보여요."
@@ -98,7 +101,7 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
 
       {entries.length > 0 && (
         <>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 px-1">
             <p className="leading-[1.5] text-muted">
               {canKeep() ? "이 브라우저에만 남아 있어요." : "저장이 막힌 브라우저라 창을 닫으면 사라져요."}
             </p>
@@ -108,39 +111,41 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
           </div>
           <ul className="mt-3 flex flex-col gap-2.5">
             {entries.map(({ slug, key, date, scored, byFriend, item, result }) => (
-              // 글자를 크게 키우면 얼굴, 글, 지우기가 차례로 아래로 내려간다.
-              <li key={`${slug}/${key}/${byFriend ?? false}`} className="flex flex-wrap items-stretch rounded-[18px]" style={{ backgroundColor: COLORS[result.color] }}>
-                <Link
-                  href={`/t/${slug}/r/${key}${item.pick ? `?by=${byFriend ? "friend" : "me"}` : ""}`}
-                  // 총운이 같은 친구의 운세를 마지막으로 봤더라도 보관함에서는 내 운세를 연다.
-                  onClick={() => showMine(slug, key)}
-                  className="flex min-w-0 flex-1 basis-[13rem] flex-wrap items-center gap-x-3 rounded-[18px] py-3 pl-3 focus-visible:-outline-offset-4"
-                >
-                  <Face face={result.face} className="w-[84px]" />
-                  <span className="min-w-0 flex-1 basis-[7rem]">
-                    <span className="block text-sm leading-[1.4] font-bold">{item.title}</span>
-                    <span className="font-title block text-2xl">{result.title}</span>
-                    {scored && (
-                      <span className="mt-0.5 block text-sm leading-[1.4] font-bold">{scored}</span>
-                    )}
-                    {item.pick && (
-                      <span className="mt-0.5 block text-sm leading-[1.4] font-bold">
-                        {byFriend ? "친구가 내 답을 맞힌 결과" : "내가 친구 답을 맞힌 결과"}
-                      </span>
-                    )}
-                    <time dateTime={date} className="mt-0.5 block text-sm leading-[1.4]">
-                      {formatDate(date)}
-                    </time>
-                  </span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => remove(`${result.title} 결과를 지웠어요.`, () => removeSaved({ slug, key, byFriend }))}
-                  aria-label={`${item.title}의 ${result.title} 결과 지우기`}
-                  className="ml-auto min-h-11 min-w-14 flex-none self-stretch rounded-[18px] px-3 text-sm font-bold underline-offset-4 hover:underline focus-visible:-outline-offset-4"
-                >
-                  지우기
-                </button>
+              <li key={`${slug}/${key}/${byFriend ?? false}`} className={`${SHEET} relative overflow-hidden py-3.5 pr-3.5 pl-5 has-[a:hover]:border-ink`}>
+                <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ backgroundColor: TOPICS[item.topic].band }} />
+                <p className="flex flex-wrap gap-x-2 text-xs leading-[1.5] font-bold text-muted tabular-nums">
+                  {item.label && <span>{item.label}</span>}
+                  <span>{item.title}</span>
+                </p>
+                <h2 className="font-title mt-1 text-[1.375rem]">{result.title}</h2>
+                {scored && <p className="mt-1 text-sm leading-[1.4] font-bold">{scored}</p>}
+                {item.pick && (
+                  <p className="mt-1 text-sm leading-[1.4] font-bold">{byFriend ? "친구가 내 답을 맞힌 결과" : "내가 친구 답을 맞힌 결과"}</p>
+                )}
+                <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-2">
+                  <time dateTime={date} className="mr-auto text-[0.8125rem] font-semibold text-muted tabular-nums">
+                    {formatDate(date)}
+                  </time>
+                  {/* 넓혀 둔 링크 자리 위에 놓여야 눌린다. */}
+                  <button
+                    type="button"
+                    onClick={() => remove(`${result.title} 결과를 지웠어요.`, () => removeSaved({ slug, key, byFriend }))}
+                    aria-label={`${item.title}의 ${result.title} 결과 지우기`}
+                    className={`${TEXT_BUTTON} relative z-10 min-h-12 px-3 text-[0.9375rem]!`}
+                  >
+                    지우기
+                  </button>
+                  <Link
+                    href={`/t/${slug}/r/${key}${item.pick ? `?by=${byFriend ? "friend" : "me"}` : ""}`}
+                    // 총운이 같은 친구의 운세를 마지막으로 봤더라도 보관함에서는 내 운세를 연다.
+                    onClick={() => showMine(slug, key)}
+                    aria-label={`결과 보기: ${item.title}, ${result.title}`}
+                    // 눌러도 내려앉지 않는다. 움직이면 줄 전체로 넓혀 둔 자리가 버튼으로 줄어 누른 것이 사라진다.
+                    className={`${buttonClass("key", "sm")} after:absolute after:inset-0 after:content-[''] active:translate-none!`}
+                  >
+                    결과 보기
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>
@@ -149,21 +154,21 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
       )}
 
       {/* 되돌린 뒤나 다른 곳에서 목록이 바뀐 뒤에는 옛 목록으로 덮지 않는다. */}
-      <div role="status" className="sticky bottom-4 mt-4">
+      <div role="status" className="sticky bottom-4 z-20 mt-4">
         {notice && !undo && (
-          <div className="flex items-center justify-between gap-3 rounded-[18px] bg-ink py-1.5 pr-3 pl-[18px] text-paper">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl bg-ink py-1.5 pr-3 pl-4 text-paper">
             <p className="font-bold">{notice}</p>
             <button
               type="button"
               onClick={() => setNotice(null)}
-              className="min-h-11 flex-none px-2 font-extrabold underline underline-offset-4 focus-visible:outline-paper focus-visible:-outline-offset-4"
+              className="ml-auto min-h-11 flex-none px-2 font-extrabold underline underline-offset-4 focus-visible:outline-paper focus-visible:-outline-offset-4"
             >
               닫기
             </button>
           </div>
         )}
         {undo && undo.after === raw && (
-          <div className="flex items-center justify-between gap-3 rounded-[18px] bg-ink py-1.5 pr-3 pl-[18px] text-paper">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl bg-ink py-1.5 pr-3 pl-4 text-paper">
             <p className="font-bold">{undo.message}</p>
             <button
               type="button"
@@ -173,7 +178,7 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
                 setUndo(null);
                 heading.current?.focus();
               }}
-              className="min-h-11 flex-none px-2 font-extrabold underline underline-offset-4 focus-visible:outline-paper focus-visible:-outline-offset-4"
+              className="ml-auto min-h-11 flex-none px-2 font-extrabold underline underline-offset-4 focus-visible:outline-paper focus-visible:-outline-offset-4"
             >
               되돌리기
             </button>
@@ -197,7 +202,7 @@ function CopySavedLink({ entries, raw }: { entries: readonly SavedResult[]; raw:
 
   return (
     <div className="mt-6">
-      <button type="button" onClick={copy} className={buttonClass("soft")}>
+      <button type="button" onClick={copy} className={buttonClass("key")}>
         내 보관함 링크 복사
       </button>
       <p className="mt-2.5 text-center text-sm leading-normal text-balance text-muted">
@@ -214,7 +219,7 @@ function CopySavedLink({ entries, raw }: { entries: readonly SavedResult[]; raw:
           value={shown.url}
           ref={selectAll}
           onFocus={(event) => event.target.select()}
-          className="mt-2 min-h-12 w-full rounded-[14px] border border-muted bg-paper px-3.5 text-base text-ink"
+          className="mt-2 min-h-12 w-full rounded-xl border-2 border-ink bg-paper px-3.5 text-base text-ink"
         />
       )}
     </div>

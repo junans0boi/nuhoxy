@@ -1,9 +1,10 @@
 /**
- * 홈 맨 위 알림판(포스터가 몇 초마다 넘어가는 칸)의 형식과 고르기. 내용은 content/banners.ts에 적는다.
+ * 홈 맨 위 알림판(폴더가 몇 초마다 넘어가는 칸)의 형식과 고르기. 내용은 content/banners.ts에 적는다.
  * 홈은 빌드 때 만들고 매일 18:05에 다시 만드므로, 날짜로 고르는 일도 그때 한 번 한다.
  */
 import { DAY, dayStart } from "../content/publish.ts";
-import type { ColorKey, Face, Item } from "../content/types.ts";
+import type { TopicKey } from "../content/topics.ts";
+import type { Item } from "../content/types.ts";
 import { whenLabel, type NextUp } from "./next.ts";
 
 interface Dated {
@@ -17,45 +18,42 @@ interface Dated {
   to?: string;
 }
 
-/** 글과 그림을 직접 적는 포스터 */
+/** 글을 직접 적는 포스터 */
 export interface Banner extends Dated {
-  /** 왼쪽 위 작은 딱지. 비우면 없음 */
-  tag?: string;
+  /** 폴더 색인에 적는 짧은 글 */
+  tag: string;
   /** 큰 제목. 줄바꿈(\n)으로 두 줄까지, 줄마다 BANNER_LIMIT.titleLine자 안쪽 */
   title: string;
+  /** 제목에서 형광펜을 칠할 부분. 한 줄 안에 그대로 들어 있는 말 */
+  mark: string;
   /** 제목 아래 한 줄 */
   sub: string;
-  /** 바탕색. 글자는 늘 ink */
-  color: ColorKey;
-  /** 오른쪽에 크게 붙는 얼굴 1~3개. 몸 색은 바탕색과 달라야 한다. */
-  faces: readonly Face[];
+  /** 버튼 글. 눌러서 무엇을 하는지 쉬운 말로 */
+  cta: string;
+  /** 폴더 색을 빌려 올 주제(lib/content/topics.ts) */
+  topic: TopicKey;
 }
 
 /** 가장 먼저 열릴 편으로 채우는 자리. 열릴 편이 없거나 미리보기 빌드면 빠진다. */
 export interface UpcomingSlot extends Dated {
   upcoming: true;
-  tag?: string;
+  tag: string;
+  cta: string;
 }
 
 export type BannerEntry = Banner | UpcomingSlot;
 
 /** 화면에 그리는 한 장 */
-export interface Slide {
-  id: string;
-  href: string;
-  tag?: string;
-  /** 제목 줄 */
-  lines: string[];
-  sub: string;
-  color: ColorKey;
-  faces: readonly Face[];
-}
+export type Slide = Pick<Banner, "id" | "href" | "tag" | "title" | "mark" | "sub" | "cta" | "topic">;
+
+/** 맨 앞의 새 사건 자리(components/HomeBanner.tsx)가 쓰는 이름. banner_click에도 이 이름으로 남는다. */
+export const NEW_CASE_ID = "new-case";
 
 /**
- * 길이 상한. 390px 휴대폰에서 포스터가 354×177px이고 얼굴 칸을 뺀 글자 칸이 그 6할쯤이다.
- * 제목은 그 칸에서 한 줄로 크게, 딱지는 한 줄, 아래 줄은 320px에서 두 줄 안에 들어가는 길이다.
+ * 길이 상한. 390px 휴대폰에서 폴더 속 종이의 글자 칸이 286px쯤이다.
+ * 제목은 그 칸에서 한 줄로 크게, 아래 줄은 320px에서 두 줄, 색인과 버튼은 한 줄에 들어가는 길이다.
  */
-export const BANNER_LIMIT = { titleLine: 9, titleLines: 2, sub: 24, tag: 8, faces: 3 } as const;
+export const BANNER_LIMIT = { titleLine: 9, titleLines: 2, sub: 24, tag: 8, cta: 8 } as const;
 
 export const isUpcoming = (entry: BannerEntry): entry is UpcomingSlot => "upcoming" in entry && entry.upcoming === true;
 
@@ -85,7 +83,7 @@ export function itemSlugOf(href: string): string | undefined {
 export function pickSlides(
   entries: readonly BannerEntry[],
   now: number,
-  next: NextUp<Pick<Item, "title" | "color" | "face">> | undefined,
+  next: NextUp<Pick<Item, "title" | "charge" | "chargeMark" | "topic">> | undefined,
   visible: ReadonlySet<string>,
 ): Slide[] {
   const slides: Slide[] = [];
@@ -96,18 +94,11 @@ export function pickSlides(
     if (isUpcoming(entry)) {
       if (!next) continue;
       const { item, time } = next;
-      slides.push({
-        id: entry.id,
-        href: entry.href,
-        tag: entry.tag,
-        lines: [item.title],
-        sub: `${whenLabel(time)} 공개`,
-        color: item.color,
-        faces: [item.face],
-      });
+      const { id, href, tag, cta } = entry;
+      slides.push({ id, href, tag, title: item.charge, mark: item.chargeMark, sub: `${item.title}\n${whenLabel(time)} 공개`, cta, topic: item.topic });
     } else {
-      const { id, href, tag, title, sub, color, faces } = entry;
-      slides.push({ id, href, tag, lines: title.split("\n"), sub, color, faces });
+      const { id, href, tag, title, mark, sub, cta, topic } = entry;
+      slides.push({ id, href, tag, title, mark, sub, cta, topic });
     }
   }
   return slides;

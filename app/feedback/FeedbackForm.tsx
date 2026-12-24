@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
-import { Face } from "@/components/Face";
-import { buttonClass, COLUMN, TEXT_BUTTON } from "@/components/ui";
+import { Stamp } from "@/components/case/Stamp";
+import { buttonClass, COLUMN, SHEET, TEXT_BUTTON } from "@/components/ui";
 import {
   cleanFeedback,
   FEEDBACK_KINDS,
@@ -20,9 +20,9 @@ const subscribeNever = () => () => {};
 const useFrom = () =>
   useSyncExternalStore(subscribeNever, () => new URLSearchParams(window.location.search).get("from"), () => null);
 
-/** 종류 하나. 진짜 라디오 버튼을 숨기고 딱지 모양으로 그린다. 고르면 잉크로 채워지고 칼선을 두른다. */
+/** 종류 하나. 진짜 라디오 버튼을 숨기고 키 버튼으로 그린다. 고르면 형광으로 칠해지며 눌린다. */
 const KIND =
-  "flex min-h-12 cursor-pointer items-center rounded-full border-[3px] border-ink px-4 py-1.5 leading-[1.3] font-bold transition-[background-color,rotate] duration-100 hover:bg-soft has-checked:-rotate-[1.5deg] has-checked:bg-ink has-checked:text-paper has-checked:sticker-box has-checked:[--cut:3px] has-focus-visible:outline-[3px] has-focus-visible:outline-offset-2 has-focus-visible:outline-ink";
+  "flex min-h-12 cursor-pointer items-center rounded-xl border-2 border-ink bg-paper px-4 py-1.5 leading-[1.3] font-bold shadow-[0_3px_0_var(--ink)] transition-[background-color,translate,box-shadow] duration-75 hover:bg-desk has-checked:translate-y-[3px] has-checked:bg-hi has-checked:shadow-none has-focus-visible:outline-[3px] has-focus-visible:outline-offset-3 has-focus-visible:outline-ink";
 
 type Status = { state: "idle" | "sending" } | { state: "error"; message: string } | { state: "sent" };
 
@@ -91,19 +91,21 @@ export function FeedbackForm({ titles }: { titles: Record<string, string> }) {
 
   if (status.state === "sent") {
     return (
-      <div className={`${COLUMN} pt-4 pb-12 text-center lg:pt-8`}>
-        <Face face={{ shape: "blob", color: "yellow", eyes: "happy", mouth: "laugh", extras: ["blush"] }} className="sticker mx-auto w-[152px] -rotate-[5deg]" />
-        <h1 ref={done} tabIndex={-1} className="font-title mt-4 text-[2rem]">
-          잘 받았어요!
-        </h1>
-        <p className="mt-2 mb-7 leading-[1.6] text-muted">고마워요. 운영자가 직접 읽어요. 답장은 못 드리지만 다음 편을 만들 때 참고할게요.</p>
-        <div className="flex flex-col gap-2.5">
-          <button type="button" onClick={() => setStatus({ state: "idle" })} className={buttonClass("soft")}>
-            하나 더 보내기
-          </button>
-          <Link href="/" className={buttonClass("ink")}>
-            테스트 고르러 가기
-          </Link>
+      <div className={`${COLUMN} pt-4 pb-12 lg:pt-8`}>
+        <div className={`${SHEET} px-4 pt-9 pb-5 text-center sm:px-6`}>
+          <Stamp>받았음</Stamp>
+          <h1 ref={done} tabIndex={-1} className="font-title mt-5 text-[1.75rem]">
+            잘 받았어요!
+          </h1>
+          <p className="mt-2 mb-7 leading-[1.6] text-muted">고마워요. 운영자가 직접 읽어요. 답장은 못 드리지만 다음 편을 만들 때 참고할게요.</p>
+          <div className="flex flex-col gap-2.5">
+            <button type="button" onClick={() => setStatus({ state: "idle" })} className={buttonClass("key")}>
+              하나 더 보내기
+            </button>
+            <Link href="/" className={buttonClass("ink")}>
+              테스트 고르러 가기
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -115,12 +117,12 @@ export function FeedbackForm({ titles }: { titles: Record<string, string> }) {
 
   return (
     <div className={`${COLUMN} pt-4 pb-12 lg:pt-8`}>
-      <h1 className="font-title text-[2rem] lg:text-[2.5rem]">의견 보내기</h1>
-      <p className="mt-2 leading-[1.6] text-muted">해 보고 싶은 테스트, 틀린 곳, 하고 싶은 말 뭐든 좋아요.</p>
+      <h1 className="font-title px-1 text-[1.75rem] lg:text-[2.25rem]">의견 보내기</h1>
+      <p className="mt-1.5 px-1 leading-[1.6] text-muted">해 보고 싶은 테스트, 틀린 곳, 하고 싶은 말 뭐든 좋아요.</p>
 
-      <form onSubmit={submit} noValidate className="mt-6">
+      <form onSubmit={submit} noValidate className={`${SHEET} relative mt-4 p-4 pb-5 sm:p-6`}>
         {slug && (
-          <div className="sticker-box mb-6 flex flex-wrap items-center justify-between gap-x-3 rounded-[18px] border-[3px] border-ink bg-yellow py-1.5 pr-1.5 pl-4 [--cut:3px]">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-dashed border-muted py-1 pr-1.5 pl-3.5">
             <p className="min-w-0 py-1.5 leading-[1.4] font-bold">‘{titles[slug]}’에 대한 의견</p>
             <button type="button" onClick={clearSlug} aria-label="테스트 이름 지우기" className={`${TEXT_BUTTON} ml-auto px-2 text-[0.9375rem]`}>
               지우기
@@ -162,10 +164,10 @@ export function FeedbackForm({ titles }: { titles: Record<string, string> }) {
           onChange={(event) => setText(event.target.value)}
           aria-describedby={`${hintId} ${countId}`}
           aria-invalid={over || undefined}
-          className="mt-3 block w-full resize-y rounded-[18px] border-[3px] border-ink bg-paper px-4 py-3 text-base leading-[1.6] placeholder:text-muted focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="mt-3 block w-full resize-y rounded-xl border-2 border-ink bg-paper px-4 py-3 text-base leading-[1.6] placeholder:text-muted focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink"
           placeholder="예) 알바 유형 테스트도 만들어 주세요"
         />
-        <p id={countId} className={`mt-1.5 text-right text-sm font-bold ${over ? "text-ink underline decoration-red decoration-[3px] underline-offset-4" : "text-muted"}`}>
+        <p id={countId} className={`mt-1.5 text-right text-sm font-bold ${over ? "text-ink underline decoration-spicy decoration-[3px] underline-offset-4" : "text-muted"}`}>
           <span className="sr-only">글자 수 </span>
           {length}/{FEEDBACK_MAX}
         </p>
@@ -178,7 +180,7 @@ export function FeedbackForm({ titles }: { titles: Record<string, string> }) {
           </label>
         </div>
 
-        <div role="alert" className="empty:hidden mt-4 rounded-[18px] bg-red px-4 py-3 leading-[1.5] font-bold text-ink">
+        <div role="alert" className="empty:hidden mt-4 rounded-xl bg-spicy-soft px-4 py-3 leading-[1.5] font-bold text-spicy-ink">
           {error}
         </div>
 

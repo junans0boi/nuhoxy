@@ -6,7 +6,7 @@ import { Start } from "./Start";
 
 export default defineKind<FortuneItem>({
   kind: "fortune",
-  facts: () => ["총운부터 연애까지 10초"],
+  facts: () => ["총운부터 연애까지", "10초"],
   Start,
   Play,
   Result,

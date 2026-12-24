@@ -66,7 +66,7 @@ export function SendLink({
       {/* 글자를 키워 두 칸이 좁아지면 위아래로 놓인다. */}
       <div className="mt-2.5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2.5">
         {beside}
-        <button type="button" onClick={copy} className={buttonClass("soft")}>
+        <button type="button" onClick={copy} className={buttonClass("key")}>
           링크 복사
         </button>
       </div>
@@ -83,7 +83,7 @@ export function SendLink({
           // 나타나자마자 골라 둔다. 다시 눌러도 전체가 골라진다.
           ref={selectAll}
           onFocus={(event) => event.target.select()}
-          className="mt-2 min-h-12 w-full rounded-[14px] border border-muted bg-paper px-3.5 text-base text-ink"
+          className="mt-2 min-h-12 w-full rounded-xl border border-muted bg-paper px-3.5 text-base text-ink"
         />
       )}
     </div>

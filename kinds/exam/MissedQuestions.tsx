@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { Chevron } from "@/components/Chevron";
 import { useResultView } from "@/components/result/useResultView";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, SHEET } from "@/components/ui";
 import type { ScoreRange } from "@/lib/play/exam";
 import { parseAnswers, readAnswers, subscribe } from "@/lib/play/store";
 import type { ExamQuestion } from "./questions";
@@ -33,17 +33,17 @@ export function MissedQuestions(props: Props) {
   const missed = props.questions.flatMap((question, i) => (answers[i] === question.answer ? [] : [{ ...question, number: i + 1, mine: answers[i] }]));
 
   if (missed.length === 0) {
-    return <p className="mt-8 rounded-[18px] bg-soft px-[18px] py-4 leading-[1.5] font-bold">전부 맞혔어요. 다시 볼 문항이 없어요.</p>;
+    return <p className={`${SHEET} mt-9 p-4 leading-[1.5] font-bold`}>전부 맞혔어요. 다시 볼 문항이 없어요.</p>;
   }
   return (
-    <details className="group mt-8">
-      <summary className={`${buttonClass("soft")} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+    <details className="group mt-9">
+      <summary className={`${buttonClass("key")} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
         틀린 문항 {missed.length}개 다시 보기
         <Chevron />
       </summary>
-      <ol className="mt-2 divide-y divide-line">
+      <ol className={`${SHEET} mt-3.5 divide-y divide-line px-4`}>
         {missed.map(({ number, text, choices, answer, mine, note }) => (
-          <li key={number} className="py-5 leading-[1.55]">
+          <li key={number} className="py-4 leading-[1.55]">
             <h2 className="text-[1.0625rem] leading-[1.45] font-extrabold">
               {number}. {keepQuotes(text)}
             </h2>

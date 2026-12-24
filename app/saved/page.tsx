@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SiteFrame } from "@/components/SiteFrame";
+import { caseLabel } from "@/lib/content/case-number";
 import { getItems } from "@/lib/content/registry";
 import { scoreRange } from "@/lib/play/exam";
 import { pageMetadata } from "@/lib/share/metadata";
@@ -17,12 +18,11 @@ export default function SavedPage() {
       item.slug,
       {
         title: item.title,
+        topic: item.topic,
+        label: caseLabel(item.slug),
         ...(item.kind === "pick" && { pick: true }),
         results: Object.fromEntries(
-          item.results.map(({ key, title, color, face }) => [
-            key,
-            { title, color, face, ...(item.kind === "exam" && { exam: scoreRange(item, key) }) },
-          ]),
+          item.results.map(({ key, title }) => [key, { title, ...(item.kind === "exam" && { exam: scoreRange(item, key) }) }]),
         ),
       },
     ]),

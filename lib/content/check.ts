@@ -3,10 +3,11 @@
  * errors가 하나라도 있으면 빌드가 멈춘다. warnings는 사람이 문맥을 보고 판단할 것이다.
  */
 import { FACE_PARTS } from "../face/index.ts";
-import { BANNER_LIMIT, type BannerEntry, inWindow, isUpcoming, itemSlugOf } from "../home/banners.ts";
+import { BANNER_LIMIT, type BannerEntry, inWindow, isUpcoming, itemSlugOf, NEW_CASE_ID } from "../home/banners.ts";
 import { SCHEDULE } from "../../content/schedule.ts";
 import { DAY, dayStart, isDate, parseTime, publishTime, type Schedule } from "./publish.ts";
 import { stageFor, typeResult } from "./score.ts";
+import { TOPICS } from "./topics.ts";
 import { COLORS, type Face, type Item, type LevelItem, type Result, type TypeItem } from "./types.ts";
 
 export interface Report {
@@ -19,7 +20,7 @@ export interface Report {
 /** 무작위 응답에서 결과 하나가 나와야 하는 범위 */
 export const SHARE_RANGE = { level: [0.05, 0.45], type: [0.03, 0.25] } as const;
 
-const LIMIT = { title: 16, tagline: 40, resultTitle: 12, say: 45, brag: 45 };
+const LIMIT = { title: 16, charge: 32, tagline: 40, resultTitle: 12, say: 45, brag: 45 };
 const MIN_READING = 200;
 
 /** 어떤 문맥에서도 쓰지 않는 말 */
@@ -37,9 +38,9 @@ const SUSPECT: [RegExp, string][] = [
 ];
 
 /**
- * 매운맛 길이. 줄은 저장 그림의 말풍선 딱지(글자 38px, 안쪽 너비 816px, lib/card/layout.ts의 BUBBLE)에서 두 줄,
- * 변호는 글자 32px 한 줄 너비 920px에서 두 줄 안에 들어가는 길이다(tests/card.test.ts가 꽉 채워 확인한다).
- * 쪽지에 넣는 brag가 45자인데, 매운맛은 줄 셋과 변호가 한 장에 함께 들어가야 해서 더 짧게 잡았다.
+ * 매운맛 길이. 저장 그림의 "추가 증거" 칸(lib/card/layout.ts)에서 줄과 변호가 저마다
+ * 두 줄 안에 들어가는 길이다(tests/card.test.ts가 꽉 채워 확인한다).
+ * brag가 45자인데, 매운맛은 줄 셋과 변호가 한 장에 함께 들어가야 해서 더 짧게 잡았다.
  */
 export const SPICY_LIMIT = { line: 32, defense: 40 } as const;
 
@@ -126,6 +127,10 @@ export function checkItem(item: Item): Report {
   // 공통
   need(SLUG.test(item.slug), `slug 형식이 틀렸습니다: "${item.slug}"`);
   short(item.title, "title", LIMIT.title);
+  short(item.charge, "charge", LIMIT.charge);
+  need(/^너 혹시 .+지\?$/.test(item.charge ?? ""), `charge는 "너 혹시 …지?"로 씁니다: "${item.charge}"`);
+  need(Boolean(item.chargeMark) && (item.charge ?? "").includes(item.chargeMark), `chargeMark가 charge에 없습니다: "${item.chargeMark}"`);
+  need(Object.hasOwn(TOPICS, item.topic), `없는 주제 "${item.topic}"`);
   short(item.tagline, "tagline", LIMIT.tagline);
   filled(item.shareText, "shareText");
   reading(item.about, "about");
@@ -304,7 +309,7 @@ export function checkItem(item: Item): Report {
 
 /** 화면에 나오는 모든 글. 색과 얼굴 이름, 출처 주소는 뺀다. */
 function texts(value: unknown, key = ""): string[] {
-  if (["source", "face", "color", "kind", "key", "weights"].includes(key)) return [];
+  if (["source", "face", "color", "kind", "key", "topic", "weights"].includes(key)) return [];
   if (typeof value === "string") return [value];
   if (Array.isArray(value)) return value.flatMap((entry) => texts(entry));
   if (value && typeof value === "object") return Object.entries(value).flatMap(([name, entry]) => texts(entry, name));
@@ -393,7 +398,7 @@ export function checkSchedule(items: readonly Pick<Item, "slug" | "publishAt">[]
 }
 
 /**
- * 홈 알림판(content/banners.ts) 검사. 주소, 길이, 날짜, 얼굴, 금칙어가 틀리면 오류다.
+ * 홈 알림판(content/banners.ts) 검사. 주소, 길이, 날짜, 주제, 금칙어가 틀리면 오류다.
  * @param items 지금 있는 콘텐츠 전부. /t/<slug>는 승인된 편을 가리켜야 한다.
  * @param routes 사이트에 있는 화면 주소(예: "/", "/feedback")
  */
@@ -423,6 +428,7 @@ export function checkBanners(
   for (const banner of banners) {
     const name = `알림판 ${banner.id}`;
     need(SLUG.test(banner.id), `${name}: id 형식이 틀렸습니다(소문자, 숫자, 하이픈, 32자 안쪽)`);
+    need(banner.id !== NEW_CASE_ID, `${name}: 맨 앞의 새 사건 자리가 쓰는 id입니다`);
 
     const { href } = banner;
     const path = href.replace(/[?#].*$/, "");
@@ -444,15 +450,15 @@ export function checkBanners(
     if (end !== null && now >= end + DAY) warnings.push(`${name}: 기간(${banner.to}까지)이 지나 보이지 않습니다. 지워도 됩니다`);
     else if (!inWindow(banner, now) && banner.from && isDate(banner.from)) warnings.push(`${name}: ${banner.from}부터 보입니다`);
 
-    if (banner.tag !== undefined) short(banner.tag, `${name}의 tag`, BANNER_LIMIT.tag);
+    short(banner.tag, `${name}의 tag`, BANNER_LIMIT.tag);
+    short(banner.cta, `${name}의 cta`, BANNER_LIMIT.cta);
     if (isUpcoming(banner)) continue;
     const lines = typeof banner.title === "string" ? banner.title.split("\n") : [];
     need(lines.length >= 1 && lines.length <= BANNER_LIMIT.titleLines, `${name}: 제목이 ${lines.length}줄입니다(${BANNER_LIMIT.titleLines}줄까지)`);
     lines.forEach((line, i) => short(line, `${name}의 제목 ${i + 1}번째 줄`, BANNER_LIMIT.titleLine));
     short(banner.sub, `${name}의 sub`, BANNER_LIMIT.sub);
-    const faces = Array.isArray(banner.faces) ? banner.faces : [];
-    need(faces.length >= 1 && faces.length <= BANNER_LIMIT.faces, `${name}: 얼굴이 ${faces.length}개입니다(1~${BANNER_LIMIT.faces}개)`);
-    faces.forEach((face, i) => errors.push(...lookErrors(face, banner.color, `${name}의 ${i + 1}번째 얼굴`)));
+    need(Boolean(banner.mark) && lines.some((line) => line.includes(banner.mark)), `${name}: mark가 제목의 한 줄 안에 없습니다: "${banner.mark}"`);
+    need(Object.hasOwn(TOPICS, banner.topic), `${name}: 없는 주제입니다: "${banner.topic}"`);
   }
   return { errors, warnings };
 }

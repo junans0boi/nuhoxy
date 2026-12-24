@@ -5,6 +5,9 @@ export default {
   slug: "procrastinate",
   review: "2026-12-23",
   title: "미루기력 테스트",
+  charge: "너 혹시 할 일 미루고 여기 들어왔지?",
+  chargeMark: "할 일 미루고",
+  topic: "habit",
   tagline: "할 일 미루고 들어온 거 다 안다",
   about: [
     "지금 이 글을 읽고 있다면 해야 할 일이 따로 있을 것이다. 창 하나에는 과제가 떠 있고, 그 옆 창에 이게 떠 있겠지. 괜찮다. 열 문항 하고 와도 과제는 그 자리에 그대로 있다. 그게 과제의 무서운 점이다.",

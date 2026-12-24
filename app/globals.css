@@ -8,12 +8,20 @@
 @theme inline {
   --color-ink: var(--ink);
   --color-ink-hover: var(--ink-hover);
+  --color-ink-deep: var(--ink-deep);
   --color-paper: var(--paper);
+  --color-desk: var(--desk);
   --color-soft: var(--soft);
   --color-line: var(--line);
   --color-muted: var(--muted);
+  --color-hi: var(--hi);
+  --color-hi-soft: var(--hi-soft);
+  --color-spicy: var(--spicy);
+  --color-spicy-soft: var(--spicy-soft);
+  --color-spicy-ink: var(--spicy-ink);
   --color-kakao: var(--kakao);
   --color-kakao-ink: var(--kakao-ink);
+  --color-kakao-deep: var(--kakao-deep);
   --color-red: var(--red);
   --color-blue: var(--blue);
   --color-yellow: var(--yellow);
@@ -25,8 +33,8 @@
 }
 
 /*
- * 움직임은 누른 것에 대한 반응뿐이다: 버튼의 active, 고른 보기의 "탁"(animate-tak), 마지막 답 뒤의 곁눈질(animate-peek),
- * 결과 얼굴이 떨어져 붙는 순간(animate-pop). 모두 아래 prefers-reduced-motion에서 꺼진다.
+ * 움직임은 누른 것에 대한 반응(버튼이 내려앉기)과 도장이 찍히는 순간(animate-pop), 홈 알림판의 넘김뿐이다.
+ * 모두 아래 prefers-reduced-motion에서 꺼진다.
  */
 @theme {
   /* 크게 기울어진 채 떨어져 "탁" 붙는다. 끝 기울기는 쓰는 쪽의 rotate 클래스가 남긴다. */
@@ -36,31 +44,6 @@
     from {
       opacity: 0;
       transform: rotate(-9deg) scale(1.3);
-    }
-  }
-
-  --animate-tak: tak 0.18s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-
-  @keyframes tak {
-    from {
-      transform: scale(1.6);
-      opacity: 0;
-    }
-  }
-
-  /* 고개를 좌우로 까딱. "다 봤다…" 화면이 떠 있는 동안(1초 안) 두 번 */
-  --animate-peek: peek 0.4s ease-in-out 2 both;
-
-  @keyframes peek {
-    0%,
-    100% {
-      transform: rotate(0deg);
-    }
-    30% {
-      transform: rotate(-8deg) translateX(-4px);
-    }
-    70% {
-      transform: rotate(6deg) translateX(3px);
     }
   }
 
@@ -74,32 +57,21 @@
   }
 }
 
-/*
- * 흰 칼선을 두른 스티커. 얼굴처럼 모양이 자유로운 그림에 쓴다(네모난 칸은 box-shadow로 같은 모양을 낸다).
- * 딱딱한 오프셋 그림자 대신 바닥에 붙은 옅은 그림자 하나만 둔다.
- */
-@utility sticker {
-  filter: drop-shadow(4px 0 0 var(--paper)) drop-shadow(-4px 0 0 var(--paper)) drop-shadow(0 4px 0 var(--paper))
-    drop-shadow(0 -4px 0 var(--paper)) drop-shadow(0 7px 6px color-mix(in srgb, var(--ink) 22%, transparent));
-}
-
-/*
- * 네모난 칸의 칼선과 바닥 그림자. 결과 쪽지, 고른 보기, 딱지가 쓴다. 저장 이미지의 쪽지도 같은 모양이다(lib/card/render.ts).
- * 칼선 너비는 --cut으로 바꾼다. 예) 작은 딱지는 sticker-box [--cut:3px]
- */
-@utility sticker-box {
-  box-shadow:
-    0 0 0 var(--cut, 4px) var(--paper),
-    0 calc(var(--cut, 4px) + 3px) 8px color-mix(in srgb, var(--ink) 22%, transparent);
-}
-
-/* 제목 글꼴. 24px(1.5rem) 이상에서만 쓴다. 굵기는 하나뿐이다. */
+/* 제목. 굵고 촘촘한 Pretendard다. 크기는 쓰는 쪽에서 정한다. */
 @utility font-title {
-  font-family: "Bagel Fat One", "Pretendard Variable", Pretendard, sans-serif;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1.24;
   text-wrap: balance;
+}
+
+/* 형광펜. 글자 아래쪽에만 칠한다. 누르는 것에는 쓰지 않는다. 줄이 바뀌어도 줄마다 이어진다. */
+@utility highlight {
+  background: linear-gradient(transparent 56%, var(--hi) 56%, var(--hi) 94%, transparent 94%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: 0.08em;
+  margin-inline: -0.08em;
 }
 
 @layer base {
@@ -110,7 +82,7 @@
 
   body {
     min-height: 100dvh;
-    background: var(--paper);
+    background: var(--desk);
     color: var(--ink);
     font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     font-weight: 500;
