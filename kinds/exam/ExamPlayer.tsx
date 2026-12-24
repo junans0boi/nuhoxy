@@ -1,40 +1,28 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef } from "react";
-import { Face } from "@/components/Face";
+import { Stamp } from "@/components/case/Stamp";
+import { ChoiceButton, GradedChoice } from "@/components/play/Choice";
 import { Peek } from "@/components/play/Peek";
 import { PlayFrame } from "@/components/play/PlayFrame";
+import { QuestionSheet } from "@/components/play/QuestionSheet";
 import { usePlay } from "@/components/play/usePlay";
-import { CHOICE, useQuestion } from "@/components/play/useQuestion";
+import { useQuestion } from "@/components/play/useQuestion";
 import { buttonClass } from "@/components/ui";
 import { examResult, examScore } from "@/lib/content/score";
-import type { ColorKey, Face as FaceSpec } from "@/lib/content/types";
 import type { ExamQuestion } from "./questions";
 import { keepQuotes } from "@/lib/design/text";
-
-/** 채점 표시. 색 말고 모양과 글자로도 알 수 있게 한다. */
-function Mark({ right, children }: { right: boolean; children: string }) {
-  return (
-    <span className="ml-3 inline-flex flex-none items-center gap-1.5 text-[0.9375rem] font-extrabold">
-      <svg viewBox="0 0 20 20" aria-hidden="true" className="size-[1.15em] fill-none stroke-current stroke-[3.4] [stroke-linecap:round]">
-        {right ? <circle cx="10" cy="10" r="7.5" /> : <path d="M4 4l12 12M16 4L4 16" />}
-      </svg>
-      {children}
-    </span>
-  );
-}
 
 /** 누르면 그 자리에서 채점하고, 해설을 읽은 뒤 "다음"으로 넘어간다. 고른 답은 바꿀 수 없다. */
 export function ExamPlayer({
   slug,
-  color,
-  face,
+  label,
   questions,
   results,
 }: {
   slug: string;
-  color: ColorKey;
-  face: FaceSpec;
+  /** 질문 위의 작은 글(playLabel) */
+  label: string;
   questions: readonly ExamQuestion[];
   results: readonly { key: string; min: number }[];
 }) {
@@ -90,7 +78,6 @@ export function ExamPlayer({
   return (
     <PlayFrame
       slug={slug}
-      color={color}
       index={index}
       total={total}
       onBack={back}
@@ -104,8 +91,11 @@ export function ExamPlayer({
               aria-labelledby="verdict"
               aria-describedby="note"
             >
-              <h2 id="verdict" className="font-title text-2xl">
+              <h2 id="verdict" className="font-title flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-2xl">
                 {right ? "딩동댕, 맞았어요!" : "땡, 틀렸어요"}
+                <span aria-hidden="true" className="flex">
+                  <Stamp className={`animate-pop ${right ? "border-ink! text-ink!" : ""}`}>{right ? "정답" : "오답"}</Stamp>
+                </span>
               </h2>
               <div id="note" className="mt-1.5 leading-[1.55]">
                 {!right && <p className="font-extrabold">정답은 ‘{choices[answer]}’</p>}
@@ -119,41 +109,29 @@ export function ExamPlayer({
         )
       }
     >
-      <Face
-        face={answered ? { ...face, eyes: right ? "happy" : "cross", mouth: right ? "laugh" : "wavy" } : face}
-        className="mx-auto mt-4 w-[clamp(56px,calc(100dvh-570px),150px)]"
-      />
       <div onKeyDown={onNumberKey}>
-        <h1
-          ref={heading}
-          tabIndex={-1}
-          className="font-title mt-3 mb-5 flex min-h-[2.4em] items-center justify-center text-center text-2xl"
-        >
-          {keepQuotes(text)}
-        </h1>
-        <ol ref={list} className="flex flex-col gap-2.5">
+        <QuestionSheet label={label} mark="바로 채점">
+          <h1 ref={heading} tabIndex={-1} className="font-title min-h-[2.6em] text-2xl leading-[1.3]">
+            {keepQuotes(text)}
+          </h1>
+        </QuestionSheet>
+        <ol ref={list} className="mt-5 flex flex-col gap-3">
           {choices.map((choice, i) => (
             <li key={`${index}-${i}`}>
               {answered ? (
-                <div className={`${CHOICE} justify-between ${i === selected ? "bg-ink text-paper" : i === answer ? "bg-paper" : "bg-paper/45"}`}>
+                <GradedChoice at={i} selected={i === selected} right={i === answer}>
                   {choice}
-                  {i === answer && <Mark right>정답</Mark>}
-                  {i === selected && !right && <Mark right={false}>내 답</Mark>}
-                </div>
+                </GradedChoice>
               ) : (
-                <button
-                  type="button"
-                  onClick={(event) => pick(i, event.timeStamp)}
-                  className={`${CHOICE} bg-paper transition-transform duration-100 active:scale-[0.98]`}
-                >
+                <ChoiceButton at={i} onChoose={(timeStamp) => pick(i, timeStamp)}>
                   {choice}
-                </button>
+                </ChoiceButton>
               )}
             </li>
           ))}
         </ol>
       </div>
-      {peeking && <Peek color={color} face={face} onSkip={skipPeek} />}
+      {peeking && <Peek onSkip={skipPeek} />}
     </PlayFrame>
   );
 }
