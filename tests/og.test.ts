@@ -1,18 +1,21 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { STAMP_TEXT } from "../lib/card/layout.ts";
 import { itemFiles, readItem } from "../lib/content/files.ts";
 import {
-  fitTitle,
+  fitCharge,
   HOME_CARD,
   itemCard,
   layoutOg,
+  markLines,
   OG_FRAME,
   type OgCard,
   type OgLayout,
   ogText,
   resultCard,
   STAGE_GAP,
+  STAMP,
   TEXT_WIDTH,
   textHeight,
   TITLE_GAP,
@@ -54,14 +57,15 @@ function fontCodePoints(file: string): Set<number> {
 const items = await Promise.all(itemFiles().map(readItem));
 const cards: OgCard[] = [HOME_CARD, ...items.flatMap((item) => [itemCard(item), ...item.results.map((result) => resultCard(item, result))])];
 
-const texts = (card: OgCard) => [card.title, card.line, ...[card.eyebrow, card.stage].filter((text) => text !== undefined)];
+const texts = (card: OgCard) => [card.title, card.line, ...[card.tab, card.stage, card.caseNo].filter((text) => text !== undefined)];
 
-// 제목 글꼴에 없는 글자는 Pretendard로 그린다. 거기에도 없으면 생성기가 외부에서 글꼴을 받는다.
 test("OG 이미지의 모든 글자가 로컬 글꼴에 있다(외부 글꼴 요청 없음)", () => {
-  const points = fontCodePoints("node_modules/pretendard/dist/public/static/Pretendard-ExtraBold.otf");
-  assert.ok(points.has("가".codePointAt(0)!));
-  for (const text of [SITE_NAME, ...cards.flatMap(texts)]) {
-    for (const char of ogText(text)) assert.ok(points.has(char.codePointAt(0)!), `없는 글자 ${JSON.stringify(char)}: ${text}`);
+  for (const weight of ["Black", "ExtraBold"]) {
+    const points = fontCodePoints(`node_modules/pretendard/dist/public/static/Pretendard-${weight}.otf`);
+    assert.ok(points.has("가".codePointAt(0)!));
+    for (const text of [`${SITE_NAME}?`, STAMP_TEXT, ...cards.flatMap(texts)]) {
+      for (const char of ogText(text)) assert.ok(points.has(char.codePointAt(0)!), `${weight}에 없는 글자 ${JSON.stringify(char)}: ${text}`);
+    }
   }
 });
 
@@ -69,64 +73,77 @@ test("글자를 걸러 내도 콘텐츠의 글은 그대로다", () => {
   for (const text of cards.flatMap(texts)) assert.equal(ogText(text), text.normalize("NFC").trim());
 });
 
-test("제목은 글자가 가장 커지는 줄 수로, 같으면 고르게 나눈다", () => {
-  assert.deepEqual(fitTitle("3문 1답").lines, ["3문 1답"]);
-  assert.deepEqual(fitTitle("못 본 척 장인").lines, ["못 본 척", "장인"]);
-  assert.deepEqual(fitTitle("아무거나라며").lines, ["아무거나라며"]);
+test("혐의는 글자가 가장 커지게 나누되, 형광펜 자리와 붙여 읽는 말을 되도록 가르지 않는다", () => {
+  assert.deepEqual(fitCharge("너 혹시 1월에만 갓생 살지?", 330, "1월에만").lines, ["너 혹시 1월에만", "갓생 살지?"]);
+  assert.deepEqual(fitCharge("너 혹시 벌써 내년 운이 궁금했지?", 330, "벌써 내년 운").lines, ["너 혹시 벌써 내년 운이", "궁금했지?"]);
+  for (const line of fitCharge("너 혹시 “아무거나” 해 놓고 먹고 싶은 거 있지?", 330, "“아무거나”").lines) assert.ok(!/^(놓고|거) /.test(line), line);
 });
 
-/**
- * 그리기(render.tsx)가 쌓는 대로 글 칸의 높이를 더한다. 위 여백, 사이트 이름 줄, 틈, 제목, 한 줄, 단계, 틈, 아래 여백.
- * layoutOg가 이름을 줄일 때 빠뜨린 것이 있으면 그림 높이를 넘는다.
- */
-function stackHeight({ title, under, stage }: OgLayout): number {
-  const { padTop, padBottom, siteHeight, gap } = OG_FRAME;
-  const middle = textHeight(title, TITLE_LEADING) + TITLE_GAP + textHeight(under) + (stage ? STAGE_GAP + textHeight(stage) : 0);
-  return padTop + siteHeight + gap + middle + gap + padBottom;
-}
+test("형광펜은 혐의의 표시한 말에만, 줄이 바뀌면 줄마다 이어 긋는다. 결과 이름은 전체에 긋는다", () => {
+  const marked = (lines: string[], mark?: string) => markLines(lines, mark).map((pieces) => pieces.map(({ text, marked }) => (marked ? `[${text}]` : text)).join(""));
+  assert.deepEqual(marked(["너 혹시 “넵.”의", "마침표 보고 멈칫했지?"], "마침표"), ["너 혹시 “넵.”의", "[마침표] 보고 멈칫했지?"]);
+  assert.deepEqual(marked(["너 혹시 벌써 내년", "운이 궁금했지?"], "벌써 내년 운"), ["너 혹시 [벌써 내년]", "[운]이 궁금했지?"]);
+  assert.deepEqual(marked(["마침표", "감식반"]), ["[마침표]", "[감식반]"]);
+  for (const card of cards.filter(({ kind }) => kind === "charge")) {
+    const pieces = markLines(layoutOg(card).title.lines, card.mark).flat();
+    assert.equal(pieces.filter(({ marked }) => marked).map(({ text }) => text).join(" "), card.mark, card.title);
+  }
+});
 
-/** 글이 얼굴 자리로 넘어가지 않는다. */
-const fitsWidth = ({ top, title, under, stage }: OgLayout) =>
-  widthOf(top) * OG_FRAME.siteSize <= TEXT_WIDTH && [title, under, ...(stage ? [stage] : [])].every((text) => text.lines.every((line) => widthOf(line) * text.size <= TEXT_WIDTH));
+/** 그리기(render.tsx)가 쌓는 대로 글의 높이를 더한다. 도장 줄, 제목, 한 줄, 단계 */
+const stackHeight = ({ title, under, stage, stampRow }: OgLayout): number =>
+  stampRow + textHeight(title, TITLE_LEADING) + TITLE_GAP + textHeight(under) + (stage ? STAGE_GAP + textHeight(stage) : 0);
+const ROOM = OG_FRAME.content.bottom - OG_FRAME.content.top;
 
-test("모든 미리보기의 글이 그림 안에 들고 얼굴과 겹치지 않으며, 줄여도 읽히는 크기다", () => {
+test("모든 미리보기의 글이 그림 안에 들고 도장과 겹치지 않으며, 대화방의 작은 그림에서도 읽히는 크기다", () => {
   for (const card of cards) {
     const layout = layoutOg(card);
-    const { title, under, stage } = layout;
+    const { title, under, stage, stampRow } = layout;
+    // 대화방 미리보기는 폭 280px쯤이다. 96px은 거기서 22px로 보인다.
     assert.ok(title.size >= 96, `${card.title}: ${title.size}`);
-    assert.ok(title.lines.length <= 2 && under.lines.length <= 2 && (stage?.lines.length ?? 0) <= 1, card.line);
+    assert.ok(title.lines.length <= (card.kind === "name" ? 2 : 3) && under.lines.length <= 1 && (stage?.lines.length ?? 0) <= 1, card.line);
     assert.equal(title.lines.join(" "), card.title);
     assert.equal(under.lines.join(" "), card.line);
     assert.equal(stage?.lines.join(" "), card.stage);
-    assert.ok(stackHeight(layout) <= OG_FRAME.height, `${card.title}: ${stackHeight(layout)}`);
-    assert.ok(fitsWidth(layout), card.title);
+    assert.equal(layout.height, stackHeight(layout), card.title);
+    assert.ok(layout.height <= ROOM, `${card.title}: ${layout.height}`);
+    for (const text of [title, under, ...(stage ? [stage] : [])]) for (const line of text.lines) assert.ok(widthOf(line) * text.size <= TEXT_WIDTH, `${card.title}: ${line}`);
+    if (card.stamp && stampRow === 0) {
+      assert.ok(widthOf(title.lines[0]) * title.size + STAMP.width < TEXT_WIDTH, `${card.title}: 도장과 겹친다`);
+      assert.ok(title.size * TITLE_LEADING > STAMP.height + 16, `${card.title}: 도장이 둘째 줄까지 내려온다`);
+    }
   }
 });
 
-test("이름과 한 줄이 둘 다 두 줄이고 단계까지 있으면 이름을 줄여 그림 안에 넣는다", () => {
-  const card: OgCard = { ...HOME_CARD, title: "갑자기 문어 얘기", line: "한 줄이 길어서 두 줄이 되고 그래도 끝나지 않는 결과의 한 줄", stage: "5단계 중 4단계" };
+test("한 줄이 길고 단계까지 있으면 이름을 줄여 그림 안에 넣는다", () => {
+  const card: OgCard = { kind: "name", title: "갑자기 문어 얘기", line: "한 줄이 길어서 두 줄이 되고 그래도 끝나지 않아서 계속 이어지는 결과의 아주 긴 한 줄", stage: "5단계 중 4단계", stamp: true };
   const layout = layoutOg(card);
-  assert.equal(layout.title.lines.length, 2);
   assert.equal(layout.under.lines.length, 2);
-  assert.ok(layout.title.size < fitTitle(card.title).size, "이름을 줄이는 경우를 시험한다");
-  assert.ok(stackHeight(layout) <= OG_FRAME.height, `${stackHeight(layout)}`);
-  // 줄이지 않았다면 넘쳤다.
-  assert.ok(stackHeight({ ...layout, title: fitTitle(card.title) }) > OG_FRAME.height);
+  assert.ok(stackHeight(layout) <= ROOM, `${stackHeight(layout)}`);
+  assert.ok(layout.title.size < layoutOg({ ...card, line: "짧다", stage: undefined }).title.size, "이름을 줄이는 경우를 시험한다");
 });
 
-test("결과 그림은 결과 화면과 같은 순서다. 사이트 이름 옆에 콘텐츠 제목, 이름, 한 줄, 그 아래 단계. 모의고사는 등수를 적지 않는다", () => {
+test("편의 그림은 혐의가 가장 크고, 제목은 색인에 있다", () => {
+  for (const item of items) {
+    const card = itemCard(item);
+    assert.deepEqual([card.title, card.mark, card.tab, card.line, card.topic], [item.charge, item.chargeMark, item.title, item.tagline, item.topic]);
+    assert.ok(!card.stamp, "아직 풀지 않은 사람에게 혐의 인정을 찍지 않는다");
+    const { title, under } = layoutOg(card);
+    assert.ok(title.size > under.size * 2, `${item.slug}: ${title.size}`);
+  }
+  assert.equal(HOME_CARD.tab, undefined);
+});
+
+test("결과 그림은 결과 화면과 같은 순서다. 색인에 콘텐츠 제목, 이름, 한 줄, 그 아래 단계. 모의고사는 등수를 적지 않는다", () => {
   for (const item of items) {
     for (const result of item.results) {
       const card = resultCard(item, result);
-      assert.equal(card.eyebrow, item.title);
-      assert.equal(card.line, result.say);
+      assert.deepEqual([card.tab, card.title, card.line], [item.title, result.title, result.say]);
       assert.equal(card.stage?.includes("단계 중") ?? false, item.kind === "level", card.stage);
+      assert.equal(card.stamp, item.kind === "level" || item.kind === "type", item.slug);
       assert.ok(!texts(card).some((text) => text.includes("등급")), card.title);
-      assert.ok(layoutOg(card).top.endsWith(` · ${item.title}`));
     }
   }
-  assert.equal(itemCard(items[0]).eyebrow, undefined);
-  assert.equal(layoutOg(HOME_CARD).top, ogText(SITE_NAME));
 });
 
 test("이모지와 지원하지 않는 글자는 뺀다", () => {
