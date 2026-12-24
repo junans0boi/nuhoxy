@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Schedule } from "../lib/content/publish.ts";
-import { nextUp, whenLabel } from "../lib/home/next.ts";
+import { nextUp, teaser, upcoming, whenLabel } from "../lib/home/next.ts";
 
 const at = (value: string) => Date.parse(value);
 
@@ -41,8 +41,7 @@ test("때를 한국 시간으로 적는다", () => {
   assert.equal(whenLabel(at("2027-01-06T12:00:00+09:00")), "1월 6일(수) 낮 12시");
 });
 
-test("공개 예정: 승인된 편만 여는 순서대로", async () => {
-  const { upcoming } = await import("../lib/home/next.ts");
+test("공개 예정: 승인된 편만 여는 순서대로", () => {
   const list = upcoming(
     [
       { slug: "late", review: "2026-12-23", publishAt: "2027-01-13T18:00:00+09:00" },
@@ -53,4 +52,14 @@ test("공개 예정: 승인된 편만 여는 순서대로", async () => {
     Date.parse("2026-12-23T12:00:00+09:00"),
   );
   assert.deepEqual(list.map(({ item }) => item.slug), ["soon", "late"]);
+});
+
+test("홈에서 잠근 편도 예고한다. 같은 날 편은 적은 순서대로, 가장 먼저 열릴 날의 편은 모두 보인다", () => {
+  const plan: Schedule = { ...PLAN, first: ["a", "m", "k", "z"], locked: [{ opens: "2026-12-28", slugs: ["z", "k", "m"] }] };
+  const list = upcoming(["a", "b", "c", "k", "m", "z"].map((slug) => item(slug, "x")), at("2026-12-24T00:00:00+09:00"), plan);
+  assert.deepEqual(list.map(({ item }) => item.slug), ["z", "k", "m", "b", "c"]);
+  const names = ({ shown, together, more }: ReturnType<typeof teaser<{ slug: string }>>) => [shown.map(({ item }) => item.slug).join(""), together, more];
+  assert.deepEqual(names(teaser(list, 2)), ["zkm", 3, 2]);
+  assert.deepEqual(names(teaser(list, 4)), ["zkmb", 3, 1]);
+  assert.deepEqual(names(teaser(list.slice(3), 4)), ["bc", 1, 0]);
 });

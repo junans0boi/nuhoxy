@@ -5,8 +5,9 @@ import { isPreview } from "@/lib/content/publish";
 import { getUpcoming } from "@/lib/content/registry";
 import { TOPICS } from "@/lib/content/topics";
 import type { Item } from "@/lib/content/types";
-import { type NextUp as Upcoming, whenLabel, whenParts } from "@/lib/home/next";
+import { type NextUp as Upcoming, teaser, whenLabel, whenParts } from "@/lib/home/next";
 
+/** 적어도 이만큼 예고한다. 가장 먼저 열릴 날의 편은 더 많아도 모두 */
 const COUNT = 4;
 /** 미리 흘리는 결과 이름의 수 */
 const LEAKED = 3;
@@ -20,14 +21,16 @@ const LEAKED = 3;
  */
 export function NextUp() {
   if (isPreview()) return null;
-  const [first, ...rest] = getUpcoming().slice(0, COUNT);
-  if (!first) return null;
+  const list = getUpcoming();
+  if (list.length === 0) return null;
+  const { shown, together, more } = teaser(list, COUNT);
+  const [first, ...rest] = shown;
   return (
     <section id="upcoming" aria-labelledby="upcoming-title" className="scroll-mt-4">
       <h2 id="upcoming-title" className="font-title pb-3 text-[1.25rem]">
         곧 열리는 사건
       </h2>
-      <Sealed next={first} />
+      <Sealed next={first} together={together} />
       {rest.length > 0 && (
         <ul className="mt-4 flex flex-col gap-3">
           {rest.map(({ item, time }) => {
@@ -50,12 +53,13 @@ export function NextUp() {
           })}
         </ul>
       )}
+      {more > 0 && <p className="mt-4 text-[0.9375rem] leading-[1.5] text-muted">그 뒤로 {more}건이 더 봉인돼 있어요.</p>}
     </section>
   );
 }
 
-/** 가장 먼저 열릴 편. 목록에서 하나뿐인 어두운 칸이라 따로 꾸미지 않아도 눈에 띈다. */
-function Sealed({ next: { item, time } }: { next: Upcoming<Item> }) {
+/** 가장 먼저 열릴 편. together는 그날 함께 열리는 수. 목록에서 하나뿐인 어두운 칸이라 따로 꾸미지 않아도 눈에 띈다. */
+function Sealed({ next: { item, time }, together }: { next: Upcoming<Item>; together: number }) {
   const leaked = item.results.slice(0, LEAKED).map(({ title }) => title);
   return (
     <article className="rounded-[26px] bg-ink p-5 text-paper">
@@ -64,7 +68,7 @@ function Sealed({ next: { item, time } }: { next: Upcoming<Item> }) {
         <Evidence of={item.slug} className="mx-auto w-40 blur-[7px]" />
       </div>
       <p className="text-sm font-semibold text-paper/75">
-        <time dateTime={new Date(time).toISOString()}>{whenLabel(time)}</time>에 열려요
+        <time dateTime={new Date(time).toISOString()}>{whenLabel(time)}</time>에 {together > 1 ? `${together}건이 함께 열려요` : "열려요"}
       </p>
       <h3 className="font-title mt-2.5 text-[1.625rem] leading-[1.36]">
         <Redacted item={item} bar="bg-hi" />

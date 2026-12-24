@@ -1,6 +1,7 @@
 /**
  * 공개 판정. 페이지는 빌드할 때 만들어지므로 빌드한 시각으로 정해진다(다시 빌드해야 열린다).
- * 한 편이 언제 열리는지는 publishTime 하나가 정한다. 목록, 주소, sitemap, 홈 순서, 검사가 모두 이것을 쓴다.
+ * 때는 둘이다. publishTime은 주소가 열리는 때이고 sitemap과 보관함도 이것을 따른다.
+ * homeTime은 홈의 목록에 나오는 때다. 홈에서 잠근 편(schedule의 locked)만 publishTime보다 늦다.
  */
 import { SCHEDULE } from "../../content/schedule.ts";
 import type { Item, Result, Spicy } from "./types.ts";
@@ -17,6 +18,8 @@ export interface Schedule {
   first: readonly string[];
   /** 첫 공개일 뒤 7일마다 18시에 여는 편. null은 쉬는 주 */
   weekly: readonly (string | null)[];
+  /** 홈에서만 잠근 편. opens(한국 날짜)의 18시에 slugs를 함께 다시 연다. 주소는 잠그지 않는다. */
+  locked?: readonly { opens: string; slugs: readonly string[] }[];
   /** slug → 못 박은 공개 시각(시간대 포함 ISO) */
   fixed: Readonly<Record<string, string>>;
   /** 홈 맨 위 고정. from의 0시부터 to의 자정까지(한국 날짜) */
@@ -29,7 +32,7 @@ const DATE = /^\d{4}-\d\d-\d\d$/;
 
 export const HOUR = 60 * 60 * 1000;
 export const DAY = 24 * HOUR;
-/** 주 1편을 여는 시각(한국 시간) */
+/** 주마다 여는 시각(한국 시간) */
 const WEEKLY_HOUR = 18;
 
 /** 없는 날짜(2월 30일)는 거른다. */
@@ -65,6 +68,22 @@ export function publishTime(item: Timed, schedule: Schedule = SCHEDULE): number 
   return time === undefined ? -Infinity : time;
 }
 
+/** 홈에 나오는 시각(ms). 잠근 편이 아니면 공개 시각과 같다. 형식이 틀리면 null */
+export function homeTime(item: Timed, schedule: Schedule = SCHEDULE): number | null {
+  const time = publishTime(item, schedule);
+  const lock = schedule.locked?.find(({ slugs }) => slugs.includes(item.slug));
+  if (!lock || time === null) return time;
+  const opens = dayStart(lock.opens);
+  return opens === null ? null : Math.max(time, opens + WEEKLY_HOUR * HOUR);
+}
+
+/** 같은 때 열리는 편끼리의 순서. 잠근 묶음은 적은 순서, 나머지는 첫 묶음의 순서. 적히지 않은 편은 맨 뒤 */
+export function openingRank(slug: string, schedule: Schedule = SCHEDULE): number {
+  const locked = schedule.locked?.flatMap(({ slugs }) => slugs) ?? [];
+  const order = locked.includes(slug) ? locked : schedule.first;
+  return order.includes(slug) ? order.indexOf(slug) : Infinity;
+}
+
 /**
  * CONTENT_PREVIEW: 1이면 승인 전이거나 공개 전인 콘텐츠까지 보인다. 0이면 공개된 것만 보인다.
  * 비우면 개발 서버에서는 켜지고 운영 빌드에서는 꺼진다.
@@ -87,6 +106,14 @@ export function isPublished(item: Publishable, now: number, schedule: Schedule =
     );
   }
   return Boolean(item.review) && time <= now;
+}
+
+/** 홈의 목록에 보이는가. 공개됐고 홈에서 잠겨 있지 않다. */
+export function isListed(item: Publishable, now: number, schedule: Schedule = SCHEDULE): boolean {
+  if (!isPublished(item, now, schedule)) return false;
+  const time = homeTime(item, schedule);
+  if (time === null) throw new Error(`${item.slug}: content/schedule.ts의 LOCKED 날짜 형식이 틀렸습니다`);
+  return time <= now;
 }
 
 /** 보여 줄 콘텐츠. 새로 공개한 것이 앞에 온다. 공개 시각이 같으면 slug 순서 */

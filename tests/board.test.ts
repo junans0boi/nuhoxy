@@ -24,7 +24,7 @@ test("최근 공개한 것부터, 공개 시각이 없으면 뒤로, 아직 안 
   );
 });
 
-test("새 사건: 가장 최근에 열린 편, 함께 열렸으면 번호가 가장 큰 편. 고정은 상관없다", () => {
+test("새 사건: 가장 최근에 열린 편, 함께 열렸으면 먼저 적은 편. 고정된 편은 양보한다", () => {
   const plan: Schedule = {
     firstDay: "2027-02-10",
     first: ["one", "two", "three"],
@@ -38,8 +38,8 @@ test("새 사건: 가장 최근에 열린 편, 함께 열렸으면 번호가 가
     return found && [found.item.slug, found.fresh];
   };
   assert.equal(newest("2027-02-09T23:59:59+09:00"), undefined, "공개 시각이 없는 편은 새 사건이 아니다");
-  assert.deepEqual(newest("2027-02-10T00:00:00+09:00"), ["three", true]);
-  assert.deepEqual(newest("2027-02-17T17:59:59+09:00"), ["three", false]);
+  assert.deepEqual(newest("2027-02-10T00:00:00+09:00"), ["two", true]);
+  assert.deepEqual(newest("2027-02-17T17:59:59+09:00"), ["two", false]);
   assert.deepEqual(newest("2027-02-17T18:00:00+09:00"), ["four", true]);
   assert.deepEqual(newest("2027-03-01T12:00:00+09:00"), ["four", false], "쉬는 주 뒤에는 이번 주 것이 아니다");
   assert.deepEqual(newest("2027-03-03T18:00:00+09:00"), ["five", true]);

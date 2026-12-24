@@ -6,7 +6,7 @@ import { NextUp } from "@/components/NextUp";
 import { SiteFrame } from "@/components/SiteFrame";
 import { VisitorCount } from "@/components/VisitorCount";
 import { buttonClass, COLUMN } from "@/components/ui";
-import { getItems } from "@/lib/content/registry";
+import { getListed } from "@/lib/content/registry";
 import { pageMetadata } from "@/lib/share/metadata";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({ description: SITE_DESCRIPTION, 
 
 /** 맨 위에서 가장 크게 보이는 것은 알림판 하나다. 휴대폰은 한 줄로 이어지고, PC는 그 아래가 목록과 옆 칸(곧 열리는 사건, 제보)으로 나뉜다. */
 export default function HomePage() {
-  const items = getItems();
+  const items = getListed();
   return (
     <SiteFrame>
       {/* 이름이 머리막대에 있으므로 제목은 화면 읽기 프로그램에만 */}
