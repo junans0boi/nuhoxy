@@ -5,7 +5,7 @@ import { parseHit } from "../lib/analytics/events.ts";
 import { summarizeBanners } from "../lib/analytics/summary.ts";
 import { checkBanners } from "../lib/content/check.ts";
 import { appRoutes, itemFiles, readItem } from "../lib/content/files.ts";
-import { type Banner, type BannerEntry, inWindow, itemSlugOf, pickSlides } from "../lib/home/banners.ts";
+import { type Banner, type BannerEntry, inWindow, itemSlugOf, NEW_CASE_ID, pickSlides } from "../lib/home/banners.ts";
 
 const at = (value: string) => Date.parse(value);
 const NOW = at("2026-12-24T12:00:00+09:00");
@@ -17,8 +17,9 @@ const banner = (change: Partial<Banner> = {}): Banner => ({
   tag: "새로 나옴",
   title: "매운맛\n나왔다",
   sub: "결과에서 한 번 더 눌러 봐",
-  color: "red",
-  faces: [{ shape: "blob", color: "yellow", eyes: "side", mouth: "flat" }],
+  mark: "매운맛",
+  cta: "테스트 시작",
+  topic: "chat",
   href: "/t/noonchi",
   ...change,
 });
@@ -52,20 +53,22 @@ test("주소: 없는 화면, 없는 편, 승인 전인 편, 바깥 주소", () =
   assertOnly(errorsOf([banner({ href: "//example.com/feedback" })]), /사이트 안 주소/);
 });
 
-test("길이: 제목 줄, 줄 수, 아래 줄, 딱지", () => {
-  assertOnly(errorsOf([banner({ title: "열 글자가 넘는 제목 줄" })]), /제목 1번째 줄이\(가\) 13자/);
-  assertOnly(errorsOf([banner({ title: "하나\n둘\n셋" })]), /3줄/);
-  assertOnly(errorsOf([banner({ title: "하나\n" })]), /제목 2번째 줄이\(가\) 비었/);
+test("길이: 제목 줄, 줄 수, 아래 줄, 색인, 버튼", () => {
+  assertOnly(errorsOf([banner({ title: "열 글자가 넘는 제목 줄", mark: "제목" })]), /제목 1번째 줄이\(가\) 13자/);
+  assertOnly(errorsOf([banner({ title: "하나\n둘\n셋", mark: "둘" })]), /3줄/);
+  assertOnly(errorsOf([banner({ title: "하나\n", mark: "하나" })]), /제목 2번째 줄이\(가\) 비었/);
   assertOnly(errorsOf([banner({ sub: "가".repeat(25) })]), /sub이\(가\) 25자/);
   assertOnly(errorsOf([banner({ tag: "아홉 글자 딱지임" })]), /tag이\(가\) 9자/);
+  assertOnly(errorsOf([banner({ cta: "" })]), /cta이\(가\) 비었/);
+  assertOnly(errorsOf([banner({ cta: "아홉 글자 버튼임" })]), /cta이\(가\) 9자/);
   assertOnly(errorsOf([banner({ sub: "좋아요 \u{1F525}" })]), /이모지/);
 });
 
-test("얼굴: 1~3개, 바탕과 다른 몸 색", () => {
-  assertOnly(errorsOf([banner({ faces: [] })]), /얼굴이 0개/);
-  const face = banner().faces[0];
-  assertOnly(errorsOf([banner({ faces: [face, face, face, face] })]), /얼굴이 4개/);
-  assertOnly(errorsOf([banner({ faces: [{ ...face, color: "red" }] })]), /몸 색과 바탕색이 같/);
+test("형광펜 자리는 제목의 한 줄 안에, 주제는 있는 것만", () => {
+  assertOnly(errorsOf([banner({ mark: "순한맛" })]), /mark가 제목의 한 줄 안에 없습니다/);
+  assertOnly(errorsOf([banner({ mark: "매운맛\n나왔다" })]), /mark가 제목의 한 줄 안에 없습니다/);
+  assertOnly(errorsOf([banner({ mark: "" })]), /mark가 제목의 한 줄 안에 없습니다/);
+  assertOnly(errorsOf([banner({ topic: "spicy" as Banner["topic"] })]), /없는 주제/);
 });
 
 test("날짜와 id", () => {
@@ -73,6 +76,7 @@ test("날짜와 id", () => {
   assertOnly(errorsOf([banner({ from: "2027-01-10", to: "2027-01-01" })]), /앞입니다/);
   assertOnly(errorsOf([banner({ id: "Big Sale" })]), /id 형식/);
   assertOnly(errorsOf([banner(), banner()]), /두 번/);
+  assertOnly(errorsOf([banner({ id: NEW_CASE_ID })]), /새 사건 자리/);
   const old = checkBanners([banner({ to: "2026-12-01" })], ITEMS, ROUTES, NOW);
   assert.deepEqual(old.errors, []);
   assert.match(old.warnings.join("\n"), /기간\(2026-12-01까지\)이 지나/);
@@ -99,8 +103,8 @@ test("고르기: 기간 밖, 보이지 않는 편, 열릴 편이 없는 공개 �
     banner({ id: "a" }),
     banner({ id: "late", from: "2026-12-25" }),
     banner({ id: "hidden", href: "/t/draft" }),
-    { id: "upcoming", upcoming: true, tag: "공개 예정", href: "/#upcoming" },
-    banner({ id: "say", href: "/feedback", title: "이런 테스트\n만들어 줘" }),
+    { id: "upcoming", upcoming: true, tag: "곧 열려요", cta: "날짜 보기", href: "/#upcoming" },
+    banner({ id: "say", href: "/feedback", title: "이런 테스트\n만들어 줘", mark: "이런 테스트" }),
   ];
   const visible = new Set(["noonchi"]);
   assert.deepEqual(
@@ -108,7 +112,7 @@ test("고르기: 기간 밖, 보이지 않는 편, 열릴 편이 없는 공개 �
     ["a", "say"],
   );
   const next = {
-    item: { title: "샀게 안 샀게", color: "orange" as const, face: { shape: "egg" as const, color: "blue" as const, eyes: "dot" as const, mouth: "oh" as const } },
+    item: { title: "샀게 안 샀게", charge: "너 혹시 또 샀지?", chargeMark: "또 샀지", topic: "habit" as const },
     time: at("2026-12-30T18:00:00+09:00"),
   };
   const slides = pickSlides(entries, NOW, next, visible);
@@ -116,13 +120,14 @@ test("고르기: 기간 밖, 보이지 않는 편, 열릴 편이 없는 공개 �
   assert.deepEqual(slides[1], {
     id: "upcoming",
     href: "/#upcoming",
-    tag: "공개 예정",
-    lines: ["샀게 안 샀게"],
-    sub: "12월 30일(수) 저녁 6시 공개",
-    color: "orange",
-    faces: [next.item.face],
+    tag: "곧 열려요",
+    title: "너 혹시 또 샀지?",
+    mark: "또 샀지",
+    sub: "샀게 안 샀게\n12월 30일(수) 저녁 6시 공개",
+    cta: "날짜 보기",
+    topic: "habit",
   });
-  assert.deepEqual(slides[2].lines, ["이런 테스트", "만들어 줘"]);
+  assert.equal(slides[2].title, "이런 테스트\n만들어 줘");
 });
 
 test("banner_click은 포스터 id를 slug 자리에 받는다", () => {

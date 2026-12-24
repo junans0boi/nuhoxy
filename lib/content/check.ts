@@ -3,7 +3,7 @@
  * errors가 하나라도 있으면 빌드가 멈춘다. warnings는 사람이 문맥을 보고 판단할 것이다.
  */
 import { FACE_PARTS } from "../face/index.ts";
-import { BANNER_LIMIT, type BannerEntry, inWindow, isUpcoming, itemSlugOf } from "../home/banners.ts";
+import { BANNER_LIMIT, type BannerEntry, inWindow, isUpcoming, itemSlugOf, NEW_CASE_ID } from "../home/banners.ts";
 import { SCHEDULE } from "../../content/schedule.ts";
 import { DAY, dayStart, isDate, parseTime, publishTime, type Schedule } from "./publish.ts";
 import { stageFor, typeResult } from "./score.ts";
@@ -398,7 +398,7 @@ export function checkSchedule(items: readonly Pick<Item, "slug" | "publishAt">[]
 }
 
 /**
- * 홈 알림판(content/banners.ts) 검사. 주소, 길이, 날짜, 얼굴, 금칙어가 틀리면 오류다.
+ * 홈 알림판(content/banners.ts) 검사. 주소, 길이, 날짜, 주제, 금칙어가 틀리면 오류다.
  * @param items 지금 있는 콘텐츠 전부. /t/<slug>는 승인된 편을 가리켜야 한다.
  * @param routes 사이트에 있는 화면 주소(예: "/", "/feedback")
  */
@@ -428,6 +428,7 @@ export function checkBanners(
   for (const banner of banners) {
     const name = `알림판 ${banner.id}`;
     need(SLUG.test(banner.id), `${name}: id 형식이 틀렸습니다(소문자, 숫자, 하이픈, 32자 안쪽)`);
+    need(banner.id !== NEW_CASE_ID, `${name}: 맨 앞의 새 사건 자리가 쓰는 id입니다`);
 
     const { href } = banner;
     const path = href.replace(/[?#].*$/, "");
@@ -449,15 +450,15 @@ export function checkBanners(
     if (end !== null && now >= end + DAY) warnings.push(`${name}: 기간(${banner.to}까지)이 지나 보이지 않습니다. 지워도 됩니다`);
     else if (!inWindow(banner, now) && banner.from && isDate(banner.from)) warnings.push(`${name}: ${banner.from}부터 보입니다`);
 
-    if (banner.tag !== undefined) short(banner.tag, `${name}의 tag`, BANNER_LIMIT.tag);
+    short(banner.tag, `${name}의 tag`, BANNER_LIMIT.tag);
+    short(banner.cta, `${name}의 cta`, BANNER_LIMIT.cta);
     if (isUpcoming(banner)) continue;
     const lines = typeof banner.title === "string" ? banner.title.split("\n") : [];
     need(lines.length >= 1 && lines.length <= BANNER_LIMIT.titleLines, `${name}: 제목이 ${lines.length}줄입니다(${BANNER_LIMIT.titleLines}줄까지)`);
     lines.forEach((line, i) => short(line, `${name}의 제목 ${i + 1}번째 줄`, BANNER_LIMIT.titleLine));
     short(banner.sub, `${name}의 sub`, BANNER_LIMIT.sub);
-    const faces = Array.isArray(banner.faces) ? banner.faces : [];
-    need(faces.length >= 1 && faces.length <= BANNER_LIMIT.faces, `${name}: 얼굴이 ${faces.length}개입니다(1~${BANNER_LIMIT.faces}개)`);
-    faces.forEach((face, i) => errors.push(...lookErrors(face, banner.color, `${name}의 ${i + 1}번째 얼굴`)));
+    need(Boolean(banner.mark) && lines.some((line) => line.includes(banner.mark)), `${name}: mark가 제목의 한 줄 안에 없습니다: "${banner.mark}"`);
+    need(Object.hasOwn(TOPICS, banner.topic), `${name}: 없는 주제입니다: "${banner.topic}"`);
   }
   return { errors, warnings };
 }

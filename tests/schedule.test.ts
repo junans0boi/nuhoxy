@@ -4,7 +4,7 @@ import { SCHEDULE } from "../content/schedule.ts";
 import { checkSchedule } from "../lib/content/check.ts";
 import { itemFiles, readItem } from "../lib/content/files.ts";
 import { isPublished, publishTime, visibleItems, type Schedule } from "../lib/content/publish.ts";
-import { homeBoard, homeOrder, pinnedSlug, timeBadges, touchingPairs } from "../lib/home/board.ts";
+import { homeOrder, newestCase, pinnedSlug, timeBadges } from "../lib/home/board.ts";
 
 const at = (value: string) => Date.parse(value);
 
@@ -175,9 +175,9 @@ test("운영 순서 파일: 오류가 없고 모든 콘텐츠의 공개 시각�
   const items = await Promise.all(itemFiles().map(readItem));
   assert.deepEqual(checkSchedule(items).errors, []);
   for (const item of items) assert.notEqual(publishTime(item), null, item.slug);
-  // 첫 묶음의 첫 편이 첫 공개일의 맨 위 칸이다.
+  // 첫 묶음의 첫 편이 첫 공개일의 맨 위 카드다.
   const firstDay = publishTime({ slug: SCHEDULE.first[0] })!;
-  assert.equal(homeBoard(items.filter((item) => publishTime(item)! <= firstDay), firstDay).items[0].slug, pinnedSlug(firstDay) ?? SCHEDULE.first[0]);
+  assert.equal(homeOrder(items.filter((item) => publishTime(item)! <= firstDay), firstDay)[0].slug, pinnedSlug(firstDay) ?? SCHEDULE.first[0]);
 });
 
 test("운영 순서 파일: 새 편 넷은 12월 30일부터 매주 수요일 18시에 열린다", () => {
@@ -189,40 +189,47 @@ test("운영 순서 파일: 새 편 넷은 12월 30일부터 매주 수요일 18
   assert.equal(isPublished({ slug: "crime-record" }, at("2027-02-01T00:00:00+09:00")), false);
 });
 
-test("운영 홈: 날짜마다 화면에 놓이는 순서. 고정은 1번째, 가장 최근 편은 그다음에 있고 나머지만 색 때문에 움직인다", async () => {
+test("운영 홈: 날짜마다 카드가 놓이는 순서. 고정은 1번째, 가장 최근 편은 그다음이고 나머지는 연 순서와 첫 묶음 순서 그대로다", async () => {
   const items = await Promise.all(itemFiles().map(readItem));
-  /** 그날 예약 작업(18:05)이 빌드한 홈에 칸이 놓이는 순서 */
+  /** 그날 예약 작업(18:05)이 빌드한 홈에 카드가 놓이는 순서 */
   const board = (day: string) => {
     const now = at(`${day}T18:05:00+09:00`);
-    return homeBoard(items.filter((item) => isPublished(item, now)), now);
+    const open = items.filter((item) => isPublished(item, now));
+    return { now, open, slugs: homeOrder(open, now).map((item) => item.slug) };
   };
-  const slugs = (day: string) => board(day).items.map((item) => item.slug);
+  const slugs = (day: string) => board(day).slugs;
 
-  // 승인된 편은 날짜 없이 함께 열린다. 같은 색이 맞닿지 않게 뒤의 편이 밀린다.
+  // 승인된 편은 날짜 없이 함께 열린다. 순서는 FIRST_BATCH에 적은 그대로다.
   const now = [
-    ...["fortune-2027", "meme-2026", "pick-me", "groupchat", "read-ignore", "noonchi", "homebody", "kid-2000s"],
-    ...["godlife", "bought-or-not", "order-for-me", "procrastinate", "first-day", "exam-week", "dopamine"],
+    ...["fortune-2027", "meme-2026", "read-ignore", "pick-me", "groupchat", "noonchi", "homebody", "kid-2000s"],
+    ...["godlife", "order-for-me", "bought-or-not", "procrastinate", "first-day", "exam-week", "dopamine"],
   ];
   assert.deepEqual(slugs("2026-12-23"), now);
   // 새 편은 주마다 수요일 18시에 열린다. 고정 기간에는 운세 다음에 가장 최근 편이 온다.
   assert.deepEqual(slugs("2026-12-30").slice(0, 4), ["fortune-2027", "crime-record", "meme-2026", "read-ignore"]);
   // 고정이 풀리면 가장 최근 편부터.
-  assert.deepEqual(slugs("2027-01-11").slice(0, 5), ["phone-age", "crime-record", "meme-2026", "read-ignore", "fortune-2027"]);
+  assert.deepEqual(slugs("2027-01-11").slice(0, 5), ["phone-age", "crime-record", "fortune-2027", "meme-2026", "read-ignore"]);
   assert.deepEqual(slugs("2027-01-20").slice(0, 3), ["ex-files", "crush-tell", "phone-age"]);
 
   // 편이 열리거나 고정이 바뀌는 모든 날
   const days = [...new Set(items.map((item) => publishTime(item)!).filter(Number.isFinite))].map((time) => new Date(time + 9 * 3600_000).toISOString().slice(0, 10));
   for (const day of [...days, ...SCHEDULE.pins.flatMap(({ from, to }) => [from, to])]) {
-    const { items: placed, sizes } = board(day);
-    const now = at(`${day}T18:05:00+09:00`);
-    const order = homeOrder(placed, now);
+    const { now, open, slugs: placed } = board(day);
+    assert.deepEqual([...placed].sort(), open.map((item) => item.slug).sort(), `${day}: 빠지거나 겹치는 편이 없다`);
     const pinned = pinnedSlug(now);
-    const fixed = pinned === order[0].slug ? 2 : 1;
-    assert.deepEqual(placed.slice(0, fixed), order.slice(0, fixed), `${day}: 고정과 가장 최근 편`);
-    for (const [a, b] of touchingPairs(sizes)) {
-      if (Math.max(a, b) >= fixed) assert.notEqual(placed[a].color, placed[b].color, `${day}: ${placed[a].slug}, ${placed[b].slug}`);
-    }
+    const rest = pinned === undefined ? placed : placed.slice(1);
+    if (pinned !== undefined) assert.equal(placed[0], pinned, `${day}: 고정`);
+    const times = rest.map((slug) => publishTime(open.find((item) => item.slug === slug)!)!);
+    assert.deepEqual(times, times.toSorted((a, b) => b - a), `${day}: 최근에 연 것부터`);
   }
+});
+
+test("운영 홈: 맨 앞 새 사건은 그 주에 열린 편이다", async () => {
+  const items = await Promise.all(itemFiles().map(readItem));
+  const newest = (day: string) => newestCase(items, at(`${day}T18:05:00+09:00`))?.item.slug;
+  assert.equal(newest("2026-12-24"), SCHEDULE.first.at(-1));
+  assert.equal(newest("2026-12-30"), "crime-record");
+  assert.equal(newest("2027-01-08"), "phone-age", "고정된 편이 있어도");
 });
 
 test("홈 딱지: 새로 나옴은 공개하고 7일 안, 첫 공개일에 함께 연 편과 아직 안 열린 편에는 없다", () => {
