@@ -1,6 +1,7 @@
 import { BannerCarousel, type CarouselSlide } from "@/components/BannerCarousel";
 import { Charge } from "@/components/case/Charge";
 import { Facts } from "@/components/case/Facts";
+import { Redacted } from "@/components/case/Redacted";
 import { Stamp } from "@/components/case/Stamp";
 import { kindOf } from "@/kinds/registry";
 import { caseLabel } from "@/lib/content/case-number";
@@ -53,17 +54,17 @@ function newCaseSlide(): CarouselSlide | undefined {
   };
 }
 
-const bannerSlide = ({ id, href, topic, tag, title, mark, sub, cta }: Slide): CarouselSlide => ({
+const bannerSlide = ({ id, href, topic, tag, title, mark, sub, cta, sealed }: Slide): CarouselSlide => ({
   id,
   href,
   topic,
   tab: tag,
   cta,
-  label: `${cta}: ${title.replace("\n", " ")}`,
+  label: `${cta}: ${sealed ? sub.replace("\n", " ") : title.replace("\n", " ")}`,
   main: (
     <div className="flex h-full flex-col justify-center">
       <p className={title.split("\n").every((line) => line.length <= BANNER_LIMIT.titleLine) ? SHORT_TITLE : TITLE}>
-        <Charge item={{ charge: title, chargeMark: mark }} />
+        {sealed ? <Redacted item={{ charge: title, chargeMark: mark }} /> : <Charge item={{ charge: title, chargeMark: mark }} />}
       </p>
       <p className={SUB}>{sub}</p>
     </div>
