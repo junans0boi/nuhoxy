@@ -2,11 +2,20 @@
 
 const two = (n: number) => String(n).padStart(2, "0");
 
-/** "6일 01시간 12분 40초". 하루가 안 남으면 날을 뺀다. 때가 지났으면 null */
-export function countdown(ms: number): string | null {
+export interface CountdownPart {
+  value: string;
+  unit: "일" | "시간" | "분" | "초";
+}
+
+/** 6일 01시간 12분 40초를 칸으로 나눈 것. 하루가 안 남으면 날을 뺀다. 때가 지났으면 null */
+export function countdownParts(ms: number): CountdownPart[] | null {
   const left = Math.ceil(ms / 1000);
   if (left <= 0) return null;
   const day = Math.floor(left / 86_400);
-  const rest = `${two(Math.floor(left / 3600) % 24)}시간 ${two(Math.floor(left / 60) % 60)}분 ${two(left % 60)}초`;
-  return day > 0 ? `${day}일 ${rest}` : rest;
+  return [
+    ...(day > 0 ? [{ value: String(day), unit: "일" } as const] : []),
+    { value: two(Math.floor(left / 3600) % 24), unit: "시간" },
+    { value: two(Math.floor(left / 60) % 60), unit: "분" },
+    { value: two(left % 60), unit: "초" },
+  ];
 }

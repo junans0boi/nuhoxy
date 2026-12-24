@@ -44,7 +44,10 @@ export interface UpcomingSlot extends Dated {
 export type BannerEntry = Banner | UpcomingSlot;
 
 /** 화면에 그리는 한 장 */
-export type Slide = Pick<Banner, "id" | "href" | "tag" | "title" | "mark" | "sub" | "cta" | "topic">;
+export interface Slide extends Pick<Banner, "id" | "href" | "tag" | "title" | "mark" | "sub" | "cta" | "topic"> {
+  /** 아직 열리지 않은 편. mark에 형광펜을 칠하지 않고 그 말을 가린다. */
+  sealed?: true;
+}
 
 /** 맨 앞의 새 사건 자리(components/HomeBanner.tsx)가 쓰는 이름. banner_click에도 이 이름으로 남는다. */
 export const NEW_CASE_ID = "new-case";
@@ -95,7 +98,7 @@ export function pickSlides(
       if (!next) continue;
       const { item, time } = next;
       const { id, href, tag, cta } = entry;
-      slides.push({ id, href, tag, title: item.charge, mark: item.chargeMark, sub: `${item.title}\n${whenLabel(time)} 공개`, cta, topic: item.topic });
+      slides.push({ id, href, tag, title: item.charge, mark: item.chargeMark, sub: `${item.title}\n${whenLabel(time)} 공개`, cta, topic: item.topic, sealed: true });
     } else {
       const { id, href, tag, title, mark, sub, cta, topic } = entry;
       slides.push({ id, href, tag, title, mark, sub, cta, topic });

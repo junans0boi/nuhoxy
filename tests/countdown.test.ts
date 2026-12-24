@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { itemFiles, readItem } from "../lib/content/files.ts";
-import { countdown } from "../lib/home/countdown.ts";
+import { countdownParts } from "../lib/home/countdown.ts";
 import { caseFacts } from "../lib/home/facts.ts";
+
+const countdown = (ms: number) => countdownParts(ms)?.map(({ value, unit }) => value + unit).join(" ") ?? null;
 
 test("남은 시간: 날, 시간, 분, 초. 하루가 안 남으면 날을 빼고 지났으면 없다", () => {
   const [SECOND, HOUR, DAY] = [1000, 3_600_000, 86_400_000];

@@ -32,7 +32,7 @@ export const BANNERS: readonly BannerEntry[] = [
     href: "/t/noonchi",
   },
   // 가장 먼저 열릴 편의 제목과 날짜로 채운다. 열릴 편이 없으면 빠진다.
-  { id: "upcoming", upcoming: true, tag: "곧 열려요", cta: "날짜 보기", href: "/#upcoming" },
+  { id: "upcoming", upcoming: true, tag: "곧 열려요", cta: "미리 보기", href: "/#upcoming" },
   {
     id: "suggest",
     tag: "의견 받아요",

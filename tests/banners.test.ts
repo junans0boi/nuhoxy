@@ -125,6 +125,7 @@ test("고르기: 기간 밖, 보이지 않는 편, 열릴 편이 없는 공개 �
     mark: "또 샀지",
     sub: "샀게 안 샀게\n12월 30일(수) 저녁 6시 공개",
     cta: "날짜 보기",
+    sealed: true,
     topic: "habit",
   });
   assert.equal(slides[2].title, "이런 테스트\n만들어 줘");
