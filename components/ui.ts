@@ -3,16 +3,18 @@
  *
  * 눈이 갈 곳을 하나로 모으는 규칙
  * - 잉크로 채운 버튼은 한 화면에 하나다. 그 화면에서 가장 중요한 일에만 쓴다.
- * - 그 밖의 버튼과 문항의 보기는 옅은 칸(soft)이다. 테두리와 그림자를 두지 않는다.
+ * - 그 밖의 버튼은 흰 바탕에서는 옅은 칸(key), 색 면 위에서는 흰 칸(white)이다. 테두리와 그림자를 두지 않는다.
+ * - 색 면은 편 하나에 하나다(lib/content/topics.ts의 fill). 그 안에 다른 색 면이나 상자를 또 넣지 않는다.
  * - 딱지와 번호 같은 덧글은 칠하지 않은 작은 글자로만 적는다. 채운 칸은 누르는 것이거나 한 화면의 주인공이다.
  */
 
-export type ButtonVariant = "ink" | "key" | "kakao";
+export type ButtonVariant = "ink" | "key" | "white" | "kakao";
 export type ButtonSize = "lg" | "sm";
 
 const BUTTON: Record<ButtonVariant, string> = {
   ink: "bg-ink text-paper not-disabled:hover:bg-ink-hover not-disabled:active:bg-ink-hover",
   key: "bg-soft text-ink not-disabled:hover:bg-line not-disabled:active:bg-line",
+  white: "bg-paper text-ink not-disabled:hover:bg-soft not-disabled:active:bg-line",
   kakao: "bg-kakao text-kakao-ink",
 };
 
@@ -32,6 +34,9 @@ export const GHOST =
 /** 글자만 있는 링크·버튼. 누르는 자리는 44px */
 export const TEXT_BUTTON =
   "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-1 text-base font-bold underline-offset-4 hover:underline disabled:cursor-default disabled:opacity-0";
+
+/** 사건 카드를 늘어놓는 격자. 큰 글자에서는 한 줄에 하나로 내려간다. */
+export const CARD_GRID = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-2.5";
 
 /** 한 단짜리 화면의 폭 */
 export const COLUMN = "mx-auto w-full max-w-[560px] px-5";

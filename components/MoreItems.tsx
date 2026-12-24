@@ -1,4 +1,5 @@
 import { CaseCard } from "@/components/case/CaseCard";
+import { CARD_GRID } from "@/components/ui";
 import { getItems } from "@/lib/content/registry";
 import { homeOrder } from "@/lib/home/board";
 
@@ -23,9 +24,9 @@ export function MoreItems({ except }: { except?: string }) {
       <h2 id="more-title" className="font-title pb-3 text-[1.25rem]">
         {except ? "이 사건도 조사해 봐" : "이런 사건이 있어요"}
       </h2>
-      <ul className="grid border-t border-line md:grid-cols-2 md:gap-x-12">
+      <ul className={`${CARD_GRID} md:grid-cols-4 md:gap-4`}>
         {shown.map((item) => (
-          <li key={item.slug} className="border-b border-line">
+          <li key={item.slug}>
             <CaseCard item={item} />
           </li>
         ))}

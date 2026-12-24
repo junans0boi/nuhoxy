@@ -45,8 +45,8 @@ export type BannerEntry = Banner | UpcomingSlot;
 
 /** 화면에 그리는 한 장 */
 export interface Slide extends Pick<Banner, "id" | "href" | "tag" | "title" | "mark" | "sub" | "cta" | "topic"> {
-  /** 아직 열리지 않은 편. mark에 형광펜을 칠하지 않고 그 말을 가린다. */
-  sealed?: true;
+  /** 아직 열리지 않은 편. 그 편의 slug이고, mark에 형광펜을 칠하지 않고 그 말을 가린다. */
+  sealed?: string;
 }
 
 /** 맨 앞의 새 사건 자리(components/HomeBanner.tsx)가 쓰는 이름. banner_click에도 이 이름으로 남는다. */
@@ -86,7 +86,7 @@ export function itemSlugOf(href: string): string | undefined {
 export function pickSlides(
   entries: readonly BannerEntry[],
   now: number,
-  next: NextUp<Pick<Item, "title" | "charge" | "chargeMark" | "topic">> | undefined,
+  next: NextUp<Pick<Item, "slug" | "title" | "charge" | "chargeMark" | "topic">> | undefined,
   visible: ReadonlySet<string>,
 ): Slide[] {
   const slides: Slide[] = [];
@@ -98,7 +98,7 @@ export function pickSlides(
       if (!next) continue;
       const { item, time } = next;
       const { id, href, tag, cta } = entry;
-      slides.push({ id, href, tag, title: item.charge, mark: item.chargeMark, sub: `${item.title}\n${whenLabel(time)} 공개`, cta, topic: item.topic, sealed: true });
+      slides.push({ id, href, tag, title: item.charge, mark: item.chargeMark, sub: `${item.title}\n${whenLabel(time)} 공개`, cta, topic: item.topic, sealed: item.slug });
     } else {
       const { id, href, tag, title, mark, sub, cta, topic } = entry;
       slides.push({ id, href, tag, title, mark, sub, cta, topic });

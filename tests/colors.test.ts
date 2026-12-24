@@ -40,7 +40,8 @@ test("흰 종이와 버튼의 글자도 4.5:1 이상", () => {
 });
 
 test("주제 글자는 흰 종이와 자기 옅은 바탕에서 4.5:1 이상", () => {
-  for (const [key, { ink, tint }] of Object.entries(TOPICS)) {
+  for (const [key, { ink, tint, fill }] of Object.entries(TOPICS)) {
+    assert.ok(contrastRatio(BASE.ink, fill) >= 4.5, `ink on ${key}`);
     assert.ok(contrastRatio(ink, BASE.paper) >= 4.5, `${key} on paper`);
     assert.ok(contrastRatio(ink, tint) >= 4.5, `${key} on tint`);
   }

@@ -17,6 +17,9 @@ export interface CarouselSlide {
   tab: string;
   /** 서버에서 그린 제목과 아랫줄 */
   main: ReactNode;
+  /** 판의 색과 증거물 그림 */
+  fill: string;
+  art: ReactNode;
   /** 버튼 글과, 무엇의 버튼인지까지 읽어 주는 이름 */
   cta: string;
   label: string;
@@ -150,11 +153,15 @@ export function BannerCarousel({ slides }: { slides: readonly CarouselSlide[] })
               aria-hidden={i !== index}
               className={`relative flex flex-none snap-start snap-always ${count > 1 ? "w-[calc(100%-1rem)] lg:w-full" : "w-full"}`}
             >
-              <div className="flex w-full flex-col justify-between gap-7 rounded-[22px] bg-soft p-6 md:flex-row md:items-center md:p-10">
-                <div className="min-w-0 flex-1">
-                  <p className="mb-2.5 text-sm font-semibold text-muted">{slide.tab}</p>
+              <div
+                className="grid w-full grid-cols-1 content-between gap-5 rounded-[26px] p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:gap-x-10 md:px-12 md:py-9"
+                style={{ backgroundColor: slide.fill }}
+              >
+                <div className="min-w-0 md:self-end">
+                  <p className="mb-2 text-sm font-bold text-ink/75">{slide.tab}</p>
                   {slide.main}
                 </div>
+                <div className="md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">{slide.art}</div>
                 <Link
                   ref={(el) => {
                     links.current[i] = el;
@@ -163,7 +170,7 @@ export function BannerCarousel({ slides }: { slides: readonly CarouselSlide[] })
                   tabIndex={i === index ? 0 : -1}
                   aria-label={slide.label}
                   onClick={() => track("banner_click", slide.id)}
-                  className={`${buttonClass("ink")} flex-wrap px-2! after:absolute after:inset-0 after:content-[''] md:w-[13rem]! md:flex-none`}
+                  className={`${buttonClass("ink")} flex-wrap px-2! after:absolute after:inset-0 after:content-[''] md:w-[14rem]! md:self-start`}
                 >
                   {slide.cta}
                 </Link>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Evidence } from "@/components/case/Evidence";
 import { Stamp } from "@/components/case/Stamp";
 import { buttonClass, COLUMN, TEXT_BUTTON } from "@/components/ui";
 import { type TopicKey, TOPICS } from "@/lib/content/topics";
@@ -112,15 +113,22 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
           <ul className="mt-3 border-t border-line">
             {entries.map(({ slug, key, date, scored, byFriend, item, result }) => (
               <li key={`${slug}/${key}/${byFriend ?? false}`} className="relative border-b border-line py-4">
-                <p className="flex flex-wrap gap-x-2 text-sm leading-[1.5] text-muted tabular-nums">
-                  {item.label && <span>{item.label}</span>}
-                  <span>{item.title}</span>
-                </p>
-                <h2 className="font-title mt-1 text-[1.375rem]">{result.title}</h2>
-                {scored && <p className="mt-1 text-sm leading-[1.4] font-bold">{scored}</p>}
-                {item.pick && (
-                  <p className="mt-1 text-sm leading-[1.4] font-bold">{byFriend ? "친구가 내 답을 맞힌 결과" : "내가 친구 답을 맞힌 결과"}</p>
-                )}
+                <div className="flex items-center gap-4">
+                  <span className="w-[5.5rem] flex-none rounded-[14px] px-2.5 py-2.5" style={{ backgroundColor: TOPICS[item.topic].fill }}>
+                    <Evidence of={slug} className="w-full" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap gap-x-2 text-sm leading-[1.5] text-muted tabular-nums">
+                      {item.label && <span>{item.label}</span>}
+                      <span>{item.title}</span>
+                    </p>
+                    <h2 className="font-title mt-1 text-[1.375rem]">{result.title}</h2>
+                    {scored && <p className="mt-1 text-sm leading-[1.4] font-bold">{scored}</p>}
+                    {item.pick && (
+                      <p className="mt-1 text-sm leading-[1.4] font-bold">{byFriend ? "친구가 내 답을 맞힌 결과" : "내가 친구 답을 맞힌 결과"}</p>
+                    )}
+                  </div>
+                </div>
                 <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-2">
                   <time dateTime={date} className="mr-auto text-[0.8125rem] font-semibold text-muted tabular-nums">
                     {formatDate(date)}

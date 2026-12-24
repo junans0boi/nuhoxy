@@ -1,9 +1,11 @@
+import { Evidence } from "@/components/case/Evidence";
 import { Stamp } from "@/components/case/Stamp";
 import { SourceMark } from "@/components/result/SourceMark";
 import { SHEET } from "@/components/ui";
 import { BRAG_HEADING } from "@/lib/card/layout";
 import { stageLabel } from "@/lib/card/spec";
 import { caseLabel } from "@/lib/content/case-number";
+import { TOPICS } from "@/lib/content/topics";
 import type { Item, ItemKind, Result } from "@/lib/content/types";
 import { keepQuotes } from "@/lib/design/text";
 
@@ -34,14 +36,17 @@ export function Verdict({
   const stamp = STAMPS[item.kind];
   return (
     <article className={`${SHEET} overflow-hidden`}>
-      <div className="px-5 pt-5 pb-4">
-        <p className="flex flex-wrap justify-between gap-x-3 text-sm leading-[1.5] font-semibold text-muted tabular-nums">
+      <div className="px-5 pt-4 pb-5" style={{ backgroundColor: TOPICS[item.topic].fill }}>
+        <p className="flex flex-wrap justify-between gap-x-3 text-sm leading-[1.5] font-bold text-ink/75 tabular-nums">
           <span>판정서 {caseLabel(item.slug)}</span>
           <span>{item.title}</span>
         </p>
-        <p className="mt-0.5 text-sm leading-[1.5] text-muted">{keepQuotes(item.charge)}</p>
+        <p className="text-sm leading-[1.5] text-ink/75">{keepQuotes(item.charge)}</p>
+        <Evidence of={item.slug} className="mx-auto mt-4 w-[min(100%,9.5rem)]" />
+      </div>
+      <div className="px-5 pt-1 pb-4">
         {/* 도장도 글 사이에 자리를 차지한다. 화면이 좁거나 글자가 커도 다른 글을 덮지 않는다. */}
-        <div className="mt-5 flex min-h-9 flex-wrap items-center justify-between gap-x-3">
+        <div className="mt-3 flex min-h-9 flex-wrap items-center justify-between gap-x-3">
           <p className={LABEL}>{label}</p>
           {stamp && <Stamp className="animate-pop my-[0.45em] mr-1 text-base">{stamp}</Stamp>}
         </div>
