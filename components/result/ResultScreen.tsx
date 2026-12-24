@@ -12,6 +12,7 @@ import { VersusBoard } from "@/components/result/VersusBoard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { COLUMN } from "@/components/ui";
+import { caseLabel } from "@/lib/content/case-number";
 import { cardSpec } from "@/lib/card/spec";
 import { visibleSpicy } from "@/lib/content/publish";
 import type { Item, Result } from "@/lib/content/types";
@@ -55,7 +56,14 @@ export function ResultScreen({
       </SiteHeader>
       <main>
         {canVersus(item.kind) && (
-          <VersusBoard slug={item.slug} kind={item.kind} resultKey={result.key} eyebrow={item.title} results={versusResults(item)} />
+          <VersusBoard
+            slug={item.slug}
+            kind={item.kind}
+            resultKey={result.key}
+            eyebrow={item.title}
+            extra={{ charge: item.charge, topic: item.topic, caseNo: caseLabel(item.slug) }}
+            results={versusResults(item)}
+          />
         )}
         <div className={COLUMN}>
           <Verdict

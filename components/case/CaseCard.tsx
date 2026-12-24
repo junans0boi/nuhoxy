@@ -15,6 +15,7 @@ const hasSpicy = (item: Item) => spicyVisible(item) && item.results.some((result
 /**
  * 사건 카드. 혐의 한 줄이 먼저 크게 보이고 편 이름은 그 아래에 작게 놓인다.
  * 누르는 것은 "테스트 시작" 하나이고, 그 자리가 카드 전체로 넓어져 어디를 눌러도 열린다.
+ * 누를 때 버튼을 옮기지 않는다: translate가 걸리면 넓힌 자리가 버튼 크기로 줄어 누름이 사라진다.
  */
 export function CaseCard({ item, heading: Heading = "h3" }: { item: Item; heading?: "h2" | "h3" }) {
   const { name, band, ink } = TOPICS[item.topic];
@@ -40,7 +41,7 @@ export function CaseCard({ item, heading: Heading = "h3" }: { item: Item; headin
         <Link
           href={`/t/${item.slug}`}
           aria-label={`테스트 시작: ${item.title}`}
-          className={`${buttonClass("ink", "sm")} ml-auto after:absolute after:inset-0 after:content-['']`}
+          className={`${buttonClass("ink", "sm")} ml-auto active:translate-none! after:absolute after:inset-0 after:content-['']`}
         >
           테스트 시작
           <Arrow />

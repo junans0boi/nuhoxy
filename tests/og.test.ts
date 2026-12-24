@@ -127,7 +127,7 @@ test("편의 그림은 혐의가 가장 크고, 제목은 색인에 있다", () 
   for (const item of items) {
     const card = itemCard(item);
     assert.deepEqual([card.title, card.mark, card.tab, card.line, card.topic], [item.charge, item.chargeMark, item.title, item.tagline, item.topic]);
-    assert.ok(!card.stamp, "아직 풀지 않은 사람에게 혐의 인정을 찍지 않는다");
+    assert.ok(!card.stamp, "아직 풀지 않은 사람에게 딱 걸림을 찍지 않는다");
     const { title, under } = layoutOg(card);
     assert.ok(title.size > under.size * 2, `${item.slug}: ${title.size}`);
   }

@@ -3,7 +3,7 @@
  * 나머지(글자, 종이, 선)는 아래에 있다.
  *
  * - 화면: 루트 레이아웃이 `cssVariables()`를 <html>에 붙이고, globals.css가 그 변수를 Tailwind 색으로 잇는다.
- *   콘텐츠마다 달라지는 바탕색은 `COLORS[item.color]`를 style로 준다.
+ *   주제마다 달라지는 색은 lib/content/topics.ts의 TOPICS를 style로 준다.
  * - 저장 이미지와 OG 이미지: 이 값을 그대로 쓴다.
  */
 import { COLORS, type Face } from "../content/types.ts";

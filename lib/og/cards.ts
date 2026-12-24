@@ -24,7 +24,7 @@ export interface OgCard {
   caseNo?: string;
   /** 한 줄 아래의 작은 글. 단계가 있는 결과에만 있다. 예: "5단계 중 4단계" */
   stage?: string;
-  /** "혐의 인정" 도장. 유형·단계 편의 결과에만 있다. */
+  /** "딱 걸림" 도장. 유형·단계 편의 결과에만 있다. */
   stamp?: boolean;
   /** 책상과 색인 글자의 색. 홈에는 없다. */
   topic?: TopicKey;

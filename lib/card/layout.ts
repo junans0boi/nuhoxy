@@ -33,7 +33,7 @@ export interface CardSpec {
   label?: string;
   /** 몇 단계 중 몇 단계(1부터). 있으면 label 옆에 칸으로도 그린다. */
   stage?: { at: number; of: number };
-  /** "혐의 인정" 도장. 유형·단계 편에만 찍는다. */
+  /** "딱 걸림" 도장. 유형·단계 편에만 찍는다. */
   stamp?: boolean;
   /** 결과 이름. 가장 크게 보인다. */
   title: string;
@@ -54,7 +54,7 @@ export const SPICY_HEADING = "추가 증거 3건";
 export const DEFENSE_HEADING = "변호";
 /** 질문을 뺐을 때 답 위에 적는다. */
 export const ANSWER_HEADING = "내가 고른 답";
-export const STAMP_TEXT = "혐의 인정";
+export const STAMP_TEXT = "딱 걸림";
 const CHARGE_HEADING = "혐의";
 const TITLE_HEADING = "판정";
 

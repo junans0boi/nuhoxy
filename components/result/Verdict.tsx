@@ -9,7 +9,7 @@ import type { Item, ItemKind, Result } from "@/lib/content/types";
 import { keepQuotes } from "@/lib/design/text";
 
 /** 결과 이름 위에 찍는 도장. 운세에는 인정할 혐의가 없고, 맞히기는 아직 하지 않은 사람도 보는 화면이라 찍지 않는다. */
-const STAMPS: Partial<Record<ItemKind, string>> = { level: "혐의 인정", type: "혐의 인정", exam: "채점 완료" };
+const STAMPS: Partial<Record<ItemKind, string>> = { level: "딱 걸림", type: "딱 걸림", exam: "채점 완료" };
 
 const LABEL = "text-[0.8125rem] leading-[1.5] font-bold text-muted";
 

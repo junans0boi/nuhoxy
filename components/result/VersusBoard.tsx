@@ -5,7 +5,7 @@ import { useResultView } from "@/components/result/useResultView";
 import { VersusSides } from "@/components/result/VersusSides";
 import { ShareActions } from "@/components/ShareActions";
 import { COLUMN, SHEET } from "@/components/ui";
-import { versusSpec } from "@/lib/card/versus";
+import { type VersusExtra, versusSpec } from "@/lib/card/versus";
 import type { ItemKind } from "@/lib/content/types";
 import { subscribe } from "@/lib/play/store";
 import { compareResults, parseVersus, readVersus, resultLink, type VersusResult } from "@/lib/play/versus";
@@ -20,6 +20,7 @@ export function VersusBoard({
   kind,
   resultKey,
   eyebrow,
+  extra,
   results,
 }: {
   slug: string;
@@ -27,6 +28,8 @@ export function VersusBoard({
   resultKey: string;
   /** 콘텐츠 제목 */
   eyebrow: string;
+  /** 저장하는 한 장에 더 넣을 혐의, 주제, 사건 번호 */
+  extra: VersusExtra;
   results: readonly VersusResult[];
 }) {
   const { own } = useResultView(slug, resultKey);
@@ -49,7 +52,7 @@ export function VersusBoard({
         <div className="mt-3">
           <ShareActions
             slug={slug}
-            card={versusSpec(eyebrow, versus)}
+            card={versusSpec(eyebrow, versus, extra)}
             // 이 그림을 공유 창으로 넘기면 같이 가는 링크. 받은 친구는 내 결과와 붙는다.
             shareUrl={resultLink(slug, kind, resultKey)}
             shareText={`나는 ‘${versus.me.title}’ 나왔어. 너는?`}

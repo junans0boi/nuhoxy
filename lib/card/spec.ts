@@ -15,7 +15,7 @@ export function stageLabel(item: Item, result: Pick<Result, "key">): string | un
 export const stageOf = ({ kind, results }: Item, { key }: Pick<Result, "key">): { at: number; of: number } | undefined =>
   kind === "level" ? { at: results.findIndex((result) => result.key === key) + 1, of: results.length } : undefined;
 
-/** "혐의 인정" 도장을 찍는 형식. 맞히기, 모의고사, 운세는 혐의를 가리는 결과가 아니라 뺀다. */
+/** "딱 걸림" 도장을 찍는 형식. 맞히기, 모의고사, 운세는 혐의를 가리는 결과가 아니라 뺀다. */
 export const hasStamp = ({ kind }: Item): boolean => kind === "level" || kind === "type";
 
 /** 누가 받아도 같은 그림. 내가 고른 답과 맞힌 개수, 매운맛은 그것을 아는 화면이 덧붙인다. */
