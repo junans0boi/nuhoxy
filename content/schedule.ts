@@ -5,6 +5,7 @@
  * - 첫 공개일을 옮긴다: FIRST_DAY만 고친다. 첫 묶음과 주 1편의 날짜가 모두 따라 움직인다.
  * - 한 주 쉰다: WEEKLY에서 쉴 자리에 null을 넣는다. 그 뒤의 편이 한 주씩 밀린다.
  * - 새 편을 넣는다: WEEKLY에서 열 주의 자리에 slug를 적는다. null 자리를 바꾸거나 끝에 더한다.
+ * - 이미 연 편을 홈에서 잠갔다가 묶어서 다시 연다: LOCKED에 여는 날과 편을 적는다. 받은 링크와 검색은 잠근 동안에도 열린다.
  * - 날짜를 못 박는다: FIXED에 적는다. FIRST_DAY를 옮겨도 움직이지 않는다. PINS의 날짜도 움직이지 않는다.
  *
  * 한 편의 공개 시각은 위에서부터 먼저 맞는 것으로 정해진다.
@@ -51,10 +52,23 @@ const FIRST_BATCH = [
  * 승인(review)이 없으면 날짜가 와도 열리지 않는다. 매운맛은 spicyReview가 따로 있어야 보인다.
  */
 const WEEKLY: (string | null)[] = [
-  "crime-record", // 2026-12-30
-  "phone-age", // 2027-01-06
-  "crush-tell", // 2027-01-13
-  "ex-files", // 2027-01-20
+  null, // 2026-12-30, LOCKED의 첫 묶음
+  null, // 2027-01-06, LOCKED의 둘째 묶음
+  "crime-record", // 2027-01-13
+  "phone-age", // 2027-01-20
+  "crush-tell", // 2027-01-27
+  "ex-files", // 2027-02-03
+];
+
+/**
+ * 홈에서 잠근 편. 처음 온 사람이 고르기 쉽게 다섯 편만 두고 나머지를 매주 수요일 18시에 다섯 편씩 다시 연다.
+ * 잠근 동안 홈 목록과 알림판, "이 사건도 조사해 봐"에서 빠지고 "곧 열리는 사건"에 나온다. 주소는 그대로 열려 있어
+ * 이미 나눈 링크와 보관함이 깨지지 않는다. 한 묶음은 적은 순서대로 놓이고 첫 줄이 그 주의 대표다. 여는 날은 옮겨도 된다.
+ * 사건 번호는 FIRST_BATCH의 순서에서 나오므로 잠가도 바뀌지 않는다.
+ */
+const LOCKED = [
+  { opens: "2026-12-30", slugs: ["godlife", "dopamine", "groupchat", "homebody", "order-for-me"] },
+  { opens: "2027-01-06", slugs: ["kid-2000s", "bought-or-not", "procrastinate", "first-day", "exam-week"] },
 ];
 
 /** 날짜를 못 박은 편(시간대까지 적는다). 지금은 쓰지 않는다. */
@@ -66,4 +80,4 @@ const PINS = [
   { slug: "fortune-2027", from: "2027-02-05", to: "2027-02-09" }, // 설 연휴
 ];
 
-export const SCHEDULE: Schedule = { firstDay: FIRST_DAY, first: FIRST_BATCH, weekly: WEEKLY, fixed: FIXED, pins: PINS };
+export const SCHEDULE: Schedule = { firstDay: FIRST_DAY, first: FIRST_BATCH, weekly: WEEKLY, locked: LOCKED, fixed: FIXED, pins: PINS };

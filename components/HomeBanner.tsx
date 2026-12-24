@@ -3,7 +3,7 @@ import { Charge } from "@/components/case/Charge";
 import { Evidence } from "@/components/case/Evidence";
 import { Redacted } from "@/components/case/Redacted";
 import { kindOf } from "@/kinds/registry";
-import { getItems, getSlides } from "@/lib/content/registry";
+import { getListed, getSlides } from "@/lib/content/registry";
 import { TOPICS } from "@/lib/content/topics";
 import { BANNER_LIMIT, itemSlugOf, NEW_CASE_ID, type Slide } from "@/lib/home/banners";
 import { newestCase } from "@/lib/home/board";
@@ -19,7 +19,7 @@ const ART = "mx-auto w-[min(100%,13rem)] md:w-full";
 
 /** 맨 앞 포스터: 가장 최근에 열린 편. 공개 순서(content/schedule.ts)에서 저절로 나온다. */
 function newCaseSlide(): CarouselSlide | undefined {
-  const newest = newestCase(getItems());
+  const newest = newestCase(getListed());
   if (!newest) return undefined;
   const { item, fresh } = newest;
   return {

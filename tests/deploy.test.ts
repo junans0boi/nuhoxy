@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { itemFiles, readItem } from "../lib/content/files.ts";
-import { publishTime } from "../lib/content/publish.ts";
+import { homeTime } from "../lib/content/publish.ts";
 
 const [app] = createRequire(import.meta.url)("../deploy/ecosystem.config.cjs").apps;
 const hostname: string = app.args[app.args.indexOf("-H") + 1];
@@ -78,7 +78,7 @@ test("예약 타이머는 매일 한국 시간으로, 그날 공개 시각이 �
   // 한국 시간으로 그날 몇 분째에 열리는지. 그 시각보다 늦게 열리는 편은 다음 날 저녁에야 나간다.
   const items = await Promise.all(itemFiles().map(readItem));
   for (const item of items) {
-    const time = publishTime(item);
+    const time = homeTime(item);
     if (time === null || !Number.isFinite(time)) continue;
     const kst = new Date(time + 9 * 3600_000);
     const opensAt = kst.getUTCHours() * 60 + kst.getUTCMinutes();

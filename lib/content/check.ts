@@ -5,7 +5,7 @@
 import { FACE_PARTS } from "../face/index.ts";
 import { BANNER_LIMIT, type BannerEntry, inWindow, isUpcoming, itemSlugOf, NEW_CASE_ID } from "../home/banners.ts";
 import { SCHEDULE } from "../../content/schedule.ts";
-import { DAY, dayStart, isDate, parseTime, publishTime, type Schedule } from "./publish.ts";
+import { DAY, dayStart, homeTime, isDate, parseTime, publishTime, type Schedule } from "./publish.ts";
 import { stageFor, typeResult } from "./score.ts";
 import { TOPICS } from "./topics.ts";
 import { COLORS, type Face, type Item, type LevelItem, type Result, type TypeItem } from "./types.ts";
@@ -370,6 +370,15 @@ export function checkSchedule(items: readonly Pick<Item, "slug" | "publishAt">[]
   }
   for (const slug of new Set(dated.filter((slug, i) => dated.indexOf(slug) !== i))) {
     errors.push(`"${slug}"이(가) 두 번 적혀 있습니다(FIRST_BATCH, WEEKLY, FIXED를 통틀어 한 번만)`);
+  }
+
+  const locked = schedule.locked?.flatMap(({ slugs }) => slugs) ?? [];
+  for (const slug of locked) exists(slug, "LOCKED");
+  for (const slug of new Set(locked.filter((slug, i) => locked.indexOf(slug) !== i))) errors.push(`"${slug}"이(가) LOCKED에 두 번 적혀 있습니다`);
+  for (const { opens } of schedule.locked ?? []) if (!isDate(opens)) errors.push(`LOCKED의 opens는 YYYY-MM-DD 날짜여야 합니다: "${opens}"`);
+  for (const item of items) {
+    const [time, home] = [publishTime(item, schedule), homeTime(item, schedule)];
+    if (locked.includes(item.slug) && time !== null && time === home) warnings.push(`${item.slug}: LOCKED의 날짜보다 늦게 공개되어 잠금이 쓰이지 않습니다`);
   }
 
   const spans = schedule.pins.map(({ slug, from, to }) => {

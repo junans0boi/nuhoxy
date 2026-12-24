@@ -1,6 +1,6 @@
 import { CaseCard } from "@/components/case/CaseCard";
 import { CARD_GRID } from "@/components/ui";
-import { getItems } from "@/lib/content/registry";
+import { getItem, getListed } from "@/lib/content/registry";
 import { homeOrder } from "@/lib/home/board";
 
 /** 한 번에 보이는 다른 편의 수 */
@@ -11,9 +11,10 @@ const COUNT = 4;
  * @param except 지금 보는 편. 같은 주제를 먼저, 그다음은 홈 순서에서 이 편 다음 것부터 보여 이어서 하면 매번 새것이 나온다.
  */
 export function MoreItems({ except }: { except?: string }) {
-  const all = homeOrder(getItems());
+  const all = homeOrder(getListed());
   const at = all.findIndex((item) => item.slug === except);
-  const topic = all[at]?.topic;
+  // 홈에서 잠근 편을 링크로 열었으면 목록에 없으니(at이 -1) 주제는 편에서 읽는다.
+  const topic = except === undefined ? undefined : getItem(except)?.topic;
   const items = [...all.slice(at + 1), ...all.slice(0, Math.max(at, 0))];
   const picked = [...items.filter((item) => item.topic === topic).slice(0, 2), ...items.filter((item) => item.topic !== topic)];
   // 같은 주제가 모자라지 않게 남은 같은 주제를 뒤에 잇는다.
