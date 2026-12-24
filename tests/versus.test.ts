@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isOwn, parseSharedLink } from "../lib/analytics/visit.ts";
-import { CARD_HEIGHT, CARD_WIDTH, type Measure, SAFE_BOTTOM, SAFE_TOP } from "../lib/card/layout.ts";
-import { COLUMN_WIDTH, isVersusSpec, layoutVersus, MIN_VERSUS_FACE, type VersusLayout, versusSpec } from "../lib/card/versus.ts";
+import { CARD_WIDTH, type SheetLayout, type TextOp } from "../lib/card/sheet.ts";
+import { COLUMN_WIDTH, isVersusSpec, layoutVersus, MIN_VERSUS_NAME, type VersusSpec, versusSpec, versusText } from "../lib/card/versus.ts";
 import { itemFiles, readItem } from "../lib/content/files.ts";
-import { COLORS } from "../lib/content/types.ts";
+import { TOPICS } from "../lib/content/topics.ts";
+import { BASE } from "../lib/design/colors.ts";
 import { clearAnswers, clearOutcome, saveAnswers, saveOutcome } from "../lib/play/store.ts";
 import { compareResults, keepVersus, parseVersus, readVersus, resultLink, versusResults } from "../lib/play/versus.ts";
 import { SITE_HOST } from "../lib/site.ts";
+import { assertSheet, wideMeasure } from "./card-sheet.ts";
 import { examItem, levelItem, typeItem } from "./fixtures.ts";
 
 const keys = typeItem().results.map(({ key }) => key);
@@ -78,62 +80,60 @@ test("대결 링크는 내 보관함에 같은 결과가 있어도 친구 링크
   }
 });
 
-/** 모든 글자의 너비를 글자 크기와 같게 보는 가짜 측정. 실제보다 넓다. */
-const measure: Measure = (text, size) => [...text].length * size;
-const read = ({ ops }: VersusLayout) => ops.flatMap((op) => (op.kind === "text" ? [op.text] : op.kind === "face" ? ["[얼굴]"] : op.kind === "badge" ? [`[${op.text}]`] : [])).join(" ");
+const read = ({ ops }: SheetLayout) => ops.flatMap((op) => (op.kind === "text" ? [op.text] : [])).join(" ");
+/** 두 결과 이름의 줄. 형광펜은 두 이름에만 긋는다. */
+const names = ({ ops }: SheetLayout) => ops.filter((op): op is TextOp => op.kind === "text" && op.highlight !== undefined);
 
-/** 반쪽 바탕은 꽉 차고, 나머지는 스토리 버튼이 덮지 않는 자리에 들며, 양쪽 글은 제 반을 넘지 않고, 얼굴은 가운데 동그라미와 겹치지 않는다. */
-function assertSafe(layout: VersusLayout, name: string) {
-  const fills = layout.ops.filter((op) => op.kind === "fill");
-  assert.deepEqual(fills.map(({ x, y, width, height }) => [x, y, width, height]), [[0, 0, CARD_WIDTH / 2, CARD_HEIGHT], [CARD_WIDTH / 2, 0, CARD_WIDTH / 2, CARD_HEIGHT]], name);
-  const badge = layout.ops.find((op) => op.kind === "badge");
-  assert.ok(badge, name);
-  for (const op of layout.ops) {
-    if (op.kind === "fill") continue;
-    const [top, bottom] = op.kind === "face" ? [op.y, op.y + op.size] : op.kind === "badge" ? [op.y - op.radius, op.y + op.radius] : [op.y - op.size / 2, op.y + op.size / 2];
-    assert.ok(top >= SAFE_TOP && bottom <= SAFE_BOTTOM, `${name}: ${JSON.stringify(op)}`);
-    if (op.kind === "face") {
-      assert.ok(op.x + op.size < badge.x - badge.radius - 8 || op.x > badge.x + badge.radius + 8, `${name}: 얼굴과 VS`);
-    } else if (op.kind === "text") {
-      const width = measure(op.text, op.size, op.font);
-      const half = op.x === CARD_WIDTH / 2 ? null : op.x < CARD_WIDTH / 2 ? [0, CARD_WIDTH / 2] : [CARD_WIDTH / 2, CARD_WIDTH];
-      if (half) {
-        assert.ok(width <= COLUMN_WIDTH && op.x - width / 2 >= half[0] && op.x + width / 2 <= half[1], `${name}: ${op.text}`);
-      } else {
-        assert.ok(width <= 920, `${name}: ${op.text}`);
-      }
-    }
-  }
+/** 틀을 벗어나지 않고, 두 이름은 제 칸 안에서 같은 크기이고 낱말이 잘리지 않으며, 그리는 글자의 글꼴을 모두 미리 받는다. */
+function assertVersus(spec: VersusSpec, name: string): SheetLayout {
+  const layout = layoutVersus(spec, wideMeasure);
+  assertSheet(layout, name, wideMeasure);
+  const [left, right] = [true, false].map((isLeft) => names(layout).filter(({ x }) => x < CARD_WIDTH / 2 === isLeft));
+  assert.deepEqual([left, right].map((lines) => lines.map(({ text }) => text).join(" ")), [spec.me.title, spec.friend.title], name);
+  assert.equal(new Set(names(layout).map(({ size }) => size)).size, 1, `${name}: 두 이름의 크기가 다르다`);
+  for (const { text, size, role } of names(layout)) assert.ok(wideMeasure(text, size, role) <= COLUMN_WIDTH, `${name}: ${text}`);
+  assert.ok(names(layout)[0].size >= MIN_VERSUS_NAME, `${name}: 이름 ${names(layout)[0].size}`);
+  const loaded = new Set(versusText(spec));
+  for (const op of [...layout.ops, ...layout.desk]) if (op.kind === "text") for (const char of op.text) assert.ok(loaded.has(char), `${name}: 미리 받지 않은 글자 ${char}`);
+  return layout;
 }
 
-test("대결 한 장: 제목, 한 줄, 두 얼굴과 VS, 나와 친구, 두 이름, 작은 한 줄, 주소 순서이고 반씩 두 결과의 색이다", () => {
+test("대결 한 장: 제목, 큰 한 줄, 나와 친구의 이름, 작은 한 줄 순서이고 단계 숫자와 도장은 없다", () => {
   const level = levelItem();
   const versus = compareResults("level", versusResults(level), "r1", "r3");
   assert.ok(versus);
   const spec = versusSpec(level.title, versus);
   assert.ok(isVersusSpec(spec));
   assert.ok(!isVersusSpec({ title: "보통 저장 이미지" }));
-  const layout = layoutVersus(spec, measure);
-  assert.equal(read(layout), `견본 테스트 2단계 차이 [얼굴] [얼굴] [VS] 나 결과 1 친구 결과 3 ${versus.line} ${SITE_HOST}`);
-  const [left, right] = layout.ops.filter((op) => op.kind === "fill");
-  assert.deepEqual([left.kind === "fill" && left.color, right.kind === "fill" && right.color], [COLORS[level.results[1].color], COLORS[level.results[3].color]]);
-  assertSafe(layout, "단계");
+  const layout = assertVersus(spec, "단계");
+  assert.equal(read(layout), `견본 테스트 둘이 붙어 본 결과 2단계 차이 나 결과 1 친구 결과 3 ${versus.line}`);
+  assert.equal(layout.background, BASE.desk);
+  assert.equal(layout.desk.at(-1)?.text, SITE_HOST);
   assert.ok(!read(layout).includes("단계 중"), "단계 숫자는 넣지 않는다");
+  assert.ok(!layout.ops.some((op) => op.kind === "stamp"), "누가 걸렸는지 찍지 않는다");
 });
 
-test("모든 유형·단계 편의 가장 긴 두 결과도 대결 한 장에 들고 얼굴이 작아지지 않는다", async () => {
+test("혐의와 주제, 사건 번호를 넘기면 대결 한 장에도 들어간다", () => {
+  const level = levelItem();
+  const versus = compareResults("level", versusResults(level), "r1", "r3")!;
+  const layout = assertVersus(versusSpec(level.title, versus, { charge: level.charge, topic: level.topic, caseNo: "No.006" }), "혐의");
+  assert.ok(read(layout).startsWith(`견본 테스트 혐의 ${level.charge} `), read(layout));
+  assert.equal(layout.background, TOPICS[level.topic].tint);
+  assert.ok(layout.desk.some((op) => op.text === "판정서 No.006"));
+});
+
+test("모든 유형·단계 편의 어떤 두 결과도 대결 한 장에 들고 이름이 작아지지 않는다", async () => {
   for (const item of await Promise.all(itemFiles().map(readItem))) {
     if (item.kind !== "type" && item.kind !== "level") continue;
     const results = versusResults(item);
-    const longest = [...results].sort((a, b) => [...b.title].length - [...a.title].length);
-    for (const [mine, friend] of [[longest[0], longest[1] ?? longest[0]], [longest[0], longest[0]]]) {
-      const versus = compareResults(item.kind, results, mine.key, friend.key);
-      assert.ok(versus, item.slug);
-      const layout = layoutVersus(versusSpec(item.title, versus), measure);
-      const name = `${item.slug} ${mine.key} vs ${friend.key}`;
-      assertSafe(layout, name);
-      const face = layout.ops.find((op) => op.kind === "face");
-      assert.ok(face?.kind === "face" && face.size >= MIN_VERSUS_FACE, `${name}: 얼굴 ${face?.kind === "face" && face.size}`);
+    for (const mine of results) {
+      for (const friend of results) {
+        const versus = compareResults(item.kind, results, mine.key, friend.key);
+        assert.ok(versus, item.slug);
+        const name = `${item.slug} ${mine.key} vs ${friend.key}`;
+        assertVersus(versusSpec(item.title, versus), name);
+        assertVersus(versusSpec(item.title, versus, { charge: item.charge, topic: item.topic, caseNo: "No.006" }), `${name} 혐의`);
+      }
     }
   }
 });
