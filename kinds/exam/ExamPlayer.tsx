@@ -98,7 +98,7 @@ export function ExamPlayer({
                 </span>
               </h2>
               <div id="note" className="mt-1.5 leading-[1.55]">
-                {!right && <p className="font-extrabold">정답은 ‘{choices[answer]}’</p>}
+                {!right && <p className="font-bold">정답은 ‘{choices[answer]}’</p>}
                 <p>{note}</p>
               </div>
             </div>

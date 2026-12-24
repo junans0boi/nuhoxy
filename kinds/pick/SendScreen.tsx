@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
-import { buttonClass, COLUMN, SHEET } from "@/components/ui";
+import { buttonClass, COLUMN } from "@/components/ui";
 import type { Quiz } from "@/lib/pick/code";
 import { clearAnswers } from "@/lib/play/store";
 import { SendLink } from "@/components/SendLink";
@@ -19,15 +19,15 @@ export function SendScreen({ item, quiz, code }: { item: PickData; quiz: Quiz; c
     <div className="min-h-dvh pb-10">
       <SiteHeader />
       <main className={COLUMN}>
-        <div className={`${SHEET} mt-1 px-5 pt-5 pb-6`}>
+        <div className="mt-1 pt-5">
           <h1 ref={heading} tabIndex={-1} className="font-title text-[1.875rem]">
             친구에게 문제 내기
           </h1>
           <p className="mt-2 mb-5 leading-[1.5] text-muted">내 답 5개로 문제를 만들었어요. 친구가 맞히면 채점표를 돌려줄 거예요.</p>
           <SendLink slug={item.slug} path={path} text={item.shareText} label="친구에게 보내기" />
         </div>
-        <section className={`${SHEET} mt-4 px-5 py-5 leading-[1.45]`}>
-          <h2 className="text-lg font-extrabold tracking-[-0.03em]">내가 고른 답</h2>
+        <section className="mt-4 py-5 leading-[1.45]">
+          <h2 className="text-lg font-bold tracking-[-0.03em]">내가 고른 답</h2>
           <dl>
             {item.questions.map((question, i) => (
               <div key={question.text} className="mt-3 border-t border-line pt-3">

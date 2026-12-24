@@ -63,7 +63,7 @@ export function QuestionScreen({
 
 /** 누구의 답을 고르는 중인지 알리는 글. 친구 답과 내 답을 번갈아 고르므로 형광펜으로 눈에 띄게 한다. */
 export const Turn = ({ children }: { children: string }) => (
-  <span className="highlight text-[1.0625rem] leading-[1.5] font-extrabold tracking-[-0.02em]">{children}</span>
+  <span className="highlight text-[1.0625rem] leading-[1.5] font-bold tracking-[-0.02em]">{children}</span>
 );
 
 /**

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
-import { buttonClass, COLUMN, SHEET } from "@/components/ui";
+import { buttonClass, COLUMN } from "@/components/ui";
 import { decodeSheet } from "@/lib/pick/code";
 import { sheetPath } from "@/lib/pick/flow";
 import type { PickData, Stages } from "./state";
@@ -13,7 +13,7 @@ function Notice({ title, text, children }: { title: string; text: string; childr
     <div className="min-h-dvh pb-8">
       <SiteHeader />
       <main className={COLUMN}>
-        <div className={`${SHEET} mt-4 px-5 pt-6 pb-6`}>
+        <div className="mt-4 pt-6">
           <h1 className="font-title text-[1.75rem]">{title}</h1>
           <p className="mt-2 mb-6 text-[1.0625rem] leading-[1.5] text-muted">{text}</p>
           {children}

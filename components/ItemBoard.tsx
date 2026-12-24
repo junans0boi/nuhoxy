@@ -12,12 +12,11 @@ export function ItemBoard({ items }: { items: readonly Item[] }) {
   const tabs = TOPIC_KEYS.map((key) => ({
     key,
     name: TOPICS[key].name,
-    band: TOPICS[key].band,
     count: items.filter((item) => item.topic === key).length,
   })).filter(({ count }) => count > 0);
   return (
-    <section aria-labelledby="cases-title" className="pt-7 lg:pt-8">
-      <h2 id="cases-title" className="font-title px-5 pb-3 text-[1.375rem] lg:px-1">
+    <section aria-labelledby="cases-title" className="pt-9 lg:pt-0">
+      <h2 id="cases-title" className="font-title px-5 pb-1.5 text-[1.25rem] lg:px-0">
         사건 파일함
       </h2>
       <CaseTabs

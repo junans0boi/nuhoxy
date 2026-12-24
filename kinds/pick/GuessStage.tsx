@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { Stamp } from "@/components/case/Stamp";
-import { buttonClass, SHEET } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
 import { track } from "@/lib/analytics/track";
 import { stageFor } from "@/lib/content/score";
 import { countHits, encodeQuiz, encodeSheet, QUESTIONS, type Quiz, type Side } from "@/lib/pick/code";
@@ -155,7 +155,7 @@ export function GuessStage({ item, results, step, challenge }: { item: PickData;
       <div className="mt-5">
         {asks ? (
           // 맞히는 보기와 모양, 바탕, 놓는 방향을 달리해 다음 문제로 착각해 누르지 않게 한다.
-          <section aria-labelledby="own-turn" className={`${SHEET} px-4 pt-4 pb-5 text-center`}>
+          <section aria-labelledby="own-turn" className="pt-4 text-center">
             <h2 id="own-turn">
               <Turn>그럼 나는?</Turn>
               <span className="mt-1 block text-[0.9375rem] leading-[1.4] font-semibold text-muted">이번엔 내 답을 골라요</span>

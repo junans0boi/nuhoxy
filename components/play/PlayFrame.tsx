@@ -3,12 +3,12 @@
 import { useSyncExternalStore } from "react";
 import { ExitLink } from "@/components/play/ExitLink";
 import { LateNotice } from "@/components/play/LateNotice";
-import { buttonClass, COLUMN } from "@/components/ui";
+import { COLUMN, GHOST } from "@/components/ui";
 
 const subscribeNever = () => () => {};
 
 /**
- * 문항 화면의 틀: 이전, 몇 번째, 칸으로 나뉜 진행 막대, 나가기.
+ * 문항 화면의 틀: 이전, 몇 번째, 진행 막대, 나가기.
  * 사이트 머리막대, 푸터, 광고가 없다.
  */
 export function PlayFrame({
@@ -31,7 +31,7 @@ export function PlayFrame({
   footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  // 서버가 만든 화면은 늘 1번 문항이다. 풀던 자리를 읽기 전에는 책상만 보여, 새로고침할 때 1번이 스치지 않는다.
+  // 서버가 만든 화면은 늘 1번 문항이다. 풀던 자리를 읽기 전에는 바탕만 보여, 새로고침할 때 1번이 스치지 않는다.
   const ready = useSyncExternalStore(subscribeNever, () => true, () => false);
   return (
     <main className="relative flex min-h-dvh flex-col overflow-x-clip">
@@ -45,13 +45,13 @@ export function PlayFrame({
               onClick={onBack}
               disabled={index === 0}
               aria-label="이전"
-              className={`${buttonClass("key", "sm")} min-h-[48px]! w-[48px] px-0! @min-[20rem]:row-span-2`}
+              className={`${GHOST} -ml-2.5 px-0! @min-[20rem]:row-span-2`}
             >
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14.5 5.5L8 12l6.5 6.5" />
               </svg>
             </button>
-            <span aria-hidden="true" className="text-center text-[min(1rem,6vw)] font-extrabold whitespace-nowrap tabular-nums @min-[20rem]:self-end @min-[20rem]:text-left">
+            <span aria-hidden="true" className="text-center text-[min(0.875rem,6vw)] font-semibold text-muted whitespace-nowrap tabular-nums @min-[20rem]:self-end @min-[20rem]:text-left">
               {index + 1} / {total}
             </span>
             <span className="@min-[20rem]:row-span-2">
@@ -64,11 +64,9 @@ export function PlayFrame({
               aria-valuemax={total}
               aria-valuenow={index + 1}
               aria-valuetext={`${total}문항 중 ${index + 1}번째`}
-              className="col-span-3 flex gap-[3px] @min-[20rem]:col-span-1 @min-[20rem]:col-start-2 @min-[20rem]:row-start-2 @min-[20rem]:self-start"
+              className="col-span-3 h-1.5 overflow-hidden rounded-full bg-soft @min-[20rem]:col-span-1 @min-[20rem]:col-start-2 @min-[20rem]:row-start-2 @min-[20rem]:self-start"
             >
-              {Array.from({ length: total }, (_, i) => (
-                <span key={i} className={`h-2 flex-1 rounded-full ${i < index ? "bg-ink" : i === index ? "border-2 border-ink bg-hi" : "bg-ink/15"}`} />
-              ))}
+              <span className="block h-full rounded-full bg-ink transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${((index + 1) / total) * 100}%` }} />
             </div>
           </div>
         </div>

@@ -19,13 +19,13 @@ export function MoreItems({ except }: { except?: string }) {
   const shown = [...new Set([...picked, ...items])].slice(0, COUNT);
   if (shown.length === 0) return null;
   return (
-    <section aria-labelledby="more-title" className="mx-auto mt-12 w-full max-w-[1120px] px-4">
-      <h2 id="more-title" className="font-title px-1 pb-3 text-[1.375rem]">
+    <section aria-labelledby="more-title" className="mx-auto mt-12 w-full max-w-[1120px] px-5">
+      <h2 id="more-title" className="font-title pb-3 text-[1.25rem]">
         {except ? "이 사건도 조사해 봐" : "이런 사건이 있어요"}
       </h2>
-      <ul className="grid gap-2.5 md:grid-cols-2">
+      <ul className="grid border-t border-line md:grid-cols-2 md:gap-x-12">
         {shown.map((item) => (
-          <li key={item.slug}>
+          <li key={item.slug} className="border-b border-line">
             <CaseCard item={item} />
           </li>
         ))}

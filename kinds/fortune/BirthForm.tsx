@@ -94,7 +94,7 @@ export function BirthForm({
 
   return (
     <form onSubmit={onSubmit} noValidate autoComplete="off" className="text-left">
-      <label htmlFor={id} className="block font-extrabold">
+      <label htmlFor={id} className="block font-bold">
         {friend ? "친구 생년월일 8자리" : "생년월일 8자리"}
       </label>
       <input
@@ -107,7 +107,7 @@ export function BirthForm({
         aria-invalid={problem !== null}
         aria-describedby={`${id}-privacy ${id}-problem`}
         onInput={onInput}
-        className="mt-2 block min-h-14 w-full rounded-[14px] border-2 border-ink bg-paper px-4 text-[min(1.375rem,9vw)] font-bold tabular-nums placeholder:text-[min(1.125rem,7vw)] placeholder:font-medium placeholder:text-muted aria-invalid:border-spicy"
+        className="mt-2 block min-h-14 w-full rounded-[14px] border-[1.5px] border-muted bg-paper px-4 text-[min(1.375rem,9vw)] font-bold tabular-nums placeholder:text-[min(1.125rem,7vw)] placeholder:font-medium placeholder:text-muted aria-invalid:border-spicy"
       />
       <p id={`${id}-problem`} role="alert" className="mt-2 leading-[1.45] font-bold text-spicy-ink empty:mt-0">
         {problem}

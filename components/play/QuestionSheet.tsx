@@ -1,17 +1,15 @@
-import { MARK, SHEET } from "@/components/ui";
-
 /**
- * 질문이 적힌 종이 한 장. 문항 화면이 함께 쓴다.
- * @param label 왼쪽 위의 작은 글. 보통 사건 번호와 편 이름
- * @param mark 오른쪽 위의 점선 딱지
+ * 질문 한 덩어리. 문항 화면이 함께 쓴다. 화면에서 가장 큰 글자가 질문이 되게 상자 없이 놓는다.
+ * @param label 질문 위의 작은 글. 보통 사건 번호와 편 이름
+ * @param mark 작은 글 뒤에 붙는 한마디. 예: "바로 채점"
  */
 export function QuestionSheet({ label, mark, children }: { label?: React.ReactNode; mark?: string; children: React.ReactNode }) {
   return (
-    <div className={`${SHEET} px-[18px] pt-[18px] pb-6`}>
+    <div className="pt-4 pb-7">
       {(label || mark) && (
-        <p className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[0.8125rem] leading-[1.5] font-bold text-muted tabular-nums">
-          <span>{label}</span>
-          {mark && <span className={MARK}>{mark}</span>}
+        <p className="mb-2.5 flex flex-wrap items-center gap-x-2 text-sm leading-[1.5] font-semibold text-muted tabular-nums">
+          {label && <span>{label}</span>}
+          {mark && <span>{mark}</span>}
         </p>
       )}
       {children}

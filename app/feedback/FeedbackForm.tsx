@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { Stamp } from "@/components/case/Stamp";
-import { buttonClass, COLUMN, SHEET, TEXT_BUTTON } from "@/components/ui";
+import { buttonClass, COLUMN, TEXT_BUTTON } from "@/components/ui";
 import {
   cleanFeedback,
   FEEDBACK_KINDS,
@@ -20,9 +20,9 @@ const subscribeNever = () => () => {};
 const useFrom = () =>
   useSyncExternalStore(subscribeNever, () => new URLSearchParams(window.location.search).get("from"), () => null);
 
-/** 종류 하나. 진짜 라디오 버튼을 숨기고 키 버튼으로 그린다. 고르면 형광으로 칠해지며 눌린다. */
+/** 종류 하나. 진짜 라디오 버튼을 숨기고 옅은 칸으로 그린다. 고르면 형광으로 칠해진다. */
 const KIND =
-  "flex min-h-12 cursor-pointer items-center rounded-xl border-2 border-ink bg-paper px-4 py-1.5 leading-[1.3] font-bold shadow-[0_3px_0_var(--ink)] transition-[background-color,translate,box-shadow] duration-75 hover:bg-desk has-checked:translate-y-[3px] has-checked:bg-hi has-checked:shadow-none has-focus-visible:outline-[3px] has-focus-visible:outline-offset-3 has-focus-visible:outline-ink";
+  "flex min-h-12 cursor-pointer items-center rounded-[11px] bg-soft px-4 py-1.5 leading-[1.3] font-semibold transition-colors duration-100 hover:bg-line has-checked:bg-hi has-focus-visible:outline-[3px] has-focus-visible:outline-offset-3 has-focus-visible:outline-ink";
 
 type Status = { state: "idle" | "sending" } | { state: "error"; message: string } | { state: "sent" };
 
@@ -92,7 +92,7 @@ export function FeedbackForm({ titles }: { titles: Record<string, string> }) {
   if (status.state === "sent") {
     return (
       <div className={`${COLUMN} pt-4 pb-12 lg:pt-8`}>
-        <div className={`${SHEET} px-4 pt-9 pb-5 text-center sm:px-6`}>
+        <div className="pt-9 text-center">
           <Stamp>받았음</Stamp>
           <h1 ref={done} tabIndex={-1} className="font-title mt-5 text-[1.75rem]">
             잘 받았어요!
@@ -117,12 +117,12 @@ export function FeedbackForm({ titles }: { titles: Record<string, string> }) {
 
   return (
     <div className={`${COLUMN} pt-4 pb-12 lg:pt-8`}>
-      <h1 className="font-title px-1 text-[1.75rem] lg:text-[2.25rem]">의견 보내기</h1>
-      <p className="mt-1.5 px-1 leading-[1.6] text-muted">해 보고 싶은 테스트, 틀린 곳, 하고 싶은 말 뭐든 좋아요.</p>
+      <h1 className="font-title text-[1.75rem] lg:text-[2.25rem]">의견 보내기</h1>
+      <p className="mt-1.5 leading-[1.6] text-muted">해 보고 싶은 테스트, 틀린 곳, 하고 싶은 말 뭐든 좋아요.</p>
 
-      <form onSubmit={submit} noValidate className={`${SHEET} relative mt-4 p-4 pb-5 sm:p-6`}>
+      <form onSubmit={submit} noValidate className="relative mt-4">
         {slug && (
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-dashed border-muted py-1 pr-1.5 pl-3.5">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-x-3 rounded-[11px] bg-soft py-1 pr-1.5 pl-3.5">
             <p className="min-w-0 py-1.5 leading-[1.4] font-bold">‘{titles[slug]}’에 대한 의견</p>
             <button type="button" onClick={clearSlug} aria-label="테스트 이름 지우기" className={`${TEXT_BUTTON} ml-auto px-2 text-[0.9375rem]`}>
               지우기
@@ -131,7 +131,7 @@ export function FeedbackForm({ titles }: { titles: Record<string, string> }) {
         )}
 
         <fieldset ref={kinds}>
-          <legend className="text-lg font-extrabold">어떤 의견이에요?</legend>
+          <legend className="text-lg font-bold">어떤 의견이에요?</legend>
           <div className="mt-3 flex flex-wrap gap-2.5">
             {(Object.entries(FEEDBACK_KINDS) as [FeedbackKind, string][]).map(([value, label]) => (
               <label key={value} className={KIND}>
@@ -149,7 +149,7 @@ export function FeedbackForm({ titles }: { titles: Record<string, string> }) {
           </div>
         </fieldset>
 
-        <label htmlFor={`${id}-body`} className="mt-8 block text-lg font-extrabold">
+        <label htmlFor={`${id}-body`} className="mt-8 block text-lg font-bold">
           하고 싶은 말
         </label>
         <p id={hintId} className="mt-1 leading-[1.5] font-bold">
@@ -164,7 +164,7 @@ export function FeedbackForm({ titles }: { titles: Record<string, string> }) {
           onChange={(event) => setText(event.target.value)}
           aria-describedby={`${hintId} ${countId}`}
           aria-invalid={over || undefined}
-          className="mt-3 block w-full resize-y rounded-xl border-2 border-ink bg-paper px-4 py-3 text-base leading-[1.6] placeholder:text-muted focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="mt-3 block w-full resize-y rounded-[14px] border-[1.5px] border-muted bg-paper px-4 py-3 text-base leading-[1.6] placeholder:text-muted focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink"
           placeholder="예) 알바 유형 테스트도 만들어 주세요"
         />
         <p id={countId} className={`mt-1.5 text-right text-sm font-bold ${over ? "text-ink underline decoration-spicy decoration-[3px] underline-offset-4" : "text-muted"}`}>

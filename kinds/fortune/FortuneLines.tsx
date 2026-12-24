@@ -2,7 +2,6 @@
 
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { useResultView } from "@/components/result/useResultView";
-import { SHEET } from "@/components/ui";
 import { claimLines, type LineCounts, parseLines, readLines, showMine } from "@/lib/fortune/lines";
 import { parseSaved, readSaved } from "@/lib/play/saved";
 import { subscribe } from "@/lib/play/store";
@@ -61,7 +60,7 @@ export function FortuneLines({
           </button>
         </p>
       )}
-      <dl className={`${SHEET} divide-y divide-line px-4`}>
+      <dl className="divide-y divide-line border-y border-line">
         {[
           ["돈", money[drawn.money]],
           ["일", work[drawn.work]],
@@ -93,8 +92,8 @@ export function NextBirth({ resultKey, form }: { resultKey: string; form: Fortun
   if (!drawn && !own) return null;
   return (
     <section id={NEXT_ID} tabIndex={-1} className="mt-9 outline-none">
-      <h2 className="font-title mb-3 px-1 text-[1.375rem]">{!drawn ? "돈, 일, 연애도 보기" : drawn.friend ? "다른 친구도 봐 주기" : "친구 생일도 넣어 보기"}</h2>
-      <div className={`${SHEET} p-4`}>
+      <h2 className="font-title mb-3 text-[1.25rem]">{!drawn ? "돈, 일, 연애도 보기" : drawn.friend ? "다른 친구도 봐 주기" : "친구 생일도 넣어 보기"}</h2>
+      <div>
         <BirthForm {...form} friend={drawn !== null} currentKey={resultKey} onSame={showLines} />
       </div>
     </section>

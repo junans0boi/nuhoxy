@@ -35,7 +35,7 @@ export function VersusInvite({
   if (!friend) return children;
   return (
     <div className="mb-3 text-center text-balance">
-      <p className="text-lg leading-[1.4] font-extrabold">친구는 ‘{title}’ 나왔대. 너는?</p>
+      <p className="text-lg leading-[1.4] font-bold">친구는 ‘{title}’ 나왔대. 너는?</p>
       <p className="mt-1 leading-[1.5] font-bold">“나보다 덜 들킬 자신 있으면 해 봐”</p>
     </div>
   );

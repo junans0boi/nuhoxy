@@ -6,7 +6,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { Section } from "@/components/result/Section";
 import { SendLink } from "@/components/SendLink";
 import { ShareActions } from "@/components/ShareActions";
-import { buttonClass, SHEET } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
 import type { CardSpec } from "@/lib/card/layout";
 import { countHits, encodeQuiz, encodeSheet, QUESTIONS, type Sheet, type Side } from "@/lib/pick/code";
 import { readDevice, remember, restoreDevice } from "@/lib/pick/device";
@@ -56,7 +56,7 @@ export function SheetPanel({
   if (role === "stranger") {
     return (
       <>
-        <div className={`${SHEET} p-4`}>
+        <div>
           <p className="mb-3 text-center text-lg leading-[1.45] font-bold text-balance">
             친구는 내 답을 몇 개나 맞힐까요?
           </p>
@@ -85,7 +85,7 @@ export function SheetPanel({
 
   return (
     <>
-      <div className={`${SHEET} p-4`}>
+      <div>
         {sheet.back !== undefined && <Duel mine={guesser ? hits : sheet.back} friend={guesser ? sheet.back : hits} />}
         {guesser ? (
           <>
@@ -158,7 +158,7 @@ const LABELS: Record<Role, [answer: string, guess: string]> = {
 function Duel({ mine, friend }: { mine: number; friend: number }) {
   return (
     <section className="mb-4">
-      <h2 className="font-title text-[1.375rem]">
+      <h2 className="font-title text-[1.25rem]">
         {mine === friend ? "서로 똑같이 알고 있네요" : mine > friend ? "내가 친구를 더 잘 아네요" : "친구가 나를 더 잘 아네요"}
       </h2>
       <dl className="mt-3 flex flex-wrap gap-2">
@@ -166,7 +166,7 @@ function Duel({ mine, friend }: { mine: number; friend: number }) {
           ["me", "내가 맞힌 개수", mine],
           ["friend", "친구가 맞힌 개수", friend],
         ].map(([who, label, score]) => (
-          <div key={who} className={`flex min-w-0 flex-[1_1_6rem] flex-col rounded-xl px-3 py-2.5 ${who === "me" ? "bg-hi-soft" : "bg-desk"}`}>
+          <div key={who} className={`flex min-w-0 flex-[1_1_6rem] flex-col rounded-xl px-3 py-2.5 ${who === "me" ? "bg-hi-soft" : "bg-soft"}`}>
             <dt className="text-sm font-bold text-muted">{label}</dt>
             <dd className="font-title text-[2rem] tabular-nums">{score}</dd>
           </div>
@@ -181,7 +181,7 @@ function Marks({ item, sheet, role }: { item: PickData; sheet: Sheet; role: Role
   const [answerer, guessLabel] = LABELS[role];
   return (
     <Section title="채점표">
-      <ol className={`${SHEET} divide-y divide-line px-4`}>
+      <ol className="divide-y divide-line border-y border-line">
         {item.questions.map((question, i) => {
           const [answer, guess] = [sheet.quiz.picks[i], sheet.guesses[i]];
           const hit = answer === guess;
@@ -190,7 +190,7 @@ function Marks({ item, sheet, role }: { item: PickData; sheet: Sheet; role: Role
             <li key={question.text} className="py-3.5 leading-[1.45]">
               <div className="flex items-start justify-between gap-3">
                 <p className="text-muted">{question.text}</p>
-                <span className={`flex-none text-sm font-extrabold ${hit ? "" : "text-muted"}`}>{hit ? <span className="highlight">맞음</span> : "틀림"}</span>
+                <span className={`flex-none text-sm font-bold ${hit ? "" : "text-muted"}`}>{hit ? <span className="highlight">맞음</span> : "틀림"}</span>
               </div>
               <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3">
                 <dt className="text-muted">{answerer}</dt>

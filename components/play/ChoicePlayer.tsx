@@ -28,16 +28,12 @@ export function ChoicePlayer({
   return (
     <PlayFrame slug={slug} index={index} total={total} onBack={back}>
       <div onKeyDown={onKeyDown}>
-        <QuestionSheet label={label} mark="정답 없음">
+        <QuestionSheet label={label}>
           <h1 ref={heading} tabIndex={-1} className="font-title min-h-[2.6em] text-[1.75rem] leading-[1.3]">
             {keepQuotes(question.text)}
           </h1>
         </QuestionSheet>
-        <p aria-hidden="true" className="mt-6 mb-3 flex flex-wrap items-baseline justify-between gap-x-3 px-1">
-          <span className="text-lg font-extrabold tracking-[-0.04em]">네 대답은?</span>
-          <span className="text-[0.8125rem] font-bold text-muted">{index + 1 < total ? "고르면 바로 다음 질문" : "고르면 바로 결과"}</span>
-        </p>
-        <ol className="flex flex-col gap-3">
+        <ol className="flex flex-col gap-2.5">
           {question.choices.map((choice, i) => (
             // 문항이 바뀌면 버튼을 새로 만들어 앞 문항의 눌린 모양이 남지 않게 한다.
             <li key={`${index}-${i}`}>
@@ -47,6 +43,7 @@ export function ChoicePlayer({
             </li>
           ))}
         </ol>
+        {index === 0 && <p className="mt-5 text-center text-sm text-muted">고르면 바로 다음 질문으로 넘어가요</p>}
       </div>
       {peeking && <Peek onSkip={skipPeek} />}
     </PlayFrame>

@@ -162,7 +162,7 @@ function SaveDialog({ image, alt, onClose }: { image: Prepared; alt: string; onC
       className="fixed inset-0 z-50 m-0 h-full max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-paper p-4 text-ink"
     >
       <div className="flex flex-col items-center gap-3">
-        <h2 ref={heading} id="save-title" tabIndex={-1} className="text-center text-lg font-extrabold">
+        <h2 ref={heading} id="save-title" tabIndex={-1} className="text-center text-lg font-bold">
           이미지를 꾹 눌러 저장해 주세요
         </h2>
         {/* eslint-disable-next-line @next/next/no-img-element -- 기기에서 만든 data 주소 */}

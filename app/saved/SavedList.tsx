@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Stamp } from "@/components/case/Stamp";
-import { buttonClass, COLUMN, SHEET, TEXT_BUTTON } from "@/components/ui";
+import { buttonClass, COLUMN, TEXT_BUTTON } from "@/components/ui";
 import { type TopicKey, TOPICS } from "@/lib/content/topics";
 import { showMine } from "@/lib/fortune/lines";
 import { clearSaved, lookUp, parseSaved, readSaved, removeSaved, restoreSaved, type SavedResult, subscribeSaved } from "@/lib/play/saved";
@@ -80,12 +80,12 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
 
   return (
     <div className={`${COLUMN} pt-4 pb-12 lg:pt-8`}>
-      <h1 ref={heading} tabIndex={-1} className="font-title px-1 text-[1.75rem] lg:text-[2.25rem]">
+      <h1 ref={heading} tabIndex={-1} className="font-title text-[1.75rem] lg:text-[2.25rem]">
         보관함
       </h1>
 
       {raw !== undefined && entries.length === 0 && (
-        <div className={`${SHEET} mt-4 px-4 pt-9 pb-5 text-center sm:px-6`}>
+        <div className="mt-4 pt-9 text-center">
           <Stamp>기록 없음</Stamp>
           <p className="font-title mt-5 text-[1.375rem]">보관함이 비어 있어요</p>
           <p className="mt-2 mb-7 leading-[1.6] text-muted">
@@ -101,7 +101,7 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
 
       {entries.length > 0 && (
         <>
-          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 px-1">
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">
             <p className="leading-[1.5] text-muted">
               {canKeep() ? "이 브라우저에만 남아 있어요." : "저장이 막힌 브라우저라 창을 닫으면 사라져요."}
             </p>
@@ -109,11 +109,10 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
               모두 지우기
             </button>
           </div>
-          <ul className="mt-3 flex flex-col gap-2.5">
+          <ul className="mt-3 border-t border-line">
             {entries.map(({ slug, key, date, scored, byFriend, item, result }) => (
-              <li key={`${slug}/${key}/${byFriend ?? false}`} className={`${SHEET} relative overflow-hidden py-3.5 pr-3.5 pl-5 has-[a:hover]:border-ink`}>
-                <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ backgroundColor: TOPICS[item.topic].band }} />
-                <p className="flex flex-wrap gap-x-2 text-xs leading-[1.5] font-bold text-muted tabular-nums">
+              <li key={`${slug}/${key}/${byFriend ?? false}`} className="relative border-b border-line py-4">
+                <p className="flex flex-wrap gap-x-2 text-sm leading-[1.5] text-muted tabular-nums">
                   {item.label && <span>{item.label}</span>}
                   <span>{item.title}</span>
                 </p>
@@ -140,8 +139,7 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
                     // 총운이 같은 친구의 운세를 마지막으로 봤더라도 보관함에서는 내 운세를 연다.
                     onClick={() => showMine(slug, key)}
                     aria-label={`결과 보기: ${item.title}, ${result.title}`}
-                    // 눌러도 내려앉지 않는다. 움직이면 줄 전체로 넓혀 둔 자리가 버튼으로 줄어 누른 것이 사라진다.
-                    className={`${buttonClass("key", "sm")} after:absolute after:inset-0 after:content-[''] active:translate-none!`}
+                    className={`${buttonClass("key", "sm")} after:absolute after:inset-0 after:content-['']`}
                   >
                     결과 보기
                   </Link>
@@ -161,7 +159,7 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
             <button
               type="button"
               onClick={() => setNotice(null)}
-              className="ml-auto min-h-11 flex-none px-2 font-extrabold underline underline-offset-4 focus-visible:outline-paper focus-visible:-outline-offset-4"
+              className="ml-auto min-h-11 flex-none px-2 font-bold underline underline-offset-4 focus-visible:outline-paper focus-visible:-outline-offset-4"
             >
               닫기
             </button>
@@ -178,7 +176,7 @@ export function SavedList({ catalog }: { catalog: Catalog }) {
                 setUndo(null);
                 heading.current?.focus();
               }}
-              className="ml-auto min-h-11 flex-none px-2 font-extrabold underline underline-offset-4 focus-visible:outline-paper focus-visible:-outline-offset-4"
+              className="ml-auto min-h-11 flex-none px-2 font-bold underline underline-offset-4 focus-visible:outline-paper focus-visible:-outline-offset-4"
             >
               되돌리기
             </button>
@@ -219,7 +217,7 @@ function CopySavedLink({ entries, raw }: { entries: readonly SavedResult[]; raw:
           value={shown.url}
           ref={selectAll}
           onFocus={(event) => event.target.select()}
-          className="mt-2 min-h-12 w-full rounded-xl border-2 border-ink bg-paper px-3.5 text-base text-ink"
+          className="mt-2 min-h-12 w-full rounded-[14px] border-[1.5px] border-muted bg-paper px-3.5 text-base text-ink"
         />
       )}
     </div>
