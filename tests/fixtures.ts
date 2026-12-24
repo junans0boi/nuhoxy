@@ -19,6 +19,9 @@ const result = (i: number): Result => ({
 const base = {
   slug: "sample",
   title: "견본 테스트",
+  charge: "너 혹시 견본만 보고 넘어갔지?",
+  chargeMark: "견본만",
+  topic: "habit",
   tagline: "견본이에요",
   about: reading("견본"),
   shareText: "너도 해 봐",

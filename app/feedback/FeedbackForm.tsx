@@ -98,7 +98,7 @@ export function FeedbackForm({ titles }: { titles: Record<string, string> }) {
         </h1>
         <p className="mt-2 mb-7 leading-[1.6] text-muted">고마워요. 운영자가 직접 읽어요. 답장은 못 드리지만 다음 편을 만들 때 참고할게요.</p>
         <div className="flex flex-col gap-2.5">
-          <button type="button" onClick={() => setStatus({ state: "idle" })} className={buttonClass("soft")}>
+          <button type="button" onClick={() => setStatus({ state: "idle" })} className={buttonClass("key")}>
             하나 더 보내기
           </button>
           <Link href="/" className={buttonClass("ink")}>

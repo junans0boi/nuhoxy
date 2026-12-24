@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/AdSlot";
 import { Face } from "@/components/Face";
-import { MoreItems } from "@/components/ItemBoard";
+import { MoreItems } from "@/components/MoreItems";
 import { StartLink } from "@/components/play/StartLink";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { Face } from "@/components/Face";
-import { MoreItems } from "@/components/ItemBoard";
+import { MoreItems } from "@/components/MoreItems";
 import { ResultNote } from "@/components/result/ResultNote";
 import { RESULT_FACE, SCORE_LINE } from "@/components/result/ResultScreen";
 import { SourceMark } from "@/components/result/SourceMark";

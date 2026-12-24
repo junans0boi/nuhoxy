@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Face } from "@/components/Face";
-import { MoreItems } from "@/components/ItemBoard";
+import { MoreItems } from "@/components/MoreItems";
 import { SiteFrame } from "@/components/SiteFrame";
 import { buttonClass, COLUMN } from "@/components/ui";
 

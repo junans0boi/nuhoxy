@@ -70,7 +70,7 @@ export function SheetPanel({
               setBefore({ device: readDevice(item.slug), saved: readSaved() });
               remember(item.slug, "quizzes", encodeQuiz(sheet.quiz, item.version));
             }}
-            className={buttonClass("soft")}
+            className={buttonClass("key")}
           >
             내가 낸 문제예요
           </button>

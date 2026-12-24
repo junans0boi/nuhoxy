@@ -111,7 +111,7 @@ export function ShareActions({
   }
 
   const saveButton = (
-    <button type="button" onClick={save} disabled={!ready && !failed} className={buttonClass(send ? "soft" : "ink")}>
+    <button type="button" onClick={save} disabled={!ready && !failed} className={buttonClass(send ? "key" : "ink")}>
       {ready ? saveLabel : failed ? "이미지 다시 만들기" : "만드는 중…"}
     </button>
   );
@@ -171,7 +171,7 @@ function SaveDialog({ image, alt, onClose }: { image: Prepared; alt: string; onC
         <p className="text-center text-sm leading-normal text-muted">꾹 눌러도 저장이 안 되면 화면을 캡처해 주세요.</p>
         <div className="flex w-full max-w-sm flex-col gap-2.5">
           {!isInApp(thisBrowser(image.file)) && (
-            <button type="button" onClick={() => download(image.file)} className={buttonClass("soft")}>
+            <button type="button" onClick={() => download(image.file)} className={buttonClass("key")}>
               파일로 내려받기
             </button>
           )}

@@ -12,10 +12,10 @@ const LINKS = [
 
 const LINK = "inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:text-ink hover:underline";
 
-/** 흰 바탕 위의 공통 푸터. feedbackFrom을 주면(결과 화면) 그 테스트에 대한 의견 링크가 맨 위에 붙는다. */
+/** 공통 푸터. feedbackFrom을 주면(결과 화면) 그 테스트에 대한 의견 링크가 맨 위에 붙는다. */
 export function SiteFooter({ feedbackFrom }: { feedbackFrom?: string }) {
   return (
-    <footer className="bg-paper px-[18px] pt-6 pb-10 text-sm leading-normal text-muted lg:px-10">
+    <footer className="mx-auto w-full max-w-[1120px] px-5 pt-8 pb-10 text-sm leading-normal text-muted">
       {feedbackFrom && (
         <p className="mb-2 text-base">
           <Link href={`/feedback?from=${feedbackFrom}`} className={`${LINK} font-bold text-ink underline`}>

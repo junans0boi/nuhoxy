@@ -197,7 +197,7 @@ function CopySavedLink({ entries, raw }: { entries: readonly SavedResult[]; raw:
 
   return (
     <div className="mt-6">
-      <button type="button" onClick={copy} className={buttonClass("soft")}>
+      <button type="button" onClick={copy} className={buttonClass("key")}>
         내 보관함 링크 복사
       </button>
       <p className="mt-2.5 text-center text-sm leading-normal text-balance text-muted">

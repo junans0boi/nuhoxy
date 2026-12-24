@@ -3,6 +3,8 @@
  * 파일은 `export default { ... } satisfies Item;` 으로 끝난다.
  */
 
+import type { TopicKey } from "./topics.ts";
+
 /** 화면을 채우는 색. 색 위 글자는 항상 ink다. 값은 globals.css 토큰과 같다. */
 export const COLORS = {
   red: "#FF7A70",
@@ -70,6 +72,15 @@ interface Base {
   slug: string;
   /** 홈 칸에 들어간다. 16자 안쪽 */
   title: string;
+  /**
+   * 혐의 한 줄. "너 혹시 …지?"로 쓴다. 32자 안쪽. 홈 카드, 소개, 판정서에서 제목보다 크게 보인다.
+   * 누구나 한 번은 해 본 구체적인 행동으로 묻는다. 사람을 판정하지 않는다.
+   */
+  charge: string;
+  /** 혐의에서 형광펜을 칠할 부분. charge에 그대로 들어 있는 말 */
+  chargeMark: string;
+  /** 주제. 홈의 색인 탭과 폴더 색이 된다(lib/content/topics.ts). */
+  topic: TopicKey;
   /** 소개 화면의 한 줄. 40자 안쪽 */
   tagline: string;
   /** 소개 화면 아래 읽을거리. 문단 배열, 합쳐서 200자 이상. 결과 body와 겹치지 않는다. */

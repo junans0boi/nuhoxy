@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { Face } from "@/components/Face";
-import { MoreItems } from "@/components/ItemBoard";
+import { MoreItems } from "@/components/MoreItems";
 import { ExamLabel } from "@/components/result/ExamLabel";
 import { OwnReason } from "@/components/result/OwnReason";
 import { ResultActions, VisitorLink } from "@/components/result/ResultActions";

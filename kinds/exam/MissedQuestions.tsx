@@ -37,7 +37,7 @@ export function MissedQuestions(props: Props) {
   }
   return (
     <details className="group mt-8">
-      <summary className={`${buttonClass("soft")} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+      <summary className={`${buttonClass("key")} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
         틀린 문항 {missed.length}개 다시 보기
         <Chevron />
       </summary>

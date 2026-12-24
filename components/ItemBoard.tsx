@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Face } from "@/components/Face";
-import { getItems } from "@/lib/content/registry";
 import { COLORS, type Item } from "@/lib/content/types";
-import { boardSizes, homeBoard, homeOrder, spreadColors, type TileSize, timeBadges } from "@/lib/home/board";
+import { homeBoard, type TileSize, timeBadges } from "@/lib/home/board";
 
 const SPAN: Record<TileSize, string> = {
   one: "",
@@ -82,22 +81,4 @@ function Board({ items, sizes, lead = false }: { items: readonly Item[]; sizes: 
 export function ItemBoard({ items }: { items: readonly Item[] }) {
   const board = homeBoard(items);
   return <Board items={board.items} sizes={board.sizes} lead />;
-}
-
-/**
- * 소개, 결과, 404 화면 아래의 다른 콘텐츠 4개. 없으면 아무것도 그리지 않는다.
- * @param except 지금 보는 콘텐츠. 홈 순서에서 그다음 것부터 보여 주어 이어서 하면 매번 새것이 나온다.
- */
-export function MoreItems({ except }: { except?: string }) {
-  const all = homeOrder(getItems());
-  const at = all.findIndex((item) => item.slug === except);
-  const items = [...all.slice(at + 1), ...all.slice(0, Math.max(at, 0))];
-  if (items.length === 0) return null;
-  const sizes = items.length < 4 ? boardSizes(items.length) : Array<TileSize>(4).fill("one");
-  return (
-    <section className="mt-12">
-      <h2 className="font-title px-[18px] pb-4 text-2xl lg:px-10">이것도 해 보기</h2>
-      <Board items={spreadColors(items, sizes)} sizes={sizes} />
-    </section>
-  );
 }

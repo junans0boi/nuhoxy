@@ -7,6 +7,7 @@ import { BANNER_LIMIT, type BannerEntry, inWindow, isUpcoming, itemSlugOf } from
 import { SCHEDULE } from "../../content/schedule.ts";
 import { DAY, dayStart, isDate, parseTime, publishTime, type Schedule } from "./publish.ts";
 import { stageFor, typeResult } from "./score.ts";
+import { TOPICS } from "./topics.ts";
 import { COLORS, type Face, type Item, type LevelItem, type Result, type TypeItem } from "./types.ts";
 
 export interface Report {
@@ -19,7 +20,7 @@ export interface Report {
 /** 무작위 응답에서 결과 하나가 나와야 하는 범위 */
 export const SHARE_RANGE = { level: [0.05, 0.45], type: [0.03, 0.25] } as const;
 
-const LIMIT = { title: 16, tagline: 40, resultTitle: 12, say: 45, brag: 45 };
+const LIMIT = { title: 16, charge: 32, tagline: 40, resultTitle: 12, say: 45, brag: 45 };
 const MIN_READING = 200;
 
 /** 어떤 문맥에서도 쓰지 않는 말 */
@@ -126,6 +127,10 @@ export function checkItem(item: Item): Report {
   // 공통
   need(SLUG.test(item.slug), `slug 형식이 틀렸습니다: "${item.slug}"`);
   short(item.title, "title", LIMIT.title);
+  short(item.charge, "charge", LIMIT.charge);
+  need(/^너 혹시 .+지\?$/.test(item.charge ?? ""), `charge는 "너 혹시 …지?"로 씁니다: "${item.charge}"`);
+  need(Boolean(item.chargeMark) && (item.charge ?? "").includes(item.chargeMark), `chargeMark가 charge에 없습니다: "${item.chargeMark}"`);
+  need(Object.hasOwn(TOPICS, item.topic), `없는 주제 "${item.topic}"`);
   short(item.tagline, "tagline", LIMIT.tagline);
   filled(item.shareText, "shareText");
   reading(item.about, "about");
@@ -304,7 +309,7 @@ export function checkItem(item: Item): Report {
 
 /** 화면에 나오는 모든 글. 색과 얼굴 이름, 출처 주소는 뺀다. */
 function texts(value: unknown, key = ""): string[] {
-  if (["source", "face", "color", "kind", "key", "weights"].includes(key)) return [];
+  if (["source", "face", "color", "kind", "key", "topic", "weights"].includes(key)) return [];
   if (typeof value === "string") return [value];
   if (Array.isArray(value)) return value.flatMap((entry) => texts(entry));
   if (value && typeof value === "object") return Object.entries(value).flatMap(([name, entry]) => texts(entry, name));

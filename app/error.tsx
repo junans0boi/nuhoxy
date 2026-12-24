@@ -18,7 +18,7 @@ export default function ErrorPage({ retry }: { retry: () => void }) {
           </button>
           {/* 멈춘 상태가 남지 않게 문서를 새로 연다. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/" className={buttonClass("soft")}>
+          <a href="/" className={buttonClass("key")}>
             홈으로 가기
           </a>
         </div>

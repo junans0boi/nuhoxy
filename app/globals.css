@@ -8,12 +8,20 @@
 @theme inline {
   --color-ink: var(--ink);
   --color-ink-hover: var(--ink-hover);
+  --color-ink-deep: var(--ink-deep);
   --color-paper: var(--paper);
+  --color-desk: var(--desk);
   --color-soft: var(--soft);
   --color-line: var(--line);
   --color-muted: var(--muted);
+  --color-hi: var(--hi);
+  --color-hi-soft: var(--hi-soft);
+  --color-spicy: var(--spicy);
+  --color-spicy-soft: var(--spicy-soft);
+  --color-spicy-ink: var(--spicy-ink);
   --color-kakao: var(--kakao);
   --color-kakao-ink: var(--kakao-ink);
+  --color-kakao-deep: var(--kakao-deep);
   --color-red: var(--red);
   --color-blue: var(--blue);
   --color-yellow: var(--yellow);
@@ -93,13 +101,21 @@
     0 calc(var(--cut, 4px) + 3px) 8px color-mix(in srgb, var(--ink) 22%, transparent);
 }
 
-/* 제목 글꼴. 24px(1.5rem) 이상에서만 쓴다. 굵기는 하나뿐이다. */
+/* 제목. 굵고 촘촘한 Pretendard다. 크기는 쓰는 쪽에서 정한다. */
 @utility font-title {
-  font-family: "Bagel Fat One", "Pretendard Variable", Pretendard, sans-serif;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1.24;
   text-wrap: balance;
+}
+
+/* 형광펜. 글자 아래쪽에만 칠한다. 누르는 것에는 쓰지 않는다. 줄이 바뀌어도 줄마다 이어진다. */
+@utility highlight {
+  background: linear-gradient(transparent 56%, var(--hi) 56%, var(--hi) 94%, transparent 94%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: 0.08em;
+  margin-inline: -0.08em;
 }
 
 @layer base {
@@ -110,7 +126,7 @@
 
   body {
     min-height: 100dvh;
-    background: var(--paper);
+    background: var(--desk);
     color: var(--ink);
     font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     font-weight: 500;

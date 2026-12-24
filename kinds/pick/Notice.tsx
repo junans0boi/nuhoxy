@@ -49,7 +49,7 @@ export function DoneNotice({ item, results, code }: { item: PickData; results: S
       <Link href={sheetPath(item.slug, results, sheet, item.version)} className={buttonClass("ink")}>
         채점표 보기
       </Link>
-      <Link href={`/t/${item.slug}/play`} className={`${buttonClass("white")} mt-2.5`}>
+      <Link href={`/t/${item.slug}/play`} className={`${buttonClass("key")} mt-2.5`}>
         나도 문제 내기
       </Link>
     </Notice>

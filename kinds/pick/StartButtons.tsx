@@ -22,11 +22,11 @@ export function StartButtons({ slug, version }: { slug: string; version: number 
           {device.quizzes.includes(new URLSearchParams(resume).get("p") ?? "") ? "옆 친구가 이어서 맞히기" : "친구 문제 이어서 맞히기"}
         </Link>
       )}
-      <Link href={play} className={buttonClass(resume ? "white" : "ink")}>
+      <Link href={play} className={buttonClass(resume ? "key" : "ink")}>
         {last ? "새 문제 내기" : resume ? "내 문제 내기" : "시작하기"}
       </Link>
       {last && (
-        <Link href={`${play}?p=${last}`} className={buttonClass("white")}>
+        <Link href={`${play}?p=${last}`} className={buttonClass("key")}>
           지난번에 낸 문제 다시 보내기
         </Link>
       )}
